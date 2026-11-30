@@ -2,8 +2,8 @@
     Revisit when the shared work show exposes slots for the viewer and sidebar. %>
 <% presenter = @presenter %>
 <% profile = view_options_for(presenter).to_h.with_indifferent_access %>
-<% creator = theme_values(presenter, :creator).first if field_visible?(profile.fetch(:creator, {}), presenter) %>
-<% date = Array(presenter.date_created).first if field_visible?(profile.fetch(:date_created, {}), presenter) %>
+<% creator = theme_values(presenter, :creator).first if digital_collection_field_visible?(presenter, profile, :creator) %>
+<% date = Array(presenter.date_created).first if digital_collection_field_visible?(presenter, profile, :date_created) %>
 <% byline = [creator, date].compact_blank %>
 <% content_for(:extra_body_classes, 'works-show ') %>
 <% provide :page_title, presenter.page_title %>

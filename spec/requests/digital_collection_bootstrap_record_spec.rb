@@ -73,6 +73,7 @@ RSpec.describe 'Digital Collection Bootstrap records', type: :request, singleten
       rail = document.at_css('aside #digital-collection-citation')
       expect(rail.css('[data-citation-picker] option').map { |node| node['value'] }).to eq(%w[apa mla chicago])
       expect(rail.css('[data-citation-text]:not([hidden])').size).to eq(1)
+      expect(rail.css('[data-citation-text]').map(&:text)).to all(include('Harbor'))
       expect(rail.at_css('button[data-citation-copy]')).to be_present
       expect(rail.at_css('[data-citation-copied][hidden][aria-live="polite"]')).to be_present
       expect(rail.at_css('a[href*=".endnote"]')).to be_present
@@ -107,6 +108,28 @@ RSpec.describe 'Digital Collection Bootstrap records', type: :request, singleten
         expect(citation.text).to include('Green')
         expect(citation.text).not_to include('Local Reading Room', '1927')
       end
+    end
+
+    it 'does not publish restricted M3 fields that have no display entry', flexible: true do
+      schema = Hyrax::FlexibleSchema.current_record
+      profile = schema.profile.deep_dup
+      properties = profile.fetch('properties')
+      properties.fetch('publisher').delete('view')
+      properties.fetch('publisher')['admin_only'] = true
+      properties.fetch('date_created').delete('view')
+      properties.fetch('date_created')['editor_only'] = true
+      schema.update!(profile: profile)
+      record = indexed_work(title: ['Harbor sketch'], creator: ['Sally Green'],
+                            publisher: ['Local Reading Room'], date_created: ['1927'], schema_version: schema.id)
+
+      get "/concern/generic_works/#{record.id}"
+
+      expect(response).to have_http_status(:ok)
+      citations = document.css('#digital-collection-citation [data-citation-text]').map(&:text)
+      expect(citations.size).to eq(3)
+      expect(citations).to all(include('Harbor', 'Green'))
+      expect(citations.join).not_to include('Local Reading Room', '1927')
+      expect(document.at_css('.digital-collection-work-byline').text).to eq('Sally Green')
     end
 
     it 'keeps the work, file and locale context in member links' do

@@ -1,0 +1,128 @@
+<%# OVERRIDE Hyku's collection show layout for the Digital Collection theme.
+    Keep Hyrax's forms, member renderers and pagers, and Hyku's metadata and actions. %>
+<% provide :page_title, construct_page_title(@presenter.title) %>
+<% content_for :canonical_url do %>
+  <link rel="canonical" href="<%= canonical_url_for(@presenter) %>" />
+<% end %>
+
+<div class="digital-collection-collection" itemscope itemtype="http://schema.org/CollectionPage">
+  <% banner = @presenter.banner_file %>
+  <% title = @presenter.title.first %>
+  <header class="digital-collection-collection-hero position-relative bg-dark text-white mb-4" aria-labelledby="digital-collection-title">
+    <% if banner[:relative_path].present? %>
+      <%= image_tag banner[:relative_path], alt: banner[:alt_text].to_s,
+                    class: 'digital-collection-collection-banner position-absolute w-100 h-100' %>
+    <% end %>
+    <div class="digital-collection-collection-heading position-relative p-3 p-md-4">
+      <div class="row align-items-end">
+        <div class="col-md-8">
+          <%= @presenter.collection_type_badge %>
+          <%= @presenter.permission_badge %>
+          <h1 id="digital-collection-title" class="mt-2 mb-3"><%= Flipflop.treat_some_user_inputs_as_markdown? ? theme_plain_text(markdown(title)) : title %></h1>
+          <%= render 'hyrax/collections/search_form', presenter: @presenter,
+                     url: hyrax.collection_path(@presenter.id, anchor: 'digital-collection-results') %>
+        </div>
+        <div class="col-md-4 mt-3 mt-md-0 text-md-right">
+          <p class="font-weight-bold mb-1"><%= pluralize(@presenter.total_viewable_items, t('hyrax.collections.show.item_count')) %></p>
+          <% if @presenter.modified_date.present? %>
+            <p class="small mb-0"><%= t('hyrax.dashboard.collections.last_updated') %>: <%= @presenter.modified_date %></p>
+          <% end %>
+        </div>
+      </div>
+      <% logos = @presenter.logo_record %>
+      <% if logos.any? %>
+        <ul class="digital-collection-collection-logos list-inline mb-0 mt-3">
+          <% logos.each do |logo| %>
+            <li class="list-inline-item">
+              <% alt = logo[:alttext].presence || (@presenter.title_or_label if logo[:linkurl].present?) %>
+              <% image = image_tag logo[:file_location], alt: alt.to_s, class: 'img-fluid', loading: 'lazy' %>
+              <%= logo[:linkurl].present? ? link_to(image, logo[:linkurl]) : image %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    </div>
+  </header>
+
+  <div class="show-actions-container">
+    <% id = @presenter.id %>
+    <section class="collection-title-row-wrapper"
+             data-source="show"
+             data-id="<%= id %>"
+             data-colls-hash="<%= available_parent_collections_data(collection: @presenter) %>"
+             data-post-url="<%= hyrax.dashboard_create_nest_collection_within_path(id) %>"
+             data-post-delete-url="<%= hyrax.dashboard_collection_path(id) %>">
+      <div class="collection-title-row-content">
+        <%= render 'hyrax/dashboard/collections/show_actions', presenter: @presenter %>
+      </div>
+    </section>
+  </div>
+
+  <section id="digital-collection-details" class="row my-4" aria-labelledby="digital-collection-details-heading">
+    <div class="col-md-3 mb-3 mb-md-0">
+      <%= render 'hyrax/collections/media_display', presenter: @presenter %>
+    </div>
+    <div class="col-md-9">
+      <h2 id="digital-collection-details-heading" class="h4"><%= t('hyrax.dashboard.collections.show.metadata_header') %></h2>
+      <%= render 'hyrax/collections/collection_description', presenter: @presenter %>
+      <% unless collection_search_parameters? %>
+        <%= render 'hyrax/collections/show_descriptions' %>
+      <% end %>
+      <%= render 'hyrax/shared/copy_permalink', presenter: @presenter %>
+      <% if @presenter.collection_type_is_nestable? && @presenter.total_parent_collections.positive? %>
+        <h3 class="h5"><%= t('hyrax.collections.show.parent_collection_header') %> (<%= number_with_delimiter(@presenter.total_parent_collections) %>)</h3>
+        <%= render 'hyrax/collections/show_parent_collections', presenter: @presenter %>
+      <% end %>
+    </div>
+  </section>
+
+  <%= render_compound_cards(@presenter) %>
+
+  <% searching = collection_search_parameters? %>
+  <% show_subcollections = @presenter.collection_type_is_nestable? && @subcollection_count.positive? %>
+  <div id="digital-collection-results" tabindex="-1">
+    <% if searching %>
+      <h2 class="h4 mt-4"><%= t('hyrax.dashboard.collections.show.search_results') %></h2>
+    <% end %>
+    <% if show_subcollections %>
+      <section id="digital-collection-subcollections" class="border-top py-4" aria-labelledby="digital-collection-subcollections-heading">
+        <%= content_tag(searching ? :h3 : :h2,
+                        "#{t('hyrax.collections.show.subcollection_count')} (#{number_with_delimiter(@subcollection_count)})",
+                        id: 'digital-collection-subcollections-heading', class: 'h4') %>
+        <%= render 'hyrax/collections/subcollection_list', collection: @subcollection_docs %>
+      </section>
+    <% end %>
+
+    <% if @members_count.positive? || !searching %>
+      <section id="digital-collection-works" class="border-top py-4" aria-labelledby="digital-collection-works-heading">
+        <div class="d-flex flex-wrap align-items-baseline justify-content-between mb-3">
+          <% works_heading = t('hyrax.collections.show.works_in_collection') %>
+          <% works_heading += " (#{number_with_delimiter(@members_count)})" if @members_count.positive? %>
+          <%= content_tag(searching ? :h3 : :h2, works_heading, id: 'digital-collection-works-heading', class: 'h4 mr-3') %>
+          <% if @members_count.positive? %>
+            <div class="hyc-bl-sort">
+              <%= render 'hyrax/collections/sort_and_per_page', collection: @presenter %>
+            </div>
+          <% end %>
+        </div>
+        <% if @members_count.positive? %>
+          <div class="hyc-blacklight hyc-bl-results">
+            <% if document_index_view_type == :slideshow %>
+              <div class="slideshow-info"><h4><%= t('blacklight.slideshow_info') %></h4></div>
+            <% end %>
+            <%= render_document_index @member_docs %>
+          </div>
+          <div class="hyc-blacklight hyc-bl-pager">
+            <%= render 'hyrax/collections/paginate' %>
+          </div>
+        <% else %>
+          <p><%= t('hyrax.collection.document_list.no_visible_works') %></p>
+        <% end %>
+      </section>
+    <% elsif !show_subcollections %>
+      <p><%= t('blacklight.search.zero_results.title') %></p>
+    <% end %>
+  </div>
+</div>
+
+<span class="hide analytics-event" data-category="collection" data-action="collection-page-view" data-name="<%= @presenter.id %>"></span>

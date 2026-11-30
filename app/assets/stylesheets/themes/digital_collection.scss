@@ -137,3 +137,78 @@ body.public-facing.digital_collection {
     }
   }
 }
+
+body.public-facing.digital_collection_show {
+  .digital-collection-searchbar .search-form {
+    margin-left: auto;
+    max-width: 32rem;
+
+    .form-group {
+      margin: 0;
+    }
+  }
+
+  .digital-collection-collection-hero,
+  .digital-collection-work,
+  .digital-collection-file-record {
+    overflow-wrap: anywhere;
+  }
+
+  .digital-collection-collection-banner {
+    inset: 0;
+    object-fit: contain;
+  }
+
+  // Preserve the entire image, including tall banners, and keep text legible.
+  .digital-collection-collection-banner + .digital-collection-collection-heading {
+    background: linear-gradient(transparent, rgba($black, .84));
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: clamp(16rem, 38vw, 32rem);
+  }
+
+  .digital-collection-collection-logos img {
+    max-height: 4rem;
+  }
+
+  .digital-collection-work-still {
+    background-color: $gray-900;
+    color: $white;
+
+    a:not(.btn) {
+      color: $white;
+      text-decoration: underline;
+
+      &:focus-visible {
+        outline: 2px solid $white;
+        outline-offset: 2px;
+      }
+    }
+
+    img {
+      height: auto;
+      margin-inline: auto;
+      max-height: 34rem;
+      max-width: 100%;
+      object-fit: contain;
+    }
+  }
+
+  .digital-collection-member-thumbnail {
+    flex: 0 0 3rem;
+
+    img {
+      height: auto;
+      max-width: 100%;
+    }
+  }
+
+  .digital-collection-member-details {
+    min-width: 0;
+  }
+
+  .digital-collection-work-rail .card-header {
+    border-bottom-color: var(--digital-collection-accent, #31536c);
+  }
+}

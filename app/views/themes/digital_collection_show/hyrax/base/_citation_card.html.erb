@@ -1,0 +1,28 @@
+<%# The shared citation picker owns selection, clipboard handling and feedback. %>
+<section class="card mb-3" id="digital-collection-citation" aria-labelledby="digital-collection-citation-heading">
+  <h2 class="h6 card-header" id="digital-collection-citation-heading"><%= t('hyrax.base.citations.citations') %></h2>
+  <div class="card-body" data-citation>
+    <% if citations.present? %>
+      <div class="form-group">
+        <label for="digital-collection-citation-style"><%= t('digital_collection.records.citation_style', default: 'Citation style') %></label>
+        <select class="custom-select custom-select-sm" id="digital-collection-citation-style" data-citation-picker>
+          <% citations.each_key do |style| %>
+            <option value="<%= style %>"><%= t("hyrax.citations.work.#{style}") %></option>
+          <% end %>
+        </select>
+      </div>
+
+      <% citations.each_with_index do |(style, text), index| %>
+        <blockquote class="small ensure-wrapped" data-citation-text="<%= style %>" <%= 'hidden' unless index.zero? %>><%= text %></blockquote>
+      <% end %>
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-citation-copy>
+        <%= t('digital_collection.records.copy_citation', default: 'Copy citation') %>
+      </button>
+      <span data-citation-copied hidden aria-live="polite"><%= t('hyrax.copy_permalink.success') %></span>
+    <% end %>
+    <p class="mb-0 <%= 'mt-2' if citations.present? %>">
+      <%= link_to t('hyrax.base.citations.endnote'), polymorphic_path([main_app, presenter], format: :endnote) %>
+    </p>
+    <%= render 'hyrax/shared/copy_permalink', presenter: presenter %>
+  </div>
+</section>

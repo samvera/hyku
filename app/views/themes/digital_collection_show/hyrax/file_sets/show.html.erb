@@ -1,0 +1,36 @@
+<%# Overrides Hyrax 5.3 file show only for the responsive preview/details grid and overflowing tables.
+    Remove if the shared file show gains equivalent layout hooks. %>
+<% presenter = @presenter %>
+<% provide :page_title, presenter.page_title %>
+<div class="row digital-collection-file-record">
+  <div class="col-md-5 col-lg-3 mb-3">
+    <div class="digital-collection-file-preview mb-3">
+      <%= render media_display_partial(presenter), file_set: presenter %>
+    </div>
+    <%= render 'show_actions', presenter: presenter %>
+    <% if presenter.editor? %>
+      <div class="table-responsive mt-3">
+        <%= render 'single_use_links', presenter: presenter %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="col-md-7 col-lg-9 digital-collection-file-details" itemscope itemtype="<%= presenter.itemtype %>">
+    <header class="mb-3">
+      <%= render 'file_set_title', presenter: presenter %>
+    </header>
+    <% presenter.show_partials.each do |partial_path| %>
+      <%= render partial_path %>
+    <% end %>
+    <%= render_compound_cards(presenter) %>
+    <div class="table-responsive">
+      <%= render 'hyrax/users/activity_log', events: presenter.events %>
+    </div>
+  </div>
+</div>
+
+<% presenter.member_of_collection_ids.each do |collection_id| %>
+  <span class="hide analytics-event" data-category="file-set-in-collection" data-action="file-set-in-collection-view" data-name="<%= collection_id %>"></span>
+<% end %>
+<span class="hide analytics-event" data-category="file-set-in-work" data-action="file-set-in-work-view" data-name="<%= presenter.parent.id %>"></span>
+<span class="hide analytics-event" data-category="file-set" data-action="file-set-view" data-name="<%= presenter.id %>"></span>

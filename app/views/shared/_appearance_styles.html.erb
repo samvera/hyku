@@ -219,8 +219,11 @@ body.public-facing .hyc-banner .hyc-title h1 {
   color: <%= appearance.collection_banner_text_color %> !important;
 }
 
-<% if home_page_theme == 'digital_collection' %>
-body.public-facing.digital_collection { --digital-collection-accent: <%= appearance.link_color %>; }
+<% if home_page_theme == 'digital_collection' || show_page_theme == 'digital_collection_show' %>
+body.public-facing.digital_collection,
+body.public-facing.digital_collection_show {
+  --digital-collection-accent: <%= appearance.link_color %>;
+}
 <% end %>
 
 /* PRACTICE RESEARCH THEME CUSTOMIZATIONS */

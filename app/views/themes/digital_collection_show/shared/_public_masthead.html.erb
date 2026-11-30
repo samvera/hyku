@@ -1,0 +1,8 @@
+<%# Pair with the Digital Collection home chrome without changing mixed theme selections. %>
+<% if home_page_theme == 'digital_collection' %>
+  <%= render 'themes/digital_collection/shared/public_masthead' %>
+  <%# Replace the engine's second navigation row, but retain repository-wide search. %>
+  <% content_for :navbar, render('themes/digital_collection/controls'), flush: true %>
+<% else %>
+  <%= render '/masthead', placement_class: nil %>
+<% end %>

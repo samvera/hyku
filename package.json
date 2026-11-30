@@ -3,7 +3,7 @@
   "private": true,
   "repository": "git@github.com:samvera/hyrax.git",
   "dependencies": {
-    "universalviewer": "^4.2.1"
+    "universalviewer": "^4.4.4"
   },
   "scripts": {
     "preinstall": "rm -rf ./public/uv",

@@ -103,6 +103,37 @@ RSpec.describe "OAI PMH Support", type: :feature do
     end
   end
 
+  context 'with a public collection that holds no records' do
+    let!(:test_strategy) { Flipflop::FeatureSet.current.test! }
+    let!(:empty_collection) { FactoryBot.valkyrie_create(:hyrax_collection, :public, title: ['Empty collection']) }
+    let(:set_spec) { "collection:#{empty_collection.id}" }
+
+    after { test_strategy.switch!(:oai_include_empty_sets, false) }
+
+    context 'when the oai_include_empty_sets feature is off' do
+      it 'leaves it out of the list of sets' do
+        visit oai_catalog_path(verb: 'ListSets')
+        expect(page.body).not_to include(set_spec)
+      end
+    end
+
+    context 'when the oai_include_empty_sets feature is on' do
+      before { test_strategy.switch!(:oai_include_empty_sets, true) }
+
+      it 'lists it as a set named by its title' do
+        visit oai_catalog_path(verb: 'ListSets')
+        expect(page.body).to include("<setSpec>#{set_spec}</setSpec>", '<setName>Empty collection</setName>')
+      end
+
+      %w[ListRecords ListIdentifiers].each do |verb|
+        it "answers #{verb} for the set with noRecordsMatch" do
+          visit oai_catalog_path(verb:, metadataPrefix: 'oai_dc', set: set_spec)
+          expect(page.body).to include('code="noRecordsMatch"')
+        end
+      end
+    end
+  end
+
   # `uri` is immutable once saved and `label` is not, so the id is the stable
   # half of a term for a harvester to key on.
   context 'for a work with a controlled vocabulary value' do

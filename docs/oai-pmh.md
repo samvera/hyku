@@ -10,6 +10,15 @@ Hyku serves OAI-PMH from `/catalog/oai` on each tenant. Its records are the ones
 | `oai_hyku` | a fixed field list in `lib/oai/provider/metadata_format/hyku_dublin_core.rb` | always on |
 | `mods` | each property's `mods_oai_pmh` mapping | the **OAI-PMH MODS** feature (`oai_mods`) at `/admin/features`, off by default |
 
+## Sets
+
+Records are grouped into sets by admin set (`admin_set:<id>`) and by collection (`collection:<id>`).
+
+- **By default**, `ListSets` lists only the admin sets, and the collections the requester can see, that hold at least one record the requester can harvest, each named from its set spec. Collections hidden from catalog search are left out, except for a signed-in admin.
+- **With the OAI-PMH include empty sets feature** (`oai_include_empty_sets`) on at `/admin/features`, `ListSets` lists every admin set and every collection the requester can see, each named by its title, including those with nothing in them yet. Collections hidden from catalog search are left out for everyone. Admin sets are listed whatever their permissions, since those govern deposit rather than discovery.
+
+Harvesting a set with nothing harvestable in it returns `noRecordsMatch`.
+
 ## Where mappings come from
 
 A format built from a mappings key reads each property's mapping under that key, from the same place for every key:

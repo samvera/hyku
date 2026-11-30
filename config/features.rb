@@ -74,6 +74,12 @@ Flipflop.configure do
             default: false,
             description: "Offer MODS records over OAI-PMH, built from the mods_oai_pmh mappings in the " \
                          "metadata profile, or in the metadata YAML files when flexible metadata is off."
+
+    feature :oai_include_empty_sets,
+            title: "OAI-PMH include empty sets",
+            default: false,
+            description: "List every admin set and every collection the harvester can see in OAI-PMH ListSets, " \
+                         "named by title, including those with no records yet."
   end
 
   group :deposit_features do

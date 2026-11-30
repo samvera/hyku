@@ -1,0 +1,19 @@
+<%# Use Hyrax's authorized collection presenters and Hyku's authorized parent works. %>
+<% groups = presenter.grouped_presenters %>
+<% parent_works = presenter.parent_works(current_user) %>
+<% show_admin_set = current_user && presenter.admin_set.present? %>
+<% if groups.present? || parent_works.present? || show_admin_set %>
+  <section class="card mb-3" id="digital-collection-part-of" aria-labelledby="digital-collection-part-of-heading">
+    <h2 class="h6 card-header" id="digital-collection-part-of-heading"><%= t('digital_collection.records.part_of', default: 'Part of') %></h2>
+    <div class="card-body">
+      <dl class="mb-0">
+        <% groups.each do |type, collections| %>
+          <%= render 'relationships_parent_row', type: type, items: collections, presenter: presenter %>
+        <% end %>
+        <%= render 'relationships_parent_works_rows', presenter: presenter if parent_works.present? %>
+        <%= presenter.attribute_to_html(:admin_set, render_as: :faceted, html_dl: true) if show_admin_set %>
+      </dl>
+    </div>
+  </section>
+<% end %>
+<%= render 'related_items', presenter: presenter %>

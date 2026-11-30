@@ -1,0 +1,42 @@
+<%# Keep Hyrax 5.3's presenter paging and file actions, but use a list instead of a table in the narrow rail. %>
+<% ids = presenter.list_of_item_ids_to_display %>
+<% members = presenter.member_presenters(ids) %>
+<% if members.present? || presenter.editor? %>
+  <section class="card mb-3" id="digital-collection-items" aria-labelledby="digital-collection-items-heading">
+    <h2 class="h6 card-header d-flex justify-content-between" id="digital-collection-items-heading">
+      <%= t('hyrax.base.show.items') %>
+      <% if members.present? %><span class="badge badge-light"><%= ids.total_count %></span><% end %>
+    </h2>
+    <% if members.present? %>
+      <ul class="list-group list-group-flush">
+        <% members.each do |member| %>
+          <li class="list-group-item d-flex flex-wrap align-items-start">
+            <% if can?(:read, member.id) %>
+              <div class="digital-collection-member-thumbnail mr-2">
+                <%= document_presenter(member).thumbnail.thumbnail_tag({ alt: '', class: 'img-fluid' }, { suppress_link: true }) %>
+              </div>
+              <div class="digital-collection-member-details flex-grow-1">
+                <%= link_to member.link_name, contextual_path(member, presenter), class: 'ensure-wrapped' %>
+                <div class="small text-muted">
+                  <%= safe_join([member.permission_badge, member.try(:date_uploaded)].compact_blank, ' · ') %>
+                </div>
+                <%= render 'actions', member: member %>
+              </div>
+            <% else %>
+              <%# Respect the tenant setting that allows an anonymous placeholder, not a private record link. %>
+              <span class="text-muted"><%= member.link_name %></span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+      <% if presenter.total_pages > 1 %>
+        <div class="card-body">
+          <%= paginate ids, theme: 'blacklight', outer_window: 2, param_name: :page, route_set: main_app,
+                       params: { anchor: 'digital-collection-items' } %>
+        </div>
+      <% end %>
+    <% else %>
+      <p class="card-body mb-0"><%= t('hyrax.base.items.empty', type: presenter.human_readable_type) %></p>
+    <% end %>
+  </section>
+<% end %>

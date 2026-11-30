@@ -1,5 +1,4 @@
-// Digital Collection uses stock Bootstrap components; keep the photographic
-// treatment and the light masthead's contrast fixes scoped to this theme.
+// Digital Collection layers on the existing Bootstrap and Blacklight styles.
 body.public-facing.digital_collection {
   .digital-collection-navbar {
     border-bottom: 3px solid var(--digital-collection-accent, #31536c);
@@ -40,5 +39,101 @@ body.public-facing.digital_collection {
   .digital-collection-thumbnail {
     aspect-ratio: 4 / 3;
     object-fit: cover;
+  }
+
+  &.catalog-index,
+  &.advanced-index,
+  &.catalog-advanced_search {
+    .digital-collection-searchbar .search-form {
+      margin-left: auto;
+      max-width: 32rem;
+
+      .form-group {
+        margin: 0;
+      }
+    }
+  }
+
+  &.catalog-index {
+    @include media-breakpoint-down(sm) {
+      // Hyku's base skin pins the panel open and hides the toggle.
+      // Enable the existing Blacklight/Bootstrap collapse on narrow screens.
+      .facets-header > .navbar-toggler {
+        display: inline-block;
+      }
+
+      #facet-panel-collapse.collapse:not(.show) {
+        display: none !important;
+      }
+    }
+
+    #sortAndPerPage {
+      border-bottom: $border-width solid $border-color;
+      flex-wrap: wrap;
+      padding-bottom: map-get($spacers, 2);
+    }
+
+    .search-widgets,
+    .record-padding .pagination,
+    .search-results-title-row {
+      flex-wrap: wrap;
+      row-gap: map-get($spacers, 1);
+    }
+
+    // Keep Gallery's other view types and the stock list partials intact.
+    #search-results .search-result-wrapper {
+      border-bottom: $border-width solid $border-color;
+      padding-bottom: map-get($spacers, 3);
+
+      .metadata dt {
+        overflow-wrap: anywhere;
+      }
+    }
+  }
+
+  &.advanced-index,
+  &.catalog-advanced_search {
+    .advanced-search-form {
+      padding: 0;
+
+      h1.advanced {
+        align-items: baseline;
+        display: flex;
+        flex-wrap: wrap;
+        gap: map-get($spacers, 2);
+        justify-content: space-between;
+      }
+
+      // The inherited form uses grid columns without a row. Stack labels
+      // over full-width inputs without replacing either field partial.
+      .form-group > .control-label,
+      .form-group > .col-sm-9 {
+        max-width: 100%;
+        padding: 0;
+      }
+
+      .query-criteria-heading,
+      .limit-criteria-heading {
+        font-size: $h5-font-size;
+      }
+
+      .sort-submit-buttons {
+        align-items: flex-end;
+        display: flex;
+        flex-wrap: wrap;
+        gap: map-get($spacers, 2);
+        justify-content: space-between;
+
+        // This upstream clearfix is unnecessary in the flex layout.
+        &::after {
+          display: none;
+        }
+      }
+
+      .advanced-help {
+        margin-bottom: 0;
+        padding-left: map-get($spacers, 3);
+      }
+    }
   }
 }

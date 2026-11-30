@@ -219,6 +219,10 @@ body.public-facing .hyc-banner .hyc-title h1 {
   color: <%= appearance.collection_banner_text_color %> !important;
 }
 
+<% if home_page_theme == 'digital_collection' %>
+body.public-facing.digital_collection { --digital-collection-accent: <%= appearance.link_color %>; }
+<% end %>
+
 /* PRACTICE RESEARCH THEME CUSTOMIZATIONS */
 <% if home_page_theme == 'practice_research' || show_page_theme == 'practice_research_show' %>
   <% pr_default_serif = appearance.headline_font.include?('Helvetica') %>

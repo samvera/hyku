@@ -1,0 +1,44 @@
+// Digital Collection uses stock Bootstrap components; keep the photographic
+// treatment and the light masthead's contrast fixes scoped to this theme.
+body.public-facing.digital_collection {
+  .digital-collection-navbar {
+    border-bottom: 3px solid var(--digital-collection-accent, #31536c);
+
+    .navbar-nav .nav-link {
+      color: $gray-700;
+
+      &:hover,
+      &:focus,
+      &[aria-current='page'] {
+        color: $gray-900;
+      }
+    }
+  }
+
+  .digital-collection-hero {
+    background-color: #17222b;
+    isolation: isolate;
+
+    .digital-collection-banner {
+      inset: 0;
+      object-fit: cover;
+    }
+
+    &::before {
+      background: rgba(0, 0, 0, 0.65);
+      content: '';
+      inset: 0;
+      position: absolute;
+      z-index: 1;
+    }
+
+    > .container {
+      z-index: 2;
+    }
+  }
+
+  .digital-collection-thumbnail {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+}

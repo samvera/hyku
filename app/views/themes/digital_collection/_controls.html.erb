@@ -1,0 +1,6 @@
+<%# OVERRIDE Hyrax: use the existing search control below the masthead except where the hero contains it. %>
+<% if controller_name != 'homepage' %>
+  <div class="container digital-collection-searchbar py-3">
+    <%= render 'catalog/search_form' %>
+  </div>
+<% end %>

@@ -1,0 +1,12 @@
+<% banner_alt = Site.instance.banner_image? ? block_for(name: 'banner_image_text').to_s : '' %>
+<section class="digital-collection-hero position-relative text-white" aria-labelledby="digital-collection-heading">
+  <%= image_tag banner_image, class: 'digital-collection-banner position-absolute w-100 h-100', alt: banner_alt %>
+  <div class="container position-relative py-5 text-center">
+    <div class="row justify-content-center py-md-5">
+      <div class="col-lg-8">
+        <h1 id="digital-collection-heading" class="mb-4"><%= theme_plain_text(@marketing_text&.value).presence || application_name %></h1>
+        <%= render 'catalog/search_form' %>
+      </div>
+    </div>
+  </div>
+</section>

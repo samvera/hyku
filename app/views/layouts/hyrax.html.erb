@@ -15,7 +15,11 @@
       <%= link_to "Skip to Content", "#skip-to-content" %>
     </div>
     <%= render 'shared/demo_banner' %>
-    <%= render '/masthead', placement_class: nil %>
+    <% if lookup_context.exists?('shared/public_masthead', [], true) %>
+      <%= render 'shared/public_masthead' %>
+    <% else %>
+      <%= render '/masthead', placement_class: nil %>
+    <% end %>
     <%= content_for(:navbar) %>
     <%= content_for(:precontainer_content) %>
     <div id="content-wrapper" class="container" role="main">

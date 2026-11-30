@@ -1,0 +1,34 @@
+<%# OVERRIDE Hyku: add the browse shelf before the existing homepage content and deposit flows. %>
+<% provide :page_title, application_name %>
+
+<% documents = Array(@collections).first(6) %>
+<% if documents.any? %>
+  <section class="py-4" aria-labelledby="digital-collection-browse">
+    <h2 id="digital-collection-browse" class="mb-3"><%= t('digital_collection.browse_collections') %></h2>
+    <ul class="row list-unstyled">
+      <% documents.each do |document| %>
+        <li class="col-sm-6 col-lg-4 mb-3">
+          <article class="card h-100">
+            <%= image_tag theme_thumbnail_url(document, default: :collection), class: 'card-img-top digital-collection-thumbnail', alt: '', loading: 'lazy' %>
+            <div class="card-body">
+              <h3 class="h5 card-title mb-0"><%= link_to document.title_or_label, hyrax.collection_path(document.id) %></h3>
+            </div>
+          </article>
+        </li>
+      <% end %>
+    </ul>
+    <%= link_to t('hyrax.homepage.admin_sets.link'), main_app.search_catalog_path(f: { generic_type_sim: ['Collection'] }), class: 'btn btn-outline-secondary' %>
+  </section>
+<% end %>
+
+<%= render 'hyrax/homepage/home_text' %>
+<div class="row home-content"><%= render 'hyrax/homepage/home_content' %></div>
+
+<% if theme_share_work? %>
+  <% href, data = theme_deposit_target %>
+  <div class="text-center my-4">
+    <%= link_to t('hyrax.share_button'), href, data: data, class: 'btn btn-primary' %>
+    <p class="mt-2"><%= link_to t('hyrax.pages.tabs.terms_page'), hyrax.terms_path %></p>
+  </div>
+<% end %>
+<%= render '/shared/select_work_type_modal', create_work_presenter: @presenter.create_work_presenter if @presenter.draw_select_work_modal? %>

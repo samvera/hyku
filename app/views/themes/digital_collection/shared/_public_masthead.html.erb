@@ -1,0 +1,22 @@
+<%# Public-layout partial; preserve the existing tenant logo and utility links. %>
+<header class="top-header">
+  <nav id="masthead" class="navbar navbar-expand-md navbar-light bg-white digital-collection-navbar" aria-label="<%= t('digital_collection.navigation') %>">
+    <div class="container">
+      <%= render '/logo' %>
+      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#top-navbar-collapse"
+              aria-controls="top-navbar-collapse" aria-expanded="false" aria-label="<%= t('digital_collection.toggle_navigation') %>">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="top-navbar-collapse">
+        <ul class="navbar-nav ml-md-3">
+          <% { home: hyrax.root_path, about: hyrax.about_path, help: hyrax.help_path, contact: hyrax.contact_path }.each do |name, path| %>
+            <li class="nav-item">
+              <%= link_to t("hyrax.controls.#{name}"), path, class: 'nav-link', aria: { current: ('page' if current_page?(path)) } %>
+            </li>
+          <% end %>
+        </ul>
+        <%= render(admin_host? ? '/admin_util_links' : '/user_util_links') %>
+      </div>
+    </div>
+  </nav>
+</header>

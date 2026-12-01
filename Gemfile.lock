@@ -29,14 +29,14 @@ GIT
 
 GIT
   remote: https://github.com/samvera/hyrax.git
-  revision: 24527b61da693959f3164865f7d2a274af5a9668
+  revision: dce3149006b59a457ffbde17c8628af602cfb698
   branch: main
   specs:
     hyrax (5.3.0)
       active-fedora (~> 15.0)
       almond-rails (~> 0.1)
       awesome_nested_set (~> 3.1)
-      blacklight (~> 7.29)
+      blacklight (~> 7.42)
       blacklight-gallery (~> 4.6.4)
       blacklight_dynamic_sitemap (~> 1.0)
       breadcrumbs_on_rails (~> 3.0)
@@ -76,7 +76,7 @@ GIT
       oauth2 (~> 1.2)
       openseadragon (~> 0.9)
       qa (~> 5.5, >= 5.5.1)
-      rails (> 6.1, < 8.0)
+      rails (> 6.1, < 9.0)
       rails_autolink (~> 1.1)
       rdf-rdfxml
       rdf-vocab (~> 3.0)
@@ -92,7 +92,6 @@ GIT
       sprockets (= 3.7.2)
       tinymce-rails (~> 5.10)
       valkyrie (~> 3.6, >= 3.6.1)
-      view_component (~> 2.74.1)
 
 GIT
   remote: https://github.com/samvera/questioning_authority.git

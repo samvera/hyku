@@ -7,6 +7,7 @@ RSpec.describe DeleteOldGuestsJob do
 
   after do
     clear_enqueued_jobs
+    ActiveJob::Base.queue_adapter.perform_enqueued_jobs = false
   end
 
   let(:past_date) { 8.days.ago }

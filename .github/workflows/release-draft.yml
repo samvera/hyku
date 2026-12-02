@@ -42,25 +42,21 @@ jobs:
 
       - name: Resolve next version
         id: next-version
-        uses: release-drafter/release-drafter@v6
+        uses: release-drafter/release-drafter@d1a19e60e81a7e650d00a7de9277f87e439117ea # v7.11.0
         with:
           config-name: ${{ env.IS_STAGING == 'true' && 'release-drafter-staging.yml' || 'release-drafter.yml' }}
           commitish: ${{ github.ref_name }}
           prerelease: ${{ env.IS_STAGING }}
-          disable-releaser: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          dry-run: true
 
       - name: Bump version file
         id: bump
         env:
           RESOLVED_VERSION: ${{ steps.next-version.outputs.resolved_version }}
-          TAG_NAME: ${{ steps.next-version.outputs.tag_name }}
         run: |
           if [ -z "$RESOLVED_VERSION" ]; then
-            echo "No resolved version from release-drafter, skipping bump"
-            echo "bumped=false" >> "$GITHUB_OUTPUT"
-            exit 0
+            echo "::error::Release Drafter did not return a resolved version"
+            exit 1
           fi
 
           CURRENT=$(grep -oP "VERSION = '\K[^']+" config/initializers/version.rb)
@@ -90,7 +86,7 @@ jobs:
 
       - name: Draft release notes with resolved version
         if: steps.bump.outputs.version != ''
-        uses: release-drafter/release-drafter@v6
+        uses: release-drafter/release-drafter@d1a19e60e81a7e650d00a7de9277f87e439117ea # v7.11.0
         with:
           config-name: ${{ env.IS_STAGING == 'true' && 'release-drafter-staging.yml' || 'release-drafter.yml' }}
           commitish: ${{ github.ref_name }}
@@ -98,5 +94,4 @@ jobs:
           name: v${{ steps.bump.outputs.version }}
           tag: v${{ steps.bump.outputs.version }}
           prerelease: ${{ env.IS_STAGING }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          publish: false

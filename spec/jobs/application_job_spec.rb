@@ -1,15 +1,19 @@
 # frozen_string_literal: true
 
 RSpec.describe ApplicationJob do
+  let(:good_job_adapter) { GoodJob::Adapter.new(execution_mode: :external) }
+
   before do
     stub_const('InterruptibleTestJob', Class.new(described_class) do
       non_tenant_job
-      self.queue_adapter = GoodJob::Adapter.new(execution_mode: :external)
-      self._test_adapter = nil # ApplicationJob's inherited ActiveJob::TestHelper adapter would win otherwise
 
       def perform; end
     end)
+    # Stubbed, not assigned: the class stays in ActiveJob::Base.descendants after the example.
+    allow(InterruptibleTestJob).to receive(:queue_adapter).and_return(good_job_adapter)
   end
+
+  after { GoodJob::Adapter.instances.delete(good_job_adapter) }
 
   it 'runs normally when the job was not interrupted' do
     expect(InterruptibleTestJob.perform_now).to be_nil

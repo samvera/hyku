@@ -1,6 +1,6 @@
 # When a non-main change reaches staging, open/update staging -> main.
 # When a non-staging change reaches production, open/update production -> staging.
-name: Auto-Merger
+name: Create Merge Down
 
 on:
   push:
@@ -9,8 +9,12 @@ on:
       - production
   workflow_dispatch:
 
+concurrency:
+  group: create-merge-down-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  auto-merger:
+  create-merge-down:
     runs-on: ubuntu-latest
     steps:
       # A GitHub App token lets CI run automatically on the PR this workflow creates.

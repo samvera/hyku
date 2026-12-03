@@ -1,6 +1,7 @@
 name: Mark inactive issues
 
 on:
+  workflow_dispatch:
   schedule:
     - cron: '23 3 * * *'
 

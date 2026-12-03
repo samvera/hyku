@@ -29,7 +29,7 @@ GIT
 
 GIT
   remote: https://github.com/samvera/hyrax.git
-  revision: 3be706ecdb75cfda4c5111f47dbc6c1875d4902d
+  revision: 007a06074cfdfc83a1ef64a039e8ae7db7388afe
   branch: main
   specs:
     hyrax (5.3.0)
@@ -96,17 +96,16 @@ GIT
 
 GIT
   remote: https://github.com/samvera/questioning_authority.git
-  revision: 54cb5e7047f0261b8ccfd4b737d6f30a0a96d3ba
+  revision: e2ee4225eb1d823c34b3e9df253801d819789b1b
   branch: main
   specs:
-    qa (5.15.0)
+    qa (5.17.0)
       activerecord-import
-      deprecation
       faraday (< 3.0, != 2.0.0)
       geocoder
       ldpath
       nokogiri (~> 1.6)
-      rails (>= 5.0, < 8.1)
+      rails (>= 6.0, < 8.2)
       rdf
 
 GIT
@@ -118,17 +117,6 @@ GIT
       addressable (~> 2.3)
       nokogiri (~> 1.5)
       omniauth (>= 1.2, < 3)
-
-GIT
-  remote: https://github.com/sul-dlss/riiif.git
-  revision: 9a37564c3842d703bb9df195038eaf7fb037b5df
-  ref: 9a375
-  specs:
-    riiif (2.7.0)
-      deprecation (>= 1.0.0)
-      iiif-image-api (>= 0.1.0)
-      railties (>= 4.2, < 9)
-      ruby-vips
 
 GEM
   remote: https://rubygems.org/
@@ -280,6 +268,7 @@ GEM
     bcp47_spec (0.2.1)
     bcrypt (3.1.22)
     benchmark (0.5.0)
+    benchmark-ips (2.15.1)
     benchmark_methods (0.7)
     bibtex-ruby (6.2.0)
       latex-decode (~> 0.0)
@@ -294,15 +283,16 @@ GEM
       rubocop-performance
       rubocop-rails
       rubocop-rspec
-    blacklight (7.41.0)
+    blacklight (7.43.0)
       deprecation
       globalid
       hashdiff
       i18n (>= 1.7.0)
       jbuilder (~> 2.7)
+      json (< 3.0)
       kaminari (>= 0.15)
       ostruct (>= 0.3.2)
-      rails (>= 6.1, < 8.1)
+      rails (>= 6.1, < 9)
       view_component (>= 2.74, < 4)
       zeitwerk
     blacklight-access_controls (6.1.0)
@@ -361,21 +351,22 @@ GEM
     bootstrap-datepicker-rails (1.10.0.1)
       railties (>= 3.0)
     breadcrumbs_on_rails (3.0.1)
-    browse-everything (1.5.0)
+    browse-everything (1.6.1)
       addressable (~> 2.5)
       aws-sdk-s3
       dropbox_api (>= 0.1.20)
+      faraday (~> 2.0)
       google-apis-drive_v3
       googleauth (>= 0.6.6, < 2.0)
       rails (>= 4.2, < 8.1)
       ruby-box
       signet (~> 0.8)
-      typhoeus
     builder (3.3.0)
-    bulkrax (9.5.3)
+    bulkrax (10.0.1)
       bagit (~> 0.6.0)
       coderay
       denormalize_fields
+      deprecation (~> 1.0)
       iso8601 (~> 0.9.0)
       kaminari
       language_list (~> 1.2, >= 1.2.1)
@@ -384,7 +375,7 @@ GEM
       marcel
       oai (>= 0.4, < 2.x)
       rack (>= 2.0.6)
-      rails (>= 5.1.6, < 8.0.0)
+      rails (>= 5.2, < 8.2.0)
       rdf (>= 2.0.2, < 4.0)
       rubyzip
       simple_form
@@ -576,8 +567,6 @@ GEM
     erubi (1.13.1)
     et-orbi (1.3.0)
       tzinfo
-    ethon (0.15.0)
-      ffi (>= 1.15.0)
     excon (0.71.1)
     execjs (2.10.0)
     factory_bot (6.5.5)
@@ -793,9 +782,9 @@ GEM
       faraday (~> 2.7)
       geo_coord
       json
-    iiif_manifest (1.6.0)
+    iiif_manifest (1.7.0)
       activesupport (>= 4)
-    iiif_print (3.1.0)
+    iiif_print (3.2.1)
       blacklight_iiif_search (>= 1.0, < 3.0)
       derivative-rodeo (~> 0.5)
       hyrax (>= 2.5, < 6)
@@ -1134,6 +1123,8 @@ GEM
       linkeddata (~> 3.2)
       rack (~> 2.1)
       rack-rdf (~> 3.2)
+    rack-mini-profiler (3.3.1)
+      rack (>= 1.2.0)
     rack-oauth2 (2.2.1)
       activesupport
       attr_required
@@ -1325,6 +1316,11 @@ GEM
     reverse_markdown (3.0.0)
       nokogiri
     rexml (3.4.4)
+    riiif (2.9.0)
+      deprecation (>= 1.0.0)
+      iiif-image-api (>= 0.1.0)
+      railties (>= 4.2, < 9)
+      ruby-vips
     rolify (6.0.1)
     ros-apartment (3.2.0)
       activerecord (>= 6.1.0, < 8.1)
@@ -1538,6 +1534,7 @@ GEM
       activesupport (>= 6.1)
       sprockets (>= 3.0.0)
     ssrf_filter (1.0.8)
+    stackprof (0.2.28)
     stringio (3.1.7)
     swd (2.0.3)
       activesupport (>= 3)
@@ -1572,8 +1569,6 @@ GEM
       actionpack (>= 3.1)
       jquery-rails
       railties (>= 3.1)
-    typhoeus (1.5.0)
-      ethon (>= 0.9.0, < 0.16.0)
     tzinfo (2.0.6)
       concurrent-ruby (~> 1.0)
     uber (0.1.0)
@@ -1665,6 +1660,7 @@ DEPENDENCIES
   activesupport (>= 4.2.0)
   addressable (= 2.8.1)
   aws-sdk-sqs
+  benchmark-ips (~> 2.14)
   bixby
   blacklight (~> 7.38)
   blacklight_advanced_search
@@ -1673,7 +1669,7 @@ DEPENDENCIES
   bolognese (>= 1.9.10)
   bootstrap (~> 4.6)
   bootstrap-datepicker-rails
-  bulkrax (~> 9.5.3)
+  bulkrax (~> 10.0.1)
   bullet (~> 8.1)
   byebug
   capybara
@@ -1703,6 +1699,7 @@ DEPENDENCIES
   hyrax-doi!
   i18n-debug
   i18n-tasks
+  iiif_manifest (>= 1.7.0)
   iiif_print (~> 3.1)
   jbuilder (~> 2.5)
   jquery-rails
@@ -1730,6 +1727,7 @@ DEPENDENCIES
   puma (~> 7.2)
   qa!
   rack-attack
+  rack-mini-profiler (~> 3.3)
   rack-test (= 0.7.0)
   rails (~> 7.2.0)
   rails-controller-testing
@@ -1739,7 +1737,7 @@ DEPENDENCIES
   redis-namespace (~> 1.10)
   redlock (>= 0.1.2, < 2.0)
   request_store (~> 1.7)
-  riiif!
+  riiif (~> 2.9)
   rolify
   ros-apartment
   rsolr (~> 2.0)
@@ -1766,6 +1764,7 @@ DEPENDENCIES
   spring (~> 1.7)
   spring-watcher-listen (~> 2.0.0)
   sprockets-rails
+  stackprof (~> 0.2)
   terser
   tether-rails
   turbolinks (~> 5)

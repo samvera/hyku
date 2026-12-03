@@ -12,9 +12,10 @@
 #   look after every reset.
 # * {#reset!} destroys visitor-created content (works, file sets, collections,
 #   featured entries, Bulkrax importers and exporters), revokes visitor
-#   access, restores the snapshot, optionally re-imports a seed corpus
-#   through Bulkrax, restores featured works, runs an injectable health check,
-#   and stamps the account's last_reset_at on success.
+#   access, restores the snapshot, ensures a default admin set the admin
+#   group manages, optionally re-imports a seed corpus through Bulkrax,
+#   restores featured works, runs an injectable health check, and stamps the
+#   account's last_reset_at on success.
 #
 # Both operations refuse to run for accounts not flagged public_demo_tenant.
 #
@@ -44,6 +45,7 @@ class DemoTenantResetService
   class Error < StandardError; end
   class NotDemoTenant < Error; end
   class MissingSnapshot < Error; end
+  class SnapshotExists < Error; end
   class ImportFailed < Error; end
   class HealthCheckFailed < Error; end
 
@@ -56,22 +58,27 @@ class DemoTenantResetService
   SITE_IMAGE_COLUMNS = %w[banner_image logo_image favicon directory_image
                           default_collection_image default_work_image].freeze
 
+  # Keyed the same way Bulkrax.field_mappings is, so the seed importer can look
+  # its own mappings up.
+  PARSER_KLASS = 'Bulkrax::CsvParser'
+
   attr_reader :account, :seed_csv_path, :keep_emails, :import_user_email,
               :health_check, :logger, :import_timeout, :poll_interval
 
   # @param account [Account] must be flagged public_demo_tenant
-  # @param seed_csv_path [String, nil] absolute path to a Bulkrax CSV to re-import; nil skips the import
+  # @param seed_csv_path [String, nil] path to a Bulkrax CSV to re-import; a %{tenant}
+  #   placeholder expands to the account name. nil skips the import
   # @param keep_emails [Array<String>] user emails that survive the reset in addition to superadmins
   # @param import_user_email [String, nil] owner of the seed import; defaults to the first tenant admin
   # @param health_check [#call, nil] called with the account after restore; a falsey return fails the reset
   # @param logger [Logger]
-  # @param import_timeout [Integer] seconds to wait for background jobs to drain after the import
+  # @param import_timeout [Integer] seconds to wait for the import's Bulkrax jobs to drain
   # @param poll_interval [Integer] seconds between job-queue polls while draining
   # rubocop:disable Metrics/ParameterLists
   def initialize(account:, seed_csv_path: nil, keep_emails: [], import_user_email: nil,
                  health_check: nil, logger: Rails.logger, import_timeout: 3600, poll_interval: 5)
     @account = account
-    @seed_csv_path = seed_csv_path
+    @seed_csv_path = resolve_seed_csv_path(seed_csv_path)
     @keep_emails = Array(keep_emails).map { |email| email.to_s.downcase.strip }.reject(&:empty?)
     @import_user_email = import_user_email
     @health_check = health_check
@@ -83,10 +90,16 @@ class DemoTenantResetService
 
   # Capture the golden state of the tenant onto the account.
   #
+  # @param force [Boolean] overwrite an existing snapshot
   # @return [Hash] the captured snapshot
-  # @raise [NotDemoTenant]
-  def snapshot!
+  # @raise [NotDemoTenant, SnapshotExists]
+  def snapshot!(force: false)
     guard_demo_tenant!
+    if account.demo_tenant_snapshot.present? && !force
+      raise SnapshotExists,
+            "#{account.cname} already has a snapshot from #{account.demo_tenant_snapshot['captured_at']}; " \
+            "pass force: true to overwrite"
+    end
     snap = nil
     within_tenant do
       snap = {
@@ -118,6 +131,7 @@ class DemoTenantResetService
       revoke_visitor_access!
       restore_site!
       restore_content_blocks!
+      ensure_default_admin_set!
       import_seed! if seed_csv_path.present?
       restore_featured_works!
       run_health_check!
@@ -133,6 +147,14 @@ class DemoTenantResetService
     return if account&.public_demo_tenant?
 
     raise NotDemoTenant, "#{account&.cname || account.inspect} is not flagged public_demo_tenant; refusing"
+  end
+
+  # Substitution rather than format, which parses every other % in the path and
+  # raises on the ones it cannot read as a placeholder.
+  def resolve_seed_csv_path(path)
+    return path if path.blank?
+
+    path.gsub('%{tenant}') { account.name }
   end
 
   # Both switches are needed: Account#switch only moves the endpoints,
@@ -158,6 +180,7 @@ class DemoTenantResetService
   def destroy_all_of_model(model)
     count = 0
     Hyrax.query_service.find_all_of_model(model:).each do |resource|
+      delete_stored_files!(resource) if resource.is_a?(Hyrax::FileSet)
       Hyrax.persister.delete(resource:)
       begin
         Hyrax.index_adapter.delete(resource:)
@@ -169,6 +192,17 @@ class DemoTenantResetService
       log("failed to delete #{model} #{resource.id}: #{e.class}: #{e.message}", level: :warn)
     end
     log "removed #{count} #{model} records"
+  end
+
+  def delete_stored_files!(file_set)
+    Hyrax.custom_queries.find_files(file_set: file_set).each do |file_metadata|
+      Valkyrie::StorageAdapter.delete(id: file_metadata.file_identifier) if file_metadata.file_identifier.present?
+      Hyrax.persister.delete(resource: file_metadata)
+    rescue StandardError => e
+      log("failed to delete stored file for FileSet #{file_set.id}: #{e.class}: #{e.message}", level: :warn)
+    end
+  rescue StandardError => e
+    log("failed to look up stored files for FileSet #{file_set.id}: #{e.class}: #{e.message}", level: :warn)
   end
 
   # Clears index stragglers the model enumeration cannot see (for example
@@ -231,12 +265,56 @@ class DemoTenantResetService
     raise ImportFailed, 'Bulkrax is not available in this application' unless defined?(Bulkrax)
     raise ImportFailed, "seed csv not found at #{seed_csv_path}" unless File.exist?(seed_csv_path)
 
-    ensure_default_groups!
+    @import_started_at = Time.current
     importer = create_importer!
     log "running Bulkrax importer ##{importer.id} for #{seed_csv_path}"
     Bulkrax::ImporterJob.perform_now(importer.id)
     drain_import_jobs!
     verify_import!(importer)
+  end
+
+  # Without an admin set the admin group manages, nobody can deposit or import.
+  def ensure_default_admin_set!
+    ensure_default_groups!
+    clear_stale_default_admin_set_ids!
+    register_existing_admin_set_as_default! unless Hyrax::DefaultAdministrativeSet.exists?
+    admin_set = @default_admin_set = Hyrax::AdminSetCreateService.find_or_create_default_admin_set
+    grant_admin_group_manage!(admin_set)
+    # reindex_admin_sets! only queues it, and deposit rights are read from Solr.
+    Hyrax.index_adapter.save(resource: admin_set)
+    log "admin set #{admin_set.id} is in place"
+  end
+
+  # Deleting an admin set leaves its id saved as the default, and Hyrax then
+  # raises instead of creating a new one.
+  def clear_stale_default_admin_set_ids!
+    Hyrax::DefaultAdministrativeSet.find_each do |row|
+      Hyrax.query_service.find_by(id: row.default_admin_set_id)
+    rescue Valkyrie::Persistence::ObjectNotFoundError
+      row.destroy!
+      log "cleared stale default admin set id #{row.default_admin_set_id}"
+    end
+  end
+
+  # Otherwise Hyrax creates a second admin set beside the existing one.
+  def register_existing_admin_set_as_default!
+    existing = Hyrax.query_service.find_all_of_model(model: Hyrax.config.admin_set_class).first
+    Hyrax::DefaultAdministrativeSet.update(default_admin_set_id: existing.id) if existing
+  end
+
+  def grant_admin_group_manage!(admin_set)
+    grant = { agent_type: Hyrax::PermissionTemplateAccess::GROUP, agent_id: ::Ability.admin_group_name,
+              access: Hyrax::PermissionTemplateAccess::MANAGE }
+    template = Hyrax::PermissionTemplate.find_by(source_id: admin_set.id.to_s)
+    return if template&.access_grants&.exists?(grant)
+
+    if template
+      Hyrax::Collections::PermissionsCreateService.add_access(collection_id: admin_set.id, grants: [grant])
+    else
+      # Hyrax saves an admin set before its template and workflows, so a failed create leaves it with neither.
+      Hyrax::AdminSetCreateService.new(admin_set:, creating_user: nil).create!
+    end
+    log "granted the #{::Ability.admin_group_name} group Manage on admin set #{admin_set.id}"
   end
 
   # Tenants provisioned by some earlier account flows lack the default
@@ -254,16 +332,17 @@ class DemoTenantResetService
       admin_set_id: default_admin_set_id,
       user: import_user,
       frequency: 'PT0S',
-      parser_klass: 'Bulkrax::CsvParser',
+      parser_klass: PARSER_KLASS,
+      # Bulkrax::Importer#mapping ignores the tenant's mappings when
+      # field_mapping is blank and derives them from the CSV headers, losing
+      # `split`, so pipe-delimited values would import as a single value.
+      field_mapping: Bulkrax.field_mappings[PARSER_KLASS],
       parser_fields: { 'import_file_path' => seed_csv_path, 'update_files' => false }
     )
   end
 
-  # Reuses the existing admin set rather than triggering creation, which runs
-  # workflow grants that fail on partially provisioned tenants.
   def default_admin_set_id
-    existing = Hyrax.query_service.find_all_of_model(model: AdminSetResource).first
-    (existing&.id || Hyrax::AdminSetCreateService.find_or_create_default_admin_set.id).to_s
+    @default_admin_set.id.to_s
   end
 
   def import_user
@@ -312,18 +391,30 @@ class DemoTenantResetService
     end
   end
 
-  # Only jobs due now: recurring jobs scheduled into the future must not
-  # block the drain.
+  # good_jobs is an Apartment excluded model, so one table holds every tenant's
+  # rows and both queries below have to say which tenant they mean.
+  #
+  # Only jobs this import created: a row orphaned by a worker that died mid-job
+  # stays unfinished and due for good, and would fail every reset after it.
+  def unfinished_jobs_for_tenant
+    scope = GoodJob::Job.where(finished_at: nil)
+                        .where("serialized_params->>'tenant' = ?", account.tenant)
+    @import_started_at ? scope.where('created_at >= ?', @import_started_at) : scope
+  end
+
+  # Only the import's Bulkrax jobs: restoring featured works needs the records,
+  # not their derivatives, and a video transcode can outlast import_timeout.
   def pending_good_jobs
-    GoodJob::Job.where(finished_at: nil)
-                .where('scheduled_at IS NULL OR scheduled_at <= ?', Time.current)
-                .count
+    unfinished_jobs_for_tenant
+      .where('scheduled_at IS NULL OR scheduled_at <= ?', Time.current)
+      .where('job_class LIKE ?', 'Bulkrax::%')
+      .count
   end
 
   def pull_relationship_jobs_forward!
-    scope = GoodJob::Job.where(finished_at: nil)
-                        .where('scheduled_at > ?', Time.current)
-                        .where('job_class ILIKE ?', '%Relationship%')
+    scope = unfinished_jobs_for_tenant
+            .where('scheduled_at > ?', Time.current)
+            .where('job_class ILIKE ?', '%Relationship%')
     count = scope.count
     scope.update_all(scheduled_at: Time.current) if count.positive? # rubocop:disable Rails/SkipsModelValidations
     count

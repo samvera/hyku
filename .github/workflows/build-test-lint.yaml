@@ -206,8 +206,6 @@ jobs:
     needs: push
     uses: notch8/actions/.github/workflows/lint.yaml@v1.0.17
     with:
-      webTarget: hyku-web
-      workerTarget: hyku-worker
       rubocop_cmd: "bundle exec rubocop --parallel --format progress"
 
   test:

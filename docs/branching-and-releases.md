@@ -55,9 +55,9 @@ Security updates branch from `production` instead; see [Dependency updates](#dep
 
 ## Dependency updates
 
-Every Monday morning Dependabot opens one grouped minor and patch PR against `main` per ecosystem (bundler, npm, GitHub Actions), plus one PR per major version. Security fixes are grouped into one PR per ecosystem whenever an alert is raised, any day of the week. Gems that track a git branch, such as `hyrax`, are bumped by hand.
+Every Monday morning Dependabot opens one grouped minor and patch PR against `production` per ecosystem (bundler, npm, GitHub Actions), plus one PR per major version. Security fixes are grouped into one PR per ecosystem whenever an alert is raised, any day of the week. Gems that track a git branch, such as `hyrax`, are bumped by hand.
 
-A grouped minor or patch PR can merge straight to `main` once Build Test Lint is green, because the image build compiles the assets and runs `yarn install`. For an npm group, also open a work with a file and confirm the viewer loads. Review a major version like any other change.
+A grouped minor or patch PR can merge straight to `production` once Build Test Lint is green, because the image build compiles the assets and runs `yarn install`. It reaches `main` through the auto-merger's merge-down PRs. For an npm group, also open a work with a file and confirm the viewer loads. Review a major version like any other change.
 
 A security PR ships as a hotfix to `production`, so production gets the fix first and it flows down from there. Dependabot only opens security PRs against `main` (`target-branch` doesn't apply to them), so move it by hand:
 

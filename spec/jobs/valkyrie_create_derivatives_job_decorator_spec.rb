@@ -29,7 +29,7 @@ RSpec.describe ValkyrieCreateDerivativesJobDecorator, type: :job do
     context 'with a non-AV file' do
       before do
         allow(Hyrax.custom_queries).to receive(:find_file_metadata_by).with(id: file_id).and_return(image_metadata)
-        allow(Hyrax.storage_adapter).to receive(:find_by).and_return(double('stored_file', disk_path: '/tmp/image.png'))
+        allow(Hyrax.storage_adapter).to receive(:find_by).and_return(double('stored_file', disk_path: '/tmp/image.png', close: nil))
         allow(Hyrax::DerivativeService).to receive(:for).and_return(instance_double(Hyrax::DerivativeService, create_derivatives: true))
         allow(Hyrax.query_service).to receive(:find_by).and_return(nil)
       end
@@ -51,7 +51,7 @@ RSpec.describe ValkyrieCreateDerivativesJobDecorator, type: :job do
     it 'does not reschedule itself' do
       allow(Hyrax.config).to receive(:enable_ffmpeg).and_return(true)
       allow(Hyrax.custom_queries).to receive(:find_file_metadata_by).with(id: file_id).and_return(video_metadata)
-      allow(Hyrax.storage_adapter).to receive(:find_by).and_return(double('stored_file', disk_path: '/tmp/video.mp4'))
+      allow(Hyrax.storage_adapter).to receive(:find_by).and_return(double('stored_file', disk_path: '/tmp/video.mp4', close: nil))
       allow(Hyrax::DerivativeService).to receive(:for).and_return(instance_double(Hyrax::DerivativeService, create_derivatives: true))
       allow(Hyrax.query_service).to receive(:find_by).and_return(nil)
 

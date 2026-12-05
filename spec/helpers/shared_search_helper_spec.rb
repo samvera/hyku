@@ -41,6 +41,24 @@ RSpec.describe SharedSearchHelper do
         url = "#{request.protocol}#{cname}/concern/generic_works/#{uuid}?parent_query=cat&highlight=true"
         expect(helper.generate_work_url(work_hash, request, params)).to eq(url)
       end
+
+      it 'preserves the selected language even without a highlighted query' do
+        I18n.with_locale(:fr) do
+          url = URI.parse(helper.generate_work_url(work_hash, request))
+          expect(url.host).to eq(cname)
+          expect(URI.decode_www_form(url.query.to_s)).to eq([['locale', 'fr']])
+        end
+      end
+
+      it 'keeps search text in one value and preserves highlight and language' do
+        allow(work_hash).to receive(:any_highlighting_in_all_text_fields?).and_return(true)
+        query = 'Recherche & histoire + archives'
+
+        I18n.with_locale(:fr) do
+          url = URI.parse(helper.generate_work_url(work_hash, request, q: query))
+          expect(URI.decode_www_form(url.query.to_s)).to contain_exactly(['parent_query', query], ['highlight', 'true'], ['locale', 'fr'])
+        end
+      end
     end
 
     context 'in development' do

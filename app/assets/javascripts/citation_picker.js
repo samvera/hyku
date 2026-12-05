@@ -29,13 +29,14 @@
 
       var copy = root.querySelector('[data-citation-copy]');
       if (!copy) return;
-      if (!navigator.clipboard) {
+      if (!(navigator.clipboard && typeof navigator.clipboard.writeText === 'function') && typeof document.execCommand !== 'function') {
         copy.hidden = true;
         return;
       }
 
       var flag = root.querySelector('[data-citation-copied]');
       var timer = null;
+      var attempt = 0;
 
       function setCopied(on) {
         if (flag) flag.hidden = !on;
@@ -48,14 +49,14 @@
       }
 
       copy.addEventListener('click', function () {
-        setCopied(true);
+        var current = ++attempt;
         clear();
-        timer = window.setTimeout(function () { setCopied(false); }, 1500);
-
-        navigator.clipboard.writeText(visibleText(root)).catch(function () {
-          clear();
-          setCopied(false);
-        });
+        setCopied(false);
+        window.hykuCopyText(visibleText(root), copy).then(function () {
+          if (current !== attempt) return;
+          setCopied(true);
+          timer = window.setTimeout(function () { setCopied(false); }, 1500);
+        }, function () { /* Failed writes leave the confirmation hidden. */ });
       });
     });
   }

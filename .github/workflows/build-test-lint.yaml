@@ -48,6 +48,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Test merge-down automation
         run: node --test spec/scripts/create_merge_down.test.cjs
+      - name: Test report workflow
+        run: ruby spec/scripts/report_workflow_test.rb
 
   build:
     strategy:
@@ -366,6 +368,31 @@ jobs:
           echo "No \${...} interpolation found in .env"
 
   reports:
+    name: reports / Publish Lint and Test Results
     if: always()
     needs: [test, lint, single-tenant-test]
-    uses: notch8/actions/.github/workflows/report.yaml@v1.0.17
+    runs-on: ubuntu-latest
+    permissions:
+      checks: write
+      pull-requests: write
+      contents: read
+      issues: read
+    steps:
+      - name: Download spec reports
+        uses: actions/download-artifact@v7
+        with:
+          pattern: spec-reports-*
+          path: artifacts
+          merge-multiple: true
+      - name: Require test reports
+        run: |
+          if ! find artifacts -type f -name '*.xml' -print -quit 2>/dev/null | grep -q .; then
+            echo '::error::No test report XML files found in spec-reports artifacts'
+            exit 1
+          fi
+      - name: Publish Test Report
+        uses: EnricoMi/publish-unit-test-result-action@v2
+        with:
+          files: "artifacts/**/*.xml"
+          action_fail_on_inconclusive: true
+          fail_on: "test failures"

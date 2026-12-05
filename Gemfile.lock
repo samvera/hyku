@@ -233,8 +233,8 @@ GEM
       minitest (>= 5.1, < 6)
       securerandom (>= 0.3)
       tzinfo (~> 2.0, >= 2.0.5)
-    addressable (2.9.2)
-      public_suffix (>= 2.0.2, < 8.0)
+    addressable (2.8.1)
+      public_suffix (>= 2.0.2, < 6.0)
     aes_key_wrap (1.1.0)
     almond-rails (0.3.0)
       rails (>= 4.2)
@@ -660,15 +660,14 @@ GEM
     google-analytics-data-v1beta (0.17.0)
       gapic-common (~> 1.0)
       google-cloud-errors (~> 1.0)
-    google-apis-core (1.4.0)
-      addressable (~> 2.9)
-      faraday (~> 2.13)
-      faraday-follow_redirects (~> 0.3)
-      googleauth (~> 1.14)
-      mini_mime (~> 1.1)
-      multi_json (~> 1.11)
+    google-apis-core (0.18.0)
+      addressable (~> 2.5, >= 2.5.1)
+      googleauth (~> 1.9)
+      httpclient (>= 2.8.3, < 3.a)
+      mini_mime (~> 1.0)
+      mutex_m
       representable (~> 3.0)
-      retriable (>= 3.1, < 5.0)
+      retriable (>= 2.0, < 4.a)
     google-apis-drive_v3 (0.89.0)
       google-apis-core (>= 0.15.0, < 2.a)
     google-cloud-core (1.9.1)
@@ -753,6 +752,8 @@ GEM
       csv
       mini_mime (>= 1.0.0)
       multi_xml (>= 0.5.2)
+    httpclient (2.11.0)
+      mutex_m
     hydra-access-controls (13.2.0)
       active-fedora (>= 10.0.0)
       activesupport (>= 6.1, < 9)
@@ -1745,7 +1746,7 @@ DEPENDENCIES
   active-fedora
   activerecord-nulldb-adapter
   activesupport (>= 4.2.0)
-  addressable (= 2.9.2)
+  addressable (= 2.8.1)
   aws-sdk-sqs
   bixby
   blacklight (~> 7.38)

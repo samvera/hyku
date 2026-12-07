@@ -41,7 +41,7 @@ RSpec.describe DemoTenantResetService do
       let(:health_check) { nil }
       let(:steps) do
         %i[wipe_content! revoke_visitor_access! restore_site!
-           restore_content_blocks! restore_featured_works! import_seed!]
+           restore_content_blocks! ensure_default_admin_set! restore_featured_works! import_seed!]
       end
 
       before do
@@ -75,6 +75,15 @@ RSpec.describe DemoTenantResetService do
 
         it 'runs the seed import' do
           expect(service).to receive(:import_seed!)
+          service.reset!
+        end
+
+        # After the revocation, so visitors get no workflow roles on a new
+        # admin set, and before the import, which reuses it.
+        it 'ensures a default admin set between revoking access and importing' do
+          expect(service).to receive(:revoke_visitor_access!).ordered
+          expect(service).to receive(:ensure_default_admin_set!).ordered
+          expect(service).to receive(:import_seed!).ordered
           service.reset!
         end
       end
@@ -133,6 +142,311 @@ RSpec.describe DemoTenantResetService do
       expect(snap['content_blocks']['announcement_text']).to eq 'Welcome'
       expect(snap['featured_work_identifiers']).to eq []
       expect(snap['captured_at']).to be_present
+    end
+
+    context 'when a snapshot already exists' do
+      before do
+        account.update!(demo_tenant_snapshot: snapshot)
+      end
+
+      it 'raises SnapshotExists by default' do
+        service = described_class.new(account:)
+        allow(service).to receive(:within_tenant).and_yield
+        expect { service.snapshot! }.to raise_error(described_class::SnapshotExists)
+      end
+
+      it 'overwrites when force: true' do
+        service = described_class.new(account:)
+        allow(service).to receive(:within_tenant).and_yield
+        Site.instance.update!(application_name: 'Updated Golden')
+
+        service.snapshot!(force: true)
+
+        snap = account.reload.demo_tenant_snapshot
+        expect(snap['site']['application_name']).to eq 'Updated Golden'
+      end
+    end
+  end
+
+  describe 'seed csv path' do
+    it 'expands a %{tenant} template to the account name' do
+      service = described_class.new(account:, seed_csv_path: 'tmp/imports/%{tenant}/seed/metadata.csv')
+      expect(service.seed_csv_path).to eq "tmp/imports/#{account.name}/seed/metadata.csv"
+    end
+
+    it 'leaves a literal path alone' do
+      service = described_class.new(account:, seed_csv_path: '/srv/seed/metadata.csv')
+      expect(service.seed_csv_path).to eq '/srv/seed/metadata.csv'
+    end
+
+    it 'expands the placeholder without interpreting other percent sequences' do
+      service = described_class.new(account:, seed_csv_path: 'tmp/imports/%{tenant}/100%/metadata.csv')
+      expect(service.seed_csv_path).to eq "tmp/imports/#{account.name}/100%/metadata.csv"
+    end
+
+    it 'leaves a placeholder it does not support alone rather than raising' do
+      service = described_class.new(account:, seed_csv_path: 'tmp/imports/%{tenant}/%{env}/metadata.csv')
+      expect(service.seed_csv_path).to eq "tmp/imports/#{account.name}/%{env}/metadata.csv"
+    end
+
+    it 'leaves a nil path nil, so a reset with no seed still restores branding' do
+      expect(described_class.new(account:).seed_csv_path).to be_nil
+    end
+  end
+
+  describe 'draining background jobs' do
+    subject(:pending_count) { described_class.new(account:).send(:pending_good_jobs) }
+
+    let(:due) do
+      { queue_name: 'default', scheduled_at: 1.minute.ago, job_class: 'Bulkrax::ImportWorkJob',
+        serialized_params: { 'tenant' => account.tenant } }
+    end
+
+    # import_timeout is small on purpose: a drain regression fails the example
+    # instead of busy-looping for the default hour.
+    def draining(**options)
+      described_class.new(account:, poll_interval: 0.05, import_timeout: 1, **options)
+    end
+
+    def enqueue(**overrides)
+      GoodJob::Job.create!(active_job_id: SecureRandom.uuid, **due.merge(overrides))
+    end
+
+    it 'counts jobs due for this tenant' do
+      enqueue
+      expect(pending_count).to eq 1
+    end
+
+    it 'ignores Bulkrax jobs scheduled into the future, which the drain pulls forward instead' do
+      enqueue(scheduled_at: 1.hour.from_now)
+      expect(pending_count).to eq 0
+    end
+
+    it 'ignores another tenant, since good_jobs is not split by schema' do
+      enqueue(serialized_params: { 'tenant' => 'some-other-tenant' })
+      expect(pending_count).to eq 0
+    end
+
+    it 'ignores its own row, which is unfinished for as long as it runs' do
+      enqueue(job_class: DemoTenantResetJob.name)
+      expect(pending_count).to eq 0
+    end
+
+    it 'ignores derivatives, which can run for hours after the records exist' do
+      enqueue(job_class: 'ValkyrieCreateLargeDerivativesJob')
+      expect(pending_count).to eq 0
+    end
+
+    it 'ignores jobs that have already finished' do
+      enqueue(finished_at: Time.current)
+      expect(pending_count).to eq 0
+    end
+
+    context 'once the import has started' do
+      subject(:service) { draining.tap { |s| s.instance_variable_set(:@import_started_at, 1.minute.ago) } }
+
+      it 'ignores a job left over from before the import, such as one a dead worker never finished' do
+        enqueue(created_at: 5.days.ago, performed_at: 5.days.ago)
+        expect { service.send(:drain_good_job_queue!) }.not_to raise_error
+      end
+
+      it 'still waits on the jobs the import created' do
+        enqueue
+        expect(service.send(:pending_good_jobs)).to eq 1
+      end
+    end
+
+    # The production failure was the loop, not the count: it spun for the whole
+    # import_timeout because the count could never reach zero.
+    it 'returns instead of spinning when only its own row remains' do
+      enqueue(job_class: DemoTenantResetJob.name)
+      expect { draining.send(:drain_good_job_queue!) }.not_to raise_error
+    end
+
+    it 'raises ImportFailed if the tenant queue never clears' do
+      enqueue
+      expect { draining.send(:drain_good_job_queue!) }
+        .to raise_error(described_class::ImportFailed, /did not drain/)
+    end
+
+    it 'pulls this tenant deferred relationship jobs forward' do
+      job = enqueue(scheduled_at: 10.minutes.from_now, job_class: 'Bulkrax::CreateRelationshipsJob')
+      expect { draining.send(:pull_relationship_jobs_forward!) }
+        .to change { job.reload.scheduled_at }
+    end
+
+    it 'leaves another tenant deferred relationship jobs alone' do
+      job = enqueue(scheduled_at: 10.minutes.from_now, job_class: 'Bulkrax::CreateRelationshipsJob',
+                    serialized_params: { 'tenant' => 'some-other-tenant' })
+      expect { draining.send(:pull_relationship_jobs_forward!) }
+        .not_to change { job.reload.scheduled_at }
+    end
+
+    # Only deferred ones count as pulled, or the outer loop never breaks.
+    it 'does not count relationship jobs that are already due' do
+      enqueue(job_class: 'Bulkrax::CreateRelationshipsJob')
+      expect(draining.send(:pull_relationship_jobs_forward!)).to eq 0
+    end
+
+    # It rewrites scheduled_at, so anything but a relationship job losing its
+    # backoff here would drag tomorrow's reset and every retry forward with it.
+    it 'leaves other deferred jobs, including tomorrow reset, where they are' do
+      job = enqueue(scheduled_at: 1.hour.from_now, job_class: 'EmbargoAutoExpiryJob')
+      expect { draining.send(:pull_relationship_jobs_forward!) }
+        .not_to change { job.reload.scheduled_at }
+    end
+
+    it 'leaves finished relationship jobs alone' do
+      enqueue(scheduled_at: 10.minutes.from_now, finished_at: Time.current,
+              job_class: 'Bulkrax::CreateRelationshipsJob')
+      expect(draining.send(:pull_relationship_jobs_forward!)).to eq 0
+    end
+  end
+
+  describe '#delete_stored_files!' do
+    subject(:service) { described_class.new(account:) }
+
+    let(:file_set) { instance_double(Hyrax::FileSet, id: 'fs-1') }
+    let(:file_metadata) do
+      instance_double(Hyrax::FileMetadata, file_identifier: Valkyrie::ID.new('disk://path/to/file'))
+    end
+
+    before do
+      allow(Hyrax.custom_queries).to receive(:find_files).with(file_set: file_set).and_return([file_metadata])
+    end
+
+    it 'deletes stored files and file metadata for a file set' do
+      expect(Valkyrie::StorageAdapter).to receive(:delete).with(id: file_metadata.file_identifier)
+      expect(Hyrax.persister).to receive(:delete).with(resource: file_metadata)
+      service.send(:delete_stored_files!, file_set)
+    end
+
+    it 'skips storage deletion when file_identifier is blank' do
+      allow(file_metadata).to receive(:file_identifier).and_return(nil)
+      expect(Valkyrie::StorageAdapter).not_to receive(:delete)
+      expect(Hyrax.persister).to receive(:delete).with(resource: file_metadata)
+      service.send(:delete_stored_files!, file_set)
+    end
+
+    it 'logs a warning and continues to the next file when one deletion fails' do
+      good_metadata = instance_double(Hyrax::FileMetadata,
+                                      file_identifier: Valkyrie::ID.new('disk://path/to/good'))
+      allow(Hyrax.custom_queries).to receive(:find_files)
+        .with(file_set: file_set).and_return([file_metadata, good_metadata])
+      allow(Valkyrie::StorageAdapter).to receive(:delete)
+        .with(id: file_metadata.file_identifier).and_raise(StandardError, 'gone')
+      allow(Valkyrie::StorageAdapter).to receive(:delete).with(id: good_metadata.file_identifier)
+
+      expect(Rails.logger).to receive(:warn).with(/failed to delete stored file/)
+      expect(Hyrax.persister).not_to receive(:delete).with(resource: file_metadata)
+      expect(Hyrax.persister).to receive(:delete).with(resource: good_metadata)
+      service.send(:delete_stored_files!, file_set)
+    end
+  end
+
+  describe 'ensuring a default admin set' do
+    subject(:ensure_admin_set) { described_class.new(account:).send(:ensure_default_admin_set!) }
+
+    def admin_sets
+      Hyrax.query_service.find_all_of_model(model: Hyrax.config.admin_set_class).to_a
+    end
+
+    def admin_group_manages?(admin_set)
+      Hyrax::PermissionTemplate.find_by!(source_id: admin_set.id.to_s).access_grants.exists?(
+        agent_type: 'group', agent_id: ::Ability.admin_group_name, access: Hyrax::PermissionTemplateAccess::MANAGE
+      )
+    end
+
+    def indexed?(admin_set)
+      Hyrax::SolrService.query("id:#{admin_set.id}", rows: 1).present?
+    end
+
+    context 'when the tenant has no admin set' do
+      it 'creates one the admin group manages and indexes it' do
+        expect { ensure_admin_set }.to change { admin_sets.size }.from(0).to(1)
+        expect(admin_group_manages?(admin_sets.first)).to be true
+        expect(indexed?(admin_sets.first)).to be true
+      end
+
+      it 'creates the default groups it needs' do
+        Hyrax::Group.where(name: %w[admin registered public]).destroy_all
+        ensure_admin_set
+        expect(Hyrax::Group.where(name: %w[admin registered public]).count).to eq 3
+      end
+
+      it 'does not add a second one when run again' do
+        ensure_admin_set
+        described_class.new(account:).send(:ensure_default_admin_set!)
+        expect(admin_sets.size).to eq 1
+      end
+
+      it 'still creates one when the saved default id points at a deleted admin set' do
+        Hyrax::DefaultAdministrativeSet.create!(default_admin_set_id: 'deleted-admin-set')
+        expect { ensure_admin_set }.to change { admin_sets.size }.from(0).to(1)
+      end
+    end
+
+    context 'when the tenant already has an admin set' do
+      let!(:existing) { FactoryBot.valkyrie_create(:hyku_admin_set, with_permission_template: true) }
+
+      it 'keeps it as the only one and gives the admin group Manage on it' do
+        ensure_admin_set
+        expect(admin_sets.map(&:id)).to eq [existing.id]
+        expect(admin_group_manages?(existing)).to be true
+        expect(Hyrax::SolrService.query("id:#{existing.id}", rows: 1).first['edit_access_group_ssim'])
+          .to include(::Ability.admin_group_name)
+      end
+
+      it 'indexes it again after the Solr wipe' do
+        Hyrax::SolrService.wipe!
+        ensure_admin_set
+        expect(indexed?(existing)).to be true
+      end
+
+      it 'gives it a template and an active workflow when it has none' do
+        Hyrax::PermissionTemplate.find_by!(source_id: existing.id.to_s).destroy!
+        ensure_admin_set
+        expect(admin_group_manages?(existing)).to be true
+        expect { Sipity::Workflow.find_active_workflow_for(admin_set_id: existing.id) }.not_to raise_error
+      end
+
+      it 'keeps a saved default over any other admin set' do
+        default = FactoryBot.valkyrie_create(:hyku_admin_set, with_permission_template: true)
+        Hyrax::DefaultAdministrativeSet.update(default_admin_set_id: default.id)
+        ensure_admin_set
+        expect(admin_group_manages?(default)).to be true
+        expect(admin_sets.size).to eq 2
+      end
+
+      it 'makes it the default, so the deposit form does not create another' do
+        Hyrax::DefaultAdministrativeSet.create!(default_admin_set_id: 'deleted-admin-set')
+        ensure_admin_set
+        expect(Hyrax::DefaultAdministrativeSet.pluck(:default_admin_set_id)).to eq [existing.id.to_s]
+        expect(Hyrax::AdminSetCreateService.find_or_create_default_admin_set.id).to eq existing.id
+        expect(admin_sets.size).to eq 1
+      end
+    end
+  end
+
+  describe 'seed importer creation' do
+    subject(:importer) { service.send(:create_importer!) }
+
+    let(:service) { described_class.new(account:, seed_csv_path: '/tmp/seed.csv') }
+
+    before do
+      allow(service).to receive(:default_admin_set_id).and_return('admin-set-1')
+      allow(service).to receive(:import_user).and_return(FactoryBot.create(:user))
+    end
+
+    it 'copies the configured field mappings onto the importer' do
+      # field_mapping is serialized as JSON, so a Regexp split round-trips to
+      # its source string. Compare the fields covered, not the raw values.
+      expect(importer.field_mapping.keys)
+        .to match_array Bulkrax.field_mappings[described_class::PARSER_KLASS].keys
+    end
+
+    it 'keeps the split option that pipe-delimited seed values depend on' do
+      expect(importer.field_mapping['subject']['split']).to be_present
     end
   end
 

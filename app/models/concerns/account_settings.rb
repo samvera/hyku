@@ -203,7 +203,13 @@ module AccountSettings
 
   def set_hyrax_analytics_config(config, analytics_enabled)
     config.analytics = analytics_enabled
-    config.analytics_reporting = analytics_enabled
+    config.analytics_reporting = analytics_enabled && reports_from_own_property?
+  end
+
+  # A property or site shared through ENV holds every tenant's traffic, so on a multitenant
+  # install only a tenant with its own property gets reports. Tracking is unaffected.
+  def reports_from_own_property?
+    Hyku.single_tenant? || analytics_credentials_present?
   end
 
   def tenant_specific_analytics_setting?(name)
@@ -374,7 +380,8 @@ module AccountSettings
       case provider
       when 'ga4', 'google'
         analytics_id = google_analytics_id.presence || ENV.fetch('GOOGLE_ANALYTICS_ID', '')
-        property_id = google_analytics_property_id.presence || ENV.fetch('GOOGLE_ANALYTICS_PROPERTY_ID', '')
+        property_id = google_analytics_property_id.presence
+        property_id ||= Hyku.single_tenant? ? ENV.fetch('GOOGLE_ANALYTICS_PROPERTY_ID', '') : ''
 
         Hyrax::Analytics.config.analytics_id = analytics_id
         Hyrax::Analytics.config.property_id = property_id
@@ -382,12 +389,22 @@ module AccountSettings
         # Matomo configuration is handled via ENV variables only
         # No additional config needed here as it's handled globally
       end
+    else
+      clear_hyrax_analytics_ids
     end
 
     set_hyrax_analytics_config(Hyrax.config, analytics_enabled)
   rescue StandardError => e
     Rails.logger.error "Failed to configure analytics: #{e.message}"
     set_hyrax_analytics_config(Hyrax.config, false)
+  end
+
+  # Hyrax::Analytics.config is process-global, so ids left from the last tenant would
+  # drive reports and tracking on a tenant without analytics. Matomo has no setters.
+  def clear_hyrax_analytics_ids
+    config = Hyrax::Analytics.try(:config)
+    config.analytics_id = '' if config.respond_to?(:analytics_id=)
+    config.property_id = '' if config.respond_to?(:property_id=)
   end
 end
 # rubocop:enable Metrics/ModuleLength

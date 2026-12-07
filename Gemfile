@@ -13,7 +13,7 @@ end
 source 'https://rubygems.org'
 
 # Updated to Rails 7.2 for upgrade
-gem 'rails', '~> 7.2.0'
+gem 'rails', '~> 8.1.0'
 
 gem 'active-fedora'
 gem 'activerecord-nulldb-adapter'
@@ -28,7 +28,7 @@ gem 'blacklight_range_limit', '~> 8.5'
 gem 'bolognese', '>= 1.9.10'
 gem 'bootstrap', '~> 4.6'
 gem 'bootstrap-datepicker-rails'
-gem 'bulkrax', '~> 10.0.1'
+gem 'bulkrax', '~> 10.0.3'
 gem 'byebug', group: %i[development test]
 gem 'capybara', group: %i[test]
 gem 'capybara-screenshot', '~> 1.0', group: %i[test]
@@ -53,11 +53,12 @@ gem 'googleauth', '~> 1.9.0'
 gem 'google-protobuf'
 gem 'grpc'
 gem 'hyrax', github: 'samvera/hyrax', branch: 'main'
-gem 'hyrax-doi', github: 'samvera-labs/hyrax-doi', branch: 'rails_hyrax_upgrade'
+gem 'hyrax-doi', github: 'samvera-labs/hyrax-doi', branch: 'rails-8-1' # TODO: switch back to main once samvera-labs/hyrax-doi#60 merges
 gem 'i18n-debug', require: false, group: %i[development test]
 gem 'i18n-tasks', group: %i[development test]
 gem 'iiif_manifest', '>= 1.7.0'
 gem 'iiif_print', '~> 3.2', '>= 3.2.2'
+gem 'blacklight_iiif_search', github: 'ShanaLMoore/blacklight_iiif_search', branch: 'rails-8-release-2.x' # TODO: release once boston-library/blacklight_iiif_search#19 merges
 gem 'jbuilder', '~> 2.5'
 gem 'jquery-rails' # Use jquery as the JavaScript library
 gem 'json', '~> 2.0' # avoid v3 breaking changes downstream

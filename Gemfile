@@ -54,7 +54,7 @@ gem 'googleauth', '~> 1.9.0'
 gem 'google-protobuf'
 gem 'grpc'
 gem 'hyrax', github: 'samvera/hyrax', branch: 'main'
-gem 'hyrax-doi', github: 'samvera-labs/hyrax-doi', branch: 'rails-8-1' # TODO: switch back to main once samvera-labs/hyrax-doi#60 merges
+gem 'hyrax-doi', github: 'samvera-labs/hyrax-doi', branch: 'main'
 gem 'i18n-debug', require: false, group: %i[development test]
 gem 'i18n-tasks', group: %i[development test]
 gem 'iiif_manifest', '>= 1.7.0'

@@ -29,8 +29,8 @@ GIT
 
 GIT
   remote: https://github.com/samvera-labs/hyrax-doi.git
-  revision: c3cc2b3fdfd83a080b0184d914c62b320d1f9772
-  branch: rails-8-1
+  revision: 991ea009959c3c1e4f0efa082a484995a9ce94d6
+  branch: main
   specs:
     hyrax-doi (0.3.0)
       addressable (= 2.8.1)

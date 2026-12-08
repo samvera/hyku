@@ -18,7 +18,7 @@ gem 'rails', '~> 7.2.0'
 gem 'active-fedora'
 gem 'activerecord-nulldb-adapter'
 gem 'activesupport', '>= 4.2.0', group: %i[development test]
-gem 'addressable', '2.8.1' # remove once https://github.com/postrank-labs/postrank-uri/issues/49 is fixed
+gem 'addressable', '2.10.0' # remove once https://github.com/postrank-labs/postrank-uri/issues/49 is fixed
 gem 'aws-sdk-sqs', group: %i[aws]
 gem 'bixby', group: %i[development test]
 gem 'blacklight', '~> 7.38' # Updated for Rails 7.2 compatibility
@@ -49,7 +49,7 @@ gem 'factory_bot_rails', group: %i[test]
 gem 'fcrepo_wrapper', '~> 0.4', group: %i[development test]
 gem 'flutie'
 gem 'good_job', '~> 4.24' # Updated for Rails 7.2 compatibility
-gem 'googleauth', '~> 1.17.7'
+gem 'googleauth', '~> 1.17.10'
 gem 'google-protobuf'
 gem 'grpc'
 gem 'hyrax', github: 'samvera/hyrax', branch: 'main'
@@ -101,7 +101,7 @@ gem 'rspec-its', group: %i[test]
 gem 'rspec_junit_formatter', group: %i[test]
 gem 'rspec-rails', '>= 3.6.0', group: %i[development test]
 gem 'rspec-retry', group: %i[test]
-gem 'rubocop', '~> 1.92.2', group: %i[development test]
+gem 'rubocop', '~> 1.93.0', group: %i[development test]
 gem 'rubocop-capybara', group: %i[development test]
 gem 'rubocop-factory_bot', group: %i[development test]
 gem 'rubocop-rails', '~> 2.38', group: %i[development test]
@@ -109,7 +109,7 @@ gem 'rubocop-rspec', '~> 1.22', '<= 1.22.2', group: %i[development test]
 gem 'sass-rails', '~> 6.0' # Use SCSS for stylesheets
 gem 'scss_lint', require: false, group: %i[development]
 gem 'secure_headers'
-gem 'selenium-webdriver', '~> 4.52', group: %i[test] # Updated for Rails 7.2 compatibility
+gem 'selenium-webdriver', '~> 4.54', group: %i[test] # Updated for Rails 7.2 compatibility
 gem 'shoulda-matchers', '~> 4.0', group: %i[test]
 gem 'sidekiq', '~> 7.0' # Updated for Rails 7.2 - REQUIRES Redis 6.2+ (check infrastructure)
 gem 'simplecov', require: false, group: %i[development test]
@@ -122,7 +122,7 @@ gem 'terser' # to support the Safe Navigation / Optional Chaining operator (?.) 
 gem 'tether-rails'
 gem 'turbolinks', '~> 5'
 gem 'twitter-typeahead-rails', '0.11.1.pre.corejavascript'
-gem 'valkyrie', '~> 3.6' # There's a patch in 3.1.4 that we want
+gem 'valkyrie', '~> 3.7' # There's a patch in 3.1.4 that we want
 gem 'valkyrie-shrine'
 gem 'web-console', '>= 3.3.0', group: %i[development] # <%= console %> in views
 gem 'webdrivers', '~> 4.7.0', group: %i[test]

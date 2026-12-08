@@ -1171,7 +1171,7 @@ GEM
       nio4r (~> 2.0)
     raabro (1.5.0)
     racc (1.8.1)
-    rack (2.2.25)
+    rack (2.2.26)
     rack-attack (6.8.0)
       rack (>= 1.0, < 4)
     rack-linkeddata (3.2.1)
@@ -1751,7 +1751,7 @@ DEPENDENCIES
   bolognese (>= 1.9.10)
   bootstrap (~> 4.6)
   bootstrap-datepicker-rails
-  bulkrax (~> 10.0.3)
+  bulkrax (~> 10.0.1)
   bullet (~> 8.3)
   byebug
   capybara

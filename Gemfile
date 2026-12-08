@@ -23,6 +23,7 @@ gem 'aws-sdk-sqs', group: %i[aws]
 gem 'bixby', group: %i[development test]
 gem 'blacklight', '~> 7.38' # Updated for Rails 7.2 compatibility
 gem 'blacklight_advanced_search'
+gem 'blacklight_iiif_search', github: 'ShanaLMoore/blacklight_iiif_search', branch: 'rails-8-release-2.x' # TODO: release once boston-library/blacklight_iiif_search#19 merges
 gem 'blacklight_oai_provider', '~> 7.0'
 gem 'blacklight_range_limit', '~> 8.5'
 gem 'bolognese', '>= 1.9.10'
@@ -58,7 +59,6 @@ gem 'i18n-debug', require: false, group: %i[development test]
 gem 'i18n-tasks', group: %i[development test]
 gem 'iiif_manifest', '>= 1.7.0'
 gem 'iiif_print', '~> 3.2', '>= 3.2.2'
-gem 'blacklight_iiif_search', github: 'ShanaLMoore/blacklight_iiif_search', branch: 'rails-8-release-2.x' # TODO: release once boston-library/blacklight_iiif_search#19 merges
 gem 'jbuilder', '~> 2.5'
 gem 'jquery-rails' # Use jquery as the JavaScript library
 gem 'json', '~> 2.0' # avoid v3 breaking changes downstream

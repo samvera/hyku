@@ -254,7 +254,7 @@
     manifesto.js "^4.3.3"
   optionalDependencies:
     fsevents "*"
-    
+
 "@iiif/parser@^2.1.4":
   version "2.2.14"
   resolved "https://registry.yarnpkg.com/@iiif/parser/-/parser-2.2.14.tgz#859bb62866dd6a014f24d77793f81f27adf631eb"
@@ -1521,9 +1521,9 @@ cross-env@^6.0.3:
     cross-spawn "^7.0.0"
 
 cross-spawn@^7.0.0:
-  version "7.0.6"
-  resolved "https://registry.yarnpkg.com/cross-spawn/-/cross-spawn-7.0.6.tgz#8a58fe78f00dcd70c370451759dfbfaf03e8ee9f"
-  integrity sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==
+  version "7.1.2"
+  resolved "https://registry.yarnpkg.com/cross-spawn/-/cross-spawn-7.1.2.tgz#3e2739b30512a074fd9d40681f087ec1dc961f43"
+  integrity sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==
   dependencies:
     path-key "^3.1.0"
     shebang-command "^2.0.0"
@@ -2827,16 +2827,6 @@ mammoth@^1.12.0:
     underscore "^1.13.1"
     xmlbuilder "^10.0.0"
 
-manifesto.js@4.*, manifesto.js@^4.2.21, manifesto.js@^4.3.0:
-  version "4.3.1"
-  resolved "https://registry.yarnpkg.com/manifesto.js/-/manifesto.js-4.3.1.tgz#e6650d1541eb555c6d752f6134cb19d39a730976"
-  integrity sha512-jQMTCmpnbW9OeeqgJyxmeaSy62PDsfLDV/LNJPq4LyQdXgcjq4tq2OsVXdXFY7gk8gwACnjdx1ZFJyyGSQ8Tpw==
-  dependencies:
-    "@edsilv/http-status-codes" "^1.0.3"
-    "@iiif/vocabulary" "^1.0.28"
-    isomorphic-unfetch "^3.0.0"
-    lodash "^4.17.21"
-
 manifesto.js@4.2.16:
   version "4.2.16"
   resolved "https://registry.yarnpkg.com/manifesto.js/-/manifesto.js-4.2.16.tgz#084adf6662ac2b4df41a44c29939442acc6b08ae"
@@ -2867,7 +2857,7 @@ manifesto.js@^4.3.0:
     isomorphic-unfetch "^3.0.0"
     lodash "^4.17.21"
 
-manifesto.js@^4.3.4:
+manifesto.js@^4.3.3, manifesto.js@^4.3.4:
   version "4.3.5"
   resolved "https://registry.yarnpkg.com/manifesto.js/-/manifesto.js-4.3.5.tgz#7613ea46c522a53c9b64ef704775af7b5239fea0"
   integrity sha512-BupIjlVpvrIjOIwEgBWmlYs9yoYNmMiDy7XjrhaRcVZ1eiP1ycPZGKGcI7sSGC3idY59ybVeol9GEYQ695qcBw==
@@ -3189,15 +3179,15 @@ once@^1.3.0, once@^1.3.1:
   dependencies:
     wrappy "1"
 
-openseadragon@^6.0.0:
-  version "6.1.1"
-  resolved "https://registry.yarnpkg.com/openseadragon/-/openseadragon-6.1.1.tgz#fcdb1a106b4e2440ed4336b5eff4a79c0a3390e6"
-  integrity sha512-g4iKe2q8B642SaBT3+x4ZF3/8b1TxPPydyjmtrOLgDrlYWMKd9ZXM+1Cb/xa9DVySkvs/7l6HR1nHKfD5F3Tsw==
-
 openseadragon@^4.1.1:
   version "4.1.1"
   resolved "https://registry.yarnpkg.com/openseadragon/-/openseadragon-4.1.1.tgz#1aba37c9e36ed17264511fa1b86db2204ea93b81"
   integrity sha512-owU9gsasAcobLN+LM8lN58Xc2VDSDotY9mkrwS/NB6g9KX/PcusV4RZvhHng2RF/Q0pMziwldf62glwXoGnuzg==
+
+openseadragon@^6.0.0:
+  version "6.1.1"
+  resolved "https://registry.yarnpkg.com/openseadragon/-/openseadragon-6.1.1.tgz#fcdb1a106b4e2440ed4336b5eff4a79c0a3390e6"
+  integrity sha512-g4iKe2q8B642SaBT3+x4ZF3/8b1TxPPydyjmtrOLgDrlYWMKd9ZXM+1Cb/xa9DVySkvs/7l6HR1nHKfD5F3Tsw==
 
 option@~0.2.1:
   version "0.2.4"

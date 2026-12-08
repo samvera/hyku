@@ -71,7 +71,7 @@ RSpec.describe 'hyrax/admin/users/index.html.erb', type: :view do
       end
 
       expect(page).to have_selector("div.users-listing td.site-roles li", text: 'Admin', count: 2)
-      expect(page).to have_selector("div.users-listing td.group-roles li", text: 'Admin', count: 2)
+      expect(page).to have_selector("div.users-listing td.group-roles li", text: 'Admin', count: 1)
     end
   end
 

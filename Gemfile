@@ -94,7 +94,7 @@ gem 'request_store', '~> 1.7'
 gem 'riiif', git: 'https://github.com/sul-dlss/riiif.git', ref: '9a375'
 gem 'rolify'
 gem 'ros-apartment', require: 'apartment' # Rails 7.2 compatible apartment fork - drop-in replacement
-gem 'rsolr', '~> 2.0'
+gem 'rsolr', '~> 3.0'
 gem 'rspec', group: %i[development test]
 gem 'rspec-activemodel-mocks', group: %i[test]
 gem 'rspec-its', group: %i[test]

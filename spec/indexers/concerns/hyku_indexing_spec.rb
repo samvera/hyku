@@ -57,6 +57,35 @@ RSpec.describe HykuIndexing do
     end
   end
 
+  describe 'the Published Date sort field', :clean_repo do
+    let(:solr_doc) { Hyrax::Indexers::ResourceIndexer.for(resource: work).to_solr }
+    let(:sort_value) { solr_doc[CatalogController.created_field] }
+
+    context 'with a day-first date' do
+      let(:work) { valkyrie_create(:generic_work_resource, date_created: ['22-Jul-2004']) }
+
+      it 'holds the date in ISO 8601 form' do
+        expect(sort_value).to eq '2004-07-22'
+      end
+    end
+
+    context 'with several dates' do
+      let(:work) { valkyrie_create(:generic_work_resource, date_created: ['1/1/1944', '1926-01-29']) }
+
+      it 'holds the earliest' do
+        expect(sort_value).to eq '1926-01-29'
+      end
+    end
+
+    context 'without a readable date' do
+      let(:work) { valkyrie_create(:generic_work_resource, date_created: ['undated']) }
+
+      it 'is left out, so the work sorts last' do
+        expect(solr_doc).not_to have_key(CatalogController.created_field)
+      end
+    end
+  end
+
   # Finding the parent's own file sets used to go through `find_child_file_sets`
   # (`find_members(resource:).select(&:file_set?)`), which instantiated every
   # member before discarding the non-file-sets. On an aggregating work that is

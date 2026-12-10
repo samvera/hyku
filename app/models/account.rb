@@ -202,7 +202,7 @@ class Account < ApplicationRecord
   end
 
   def find_job(klass)
-    ActiveJob::Base.find_job(klass: klass, tenant_id: self.tenant)
+    ActiveJob::Base.find_job(klass: klass, tenant_id: tenant)
   end
 
   def find_or_schedule_jobs
@@ -257,7 +257,7 @@ class Account < ApplicationRecord
     new_relevant_settings = new_settings.slice(*relevant_settings)
 
     return unless old_relevant_settings != new_relevant_settings
-    Apartment::Tenant.switch(self.tenant) do
+    Apartment::Tenant.switch(tenant) do
       find_or_schedule_jobs
     end
   end

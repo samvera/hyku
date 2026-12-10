@@ -102,7 +102,7 @@ Rails.application.routes.draw do # rubocop:disable Metrics/BlockLength
 
   curation_concerns_basic_routes
 
-  resource :catalog, only: [:index], as: 'catalog', path: '/catalog', controller: 'catalog' do
+  resource :catalog, only: [], as: 'catalog', path: '/catalog', controller: 'catalog' do
     concerns :oai_provider
 
     concerns :searchable

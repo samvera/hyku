@@ -10,13 +10,13 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_08_17_170002) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_17_170002) do
   # These are extensions that must be enabled in order to support this database
-  enable_extension "hstore"
-  enable_extension "pg_trgm"
-  enable_extension "pgcrypto"
-  enable_extension "plpgsql"
-  enable_extension "uuid-ossp"
+  enable_extension "pg_catalog.plpgsql"
+  enable_extension "shared_extensions.hstore"
+  enable_extension "shared_extensions.pg_trgm"
+  enable_extension "shared_extensions.pgcrypto"
+  enable_extension "shared_extensions.uuid-ossp"
 
   create_table "account_cross_searches", force: :cascade do |t|
     t.bigint "search_account_id"
@@ -328,7 +328,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_08_17_170002) do
     t.index ["user_id"], name: "index_file_view_stats_on_user_id"
   end
 
-  create_table "good_job_batches", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+  create_table "good_job_batches", id: :uuid, default: -> { "shared_extensions.gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.text "description"
@@ -344,7 +344,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_08_17_170002) do
     t.datetime "jobs_finished_at"
   end
 
-  create_table "good_job_executions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+  create_table "good_job_executions", id: :uuid, default: -> { "shared_extensions.gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.uuid "active_job_id", null: false
@@ -362,14 +362,14 @@ ActiveRecord::Schema[7.2].define(version: 2026_08_17_170002) do
     t.index ["process_id", "created_at"], name: "index_good_job_executions_on_process_id_and_created_at"
   end
 
-  create_table "good_job_processes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+  create_table "good_job_processes", id: :uuid, default: -> { "shared_extensions.gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
     t.jsonb "state"
     t.integer "lock_type", limit: 2
   end
 
-  create_table "good_job_settings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+  create_table "good_job_settings", id: :uuid, default: -> { "shared_extensions.gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.text "key"
@@ -377,7 +377,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_08_17_170002) do
     t.index ["key"], name: "index_good_job_settings_on_key", unique: true
   end
 
-  create_table "good_jobs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+  create_table "good_jobs", id: :uuid, default: -> { "shared_extensions.gen_random_uuid()" }, force: :cascade do |t|
     t.text "queue_name"
     t.integer "priority"
     t.jsonb "serialized_params"
@@ -633,7 +633,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_08_17_170002) do
     t.index ["namespace"], name: "index_minter_states_on_namespace", unique: true
   end
 
-  create_table "orm_resources", id: :text, default: -> { "(uuid_generate_v4())::text" }, force: :cascade do |t|
+  create_table "orm_resources", id: :text, default: -> { "(shared_extensions.uuid_generate_v4())::text" }, force: :cascade do |t|
     t.jsonb "metadata", default: {}, null: false
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
@@ -707,7 +707,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_08_17_170002) do
     t.boolean "active", default: true, null: false
     t.jsonb "data", default: {}, null: false
     t.integer "position"
-    t.index "lower((label)::text) gin_trgm_ops", name: "index_qa_local_authority_entries_on_lower_label_trgm", using: :gin
+    t.index "lower((label)::text) shared_extensions.gin_trgm_ops", name: "index_qa_local_authority_entries_on_lower_label_trgm", using: :gin
     t.index ["local_authority_id", "active"], name: "index_qa_local_authority_entries_on_authority_and_active"
     t.index ["local_authority_id", "position", "label"], name: "index_qa_local_authority_entries_on_authority_and_sequence"
     t.index ["local_authority_id", "uri"], name: "index_qa_local_authority_entries_on_authority_and_uri", unique: true

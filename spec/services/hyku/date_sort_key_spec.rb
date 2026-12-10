@@ -54,6 +54,12 @@ RSpec.describe Hyku::DateSortKey do
       expect(described_class.call('2004/07/22; 1980/06/01', '2004-07-22, 1980-06-01')).to eq '1980-06-01'
     end
 
+    it 'treats the items of a list as it treats several dates' do
+      expect(described_class.call('1926-01-29; 1/1/1944')).to eq '1926-01-29'
+      expect(described_class.call('1926-01-29; n.d.')).to eq '1926-01-29'
+      expect(described_class.call('1926-01-29; 1/1/1920')).to be_nil
+    end
+
     it 'gives an interval its earliest day' do
       expect(described_class.call('1940/1950')).to eq '1940-01-01'
     end
@@ -82,6 +88,16 @@ RSpec.describe Hyku::DateSortKey do
 
     it 'gives the earliest of several dates' do
       expect(described_class.call(['22-Jul-1944', '1926-01-29'])).to eq '1926-01-29'
+    end
+
+    it 'gives the earliest of several dates past one it can place only in a later year, or not at all' do
+      expect(described_class.call(['1/1/1944', '1926-01-29'])).to eq '1926-01-29'
+      expect(described_class.call(['n.d.', '1926-01-29'])).to eq '1926-01-29'
+    end
+
+    it 'gives nothing when a date it can place only by year may be the earliest' do
+      expect(described_class.call(['1/1/1920', '1926-01-29'])).to be_nil
+      expect(described_class.call(['1/29/1926', '1926-03-01'])).to be_nil
     end
 
     it 'gives nothing for an undated value' do

@@ -18,7 +18,17 @@ module Hyku
     ABBREVIATION_PERIOD = /\b(sep)t?\.?(?=[\s-])|\b([a-z]{3})\.(?=[\s-])/i
 
     def call(*values)
-      values.flatten.filter_map { |value| earliest_day(value) }.min&.iso8601
+      earliest_of(values.flatten)&.iso8601
+    end
+
+    # A value it cannot read is skipped only when it names no year, or only a
+    # later one, so it cannot be earlier than the dates it did read.
+    def earliest_of(values)
+      read, unread = values.map { |value| [value, earliest_day(value)] }.partition(&:last)
+      earliest = read.map(&:last).min
+      return unless earliest
+
+      earliest if unread.none? { |value, _| Hyku::DateRangeYears.years_in(value).any? { |year| year <= earliest.year } }
     end
 
     # Sets the field to the sort key of the values, or of the field's own value
@@ -76,15 +86,11 @@ module Hyku
       Date.new(match[2].to_i, SEASON_MONTHS[match[1].downcase]) if match
     end
 
-    # Every part has to be readable, or the earliest of the rest may not be the
-    # earliest of the list. A semicolon list is split only at its semicolons,
-    # because its dates may have commas of their own ("July 22, 2004").
+    # A semicolon list is split only at its semicolons, because its dates may
+    # have commas of their own ("July 22, 2004").
     def list_day(text)
       parts = LIST_SEPARATORS.map { |separator| text.split(separator) }.find { |split| split.length > 1 }
-      return unless parts
-
-      days = parts.map { |part| earliest_day(part) }
-      days.min if days.all?
+      earliest_of(parts) if parts
     end
 
     # Only for a value with nothing in it but years, such as "ca. 1960": a month,

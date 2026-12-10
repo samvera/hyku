@@ -130,6 +130,14 @@ RSpec.describe Hyku::DateRangeYears do
       expect(described_class.call('May 4, 2022, May 5, 2022')).to eq [2022]
     end
 
+    it 'reads a day-first date with a month name' do
+      expect(described_class.call('22-Jul-2004', '22 July 2005', '3rd March 2006')).to eq [2004, 2005, 2006]
+    end
+
+    it 'reads a month name joined to its year by a hyphen' do
+      expect(described_class.call('Jul-2004')).to eq [2004]
+    end
+
     it 'reads a month-first month and year' do
       expect(described_class.call('07-1908', '7-1909')).to eq [1908, 1909]
     end

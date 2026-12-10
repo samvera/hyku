@@ -140,11 +140,9 @@
         <tokenizer class="solr.ICUTokenizerFactory"/>
         <filter class="solr.ICUFoldingFilterFactory"/>  <!-- NFKC, case folding, diacritics removed -->
         <filter class="solr.EnglishPossessiveFilterFactory"/>
-        <!-- EnglishMinimalStemFilterFactory is less aggressive than PorterStemFilterFactory: -->
-        <filter class="solr.EnglishMinimalStemFilterFactory"/>
-        <!--
-        <filter class="solr.PorterStemFilterFactory"/>
-        -->
+        <!-- Plurals only by default. For full stemming, append -Dhyku.english.stemmer=solr.PorterStemFilterFactory
+             to SOLR_OPTS (do not replace values already set there), then restart Solr and reindex. -->
+        <filter class="${hyku.english.stemmer:solr.EnglishMinimalStemFilterFactory}"/>
         <filter class="solr.TrimFilterFactory"/>
       </analyzer>
     </fieldType>

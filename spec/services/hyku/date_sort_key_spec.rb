@@ -95,6 +95,12 @@ RSpec.describe Hyku::DateSortKey do
       expect(described_class.call(['n.d.', '1926-01-29'])).to eq '1926-01-29'
     end
 
+    it 'gives nothing for a year outside 1 to 9999, which would sort out of order as text' do
+      expect(described_class.call('-0500', '-0100')).to be_nil
+      expect(described_class.call('May 19901')).to be_nil
+      expect(described_class.call(['May 19901', '1991-01-01'])).to eq '1991-01-01'
+    end
+
     it 'gives nothing when a date it can place only by year may be the earliest' do
       expect(described_class.call(['1/1/1920', '1926-01-29'])).to be_nil
       expect(described_class.call(['1/29/1926', '1926-03-01'])).to be_nil

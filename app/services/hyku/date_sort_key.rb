@@ -17,6 +17,10 @@ module Hyku
     MONTH_OR_DAY = /\d|\b(?:#{Hyku::DateRangeYears::MONTH_NAME}|#{SEASON_NAME})\b/i
     ABBREVIATION_PERIOD = /\b(sep)t?\.?(?=[\s-])|\b([a-z]{3})\.(?=[\s-])/i
 
+    # The field sorts as text, which orders ISO 8601 dates correctly only for
+    # four-digit years of the common era.
+    SORTABLE_YEARS = (1..9999)
+
     def call(*values)
       earliest_of(values.flatten)&.iso8601
     end
@@ -24,7 +28,7 @@ module Hyku
     # A value it cannot read is skipped only when it names no year, or only a
     # later one, so it cannot be earlier than the dates it did read.
     def earliest_of(values)
-      read, unread = values.map { |value| [value, earliest_day(value)] }.partition(&:last)
+      read, unread = values.map { |value| [value, earliest_day(value)] }.partition { |_, day| day && SORTABLE_YEARS.cover?(day.year) }
       earliest = read.map(&:last).min
       return unless earliest
 

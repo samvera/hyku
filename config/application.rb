@@ -263,6 +263,7 @@ module Hyku # rubocop:disable Metrics/ModuleLength
 
     # The locale is set by a query parameter, so if it's not found render 404
     config.action_dispatch.rescue_responses["I18n::InvalidLocale"] = :not_found
+    config.action_dispatch.rescue_responses["Hyku::SessionStoreUnavailable"] = :service_unavailable
 
     config.to_prepare do
       # Load locales early so decorators can use them during initialization

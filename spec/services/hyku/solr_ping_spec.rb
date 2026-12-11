@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 RSpec.describe Hyku::SolrPing do
+  subject(:solr_ping) { described_class.new }
+
   let(:connection) { Hyrax::SolrService.new.connection }
 
   def stub_uri(uri)
@@ -9,13 +11,13 @@ RSpec.describe Hyku::SolrPing do
   end
 
   it 'pings the current collection' do
-    expect(described_class.ping).to be(true)
+    expect(solr_ping.ping).to be(true)
   end
 
   it 'checks Solr itself when there is no collection' do
     stub_uri(URI.join(connection.uri, '../'))
 
-    expect(described_class.ping).to be(true)
+    expect(solr_ping.ping).to be(true)
   end
 
   context 'when Solr hangs' do
@@ -26,12 +28,12 @@ RSpec.describe Hyku::SolrPing do
 
     it 'fails the health check within the timeout' do
       stub_uri(URI("http://127.0.0.1:#{server.addr[1]}/solr/hydra-test/"))
-      check = Hyrax::HealthChecks::SolrCheck.new(service: described_class)
+      check = Hyrax::HealthChecks::SolrCheck.new(service: solr_ping)
 
       started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
       check.run
 
-      expect(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).to be < described_class::TIMEOUT + 1
+      expect(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).to be < solr_ping.timeout + 1
       expect(check).not_to be_success
       expect(check.message).to include('Solr connection failed')
     end

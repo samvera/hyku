@@ -7,6 +7,6 @@ RSpec.describe 'config/initializers/solr_health_check.rb' do
     check = OkComputer::Registry.fetch('solr')
 
     expect(check).to be_a(Hyrax::HealthChecks::SolrCheck)
-    expect(check.instance_variable_get(:@service)).to eq(Hyku::SolrPing)
+    expect(check.instance_variable_get(:@service)).to be_a(Hyku::SolrPing)
   end
 end

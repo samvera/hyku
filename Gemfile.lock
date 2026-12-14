@@ -1,15 +1,4 @@
 GIT
-  remote: https://github.com/boston-library/blacklight_iiif_search.git
-  revision: 9edd13aef3dc59df71a4ca97c774cdbcabc60ab3
-  branch: release-2.x
-  specs:
-    blacklight_iiif_search (2.1.0)
-      blacklight (~> 7.0)
-      ffi (~> 1.16.3)
-      iiif-presentation
-      rails (>= 6, < 9)
-
-GIT
   remote: https://github.com/notch8/willow_sword.git
   revision: c423082a3501e2a591bcc49abe22f6ba1e0573e0
   tag: v0.8.5
@@ -325,6 +314,10 @@ GEM
     blacklight_dynamic_sitemap (1.0.0)
       blacklight (> 7.0)
       rails
+    blacklight_iiif_search (2.2.0)
+      blacklight (~> 7.0)
+      iiif-presentation
+      rails (>= 6, < 9)
     blacklight_oai_provider (7.0.2)
       blacklight (~> 7.0)
       oai (~> 1.2)
@@ -1753,7 +1746,7 @@ DEPENDENCIES
   bixby
   blacklight (~> 7.38)
   blacklight_advanced_search
-  blacklight_iiif_search!
+  blacklight_iiif_search (~> 2.2)
   blacklight_oai_provider (~> 7.0)
   blacklight_range_limit (~> 8.5)
   bolognese (>= 1.9.10)

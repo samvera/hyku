@@ -30,7 +30,7 @@ GIT
 
 GIT
   remote: https://github.com/samvera/hyrax.git
-  revision: 6738db67e61246c4db5a322a6e022e10db24f552
+  revision: 30f557d4586f0d5a00376b8fd799759f10ea1764
   branch: main
   specs:
     hyrax (5.3.0)

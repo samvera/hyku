@@ -23,7 +23,7 @@ gem 'aws-sdk-sqs', group: %i[aws]
 gem 'bixby', group: %i[development test]
 gem 'blacklight', '~> 7.38' # Updated for Rails 7.2 compatibility
 gem 'blacklight_advanced_search'
-gem 'blacklight_iiif_search', github: 'ShanaLMoore/blacklight_iiif_search', branch: 'rails-8-release-2.x' # TODO: release once boston-library/blacklight_iiif_search#19 merges
+gem 'blacklight_iiif_search', github: 'boston-library/blacklight_iiif_search', branch: 'release-2.x' # TODO: use the 2.2.0 release once published
 gem 'blacklight_oai_provider', '~> 7.0'
 gem 'blacklight_range_limit', '~> 8.5'
 gem 'bolognese', '>= 1.9.10'

@@ -1,7 +1,7 @@
 GIT
-  remote: https://github.com/ShanaLMoore/blacklight_iiif_search.git
-  revision: 9159c39ab828fe383a85fd21283525a923a26b1e
-  branch: rails-8-release-2.x
+  remote: https://github.com/boston-library/blacklight_iiif_search.git
+  revision: 9edd13aef3dc59df71a4ca97c774cdbcabc60ab3
+  branch: release-2.x
   specs:
     blacklight_iiif_search (2.1.0)
       blacklight (~> 7.0)

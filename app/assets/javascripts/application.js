@@ -55,6 +55,7 @@
 
 //= require themes/screening_room_home
 
+//= require copy_text
 //= require citation_picker
 
 //= require codemirror

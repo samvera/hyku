@@ -14,6 +14,7 @@ RSpec.describe Hyku::Forms::Admin::Appearance do
 
   describe 'database query efficiency' do
     it 'loads all content blocks in a single query regardless of how many attributes are accessed' do
+      Site.instance
       query_count = count_queries do
         instance.link_color
         instance.navbar_background_color
@@ -34,6 +35,177 @@ RSpec.describe Hyku::Forms::Admin::Appearance do
 
     it "has the 'body_font' and 'headline_font' keys" do
       expect(subject.keys).to match_array(['body_font', 'headline_font'])
+    end
+
+    it 'keeps the stored font declarations that apps compare saved fonts against' do
+      expect(subject).to eq(
+        'body_font' => 'Helvetica Neue, Helvetica, Arial, sans-serif;',
+        'headline_font' => 'Helvetica Neue, Helvetica, Arial, sans-serif;'
+      )
+    end
+  end
+
+  describe 'on the global tenant' do
+    before { allow(Site).to receive(:instance).and_return(NilSite.instance) }
+
+    it 'uses the global defaults' do
+      expect(instance.headline_font).to eq(described_class.default_fonts['headline_font'])
+    end
+  end
+
+  describe 'on a tenant that has never chosen a home theme' do
+    before { allow(Site).to receive(:instance).and_return(instance_double(Site, home_theme: nil)) }
+
+    it 'uses the default_home theme defaults, as the page renders' do
+      allow(Hyku::ThemeDefaults).to receive(:for_theme) do |theme, defaults|
+        theme == 'default_home' ? defaults.merge('headline_font' => 'Georgia') : defaults
+      end
+
+      expect(instance.headline_font).to eq('Georgia')
+    end
+  end
+
+  describe 'a setting without a theme default' do
+    it 'keeps the global default saved without its semicolon, as Restore Default saves it' do
+      saved = described_class.default_fonts['headline_font'].delete_suffix(';')
+      ContentBlock.update_block(name: 'headline_font', value: saved)
+
+      expect(instance.headline_font).to eq(saved)
+    end
+  end
+
+  describe 'a setting with a theme default' do
+    let(:global_font) { described_class.default_fonts['headline_font'] }
+    let(:home_theme) { 'archive' }
+
+    before do
+      allow(Site).to receive(:instance).and_return(instance_double(Site, home_theme:, update!: true))
+      allow(Hyku::ThemeDefaults).to receive(:for_theme) do |theme, defaults|
+        theme == 'archive' ? defaults.merge('headline_font' => 'Georgia') : defaults
+      end
+    end
+
+    it 'uses the theme default when unset' do
+      expect(instance.headline_font).to eq('Georgia')
+    end
+
+    it 'uses the theme default when the saved value equals the global default' do
+      ContentBlock.update_block(name: 'headline_font', value: global_font)
+
+      expect(instance.headline_font).to eq('Georgia')
+    end
+
+    it 'uses the theme default when the saved value is the global default without its semicolon' do
+      ContentBlock.update_block(name: 'headline_font', value: global_font.delete_suffix(';'))
+
+      expect(instance.headline_font).to eq('Georgia')
+    end
+
+    it 'uses the theme default when the saved color is the global default in capitals' do
+      allow(Hyku::ThemeDefaults).to receive(:for_theme) { |_theme, defaults| defaults.merge('link_color' => '#111111') }
+      ContentBlock.update_block(name: 'link_color', value: described_class.default_colors['link_color'].upcase)
+
+      expect(instance.link_color).to eq('#111111')
+    end
+
+    it 'uses a saved value that differs from the global default' do
+      ContentBlock.update_block(name: 'headline_font', value: 'Lato:400')
+
+      expect(instance.headline_font).to eq('Lato:400')
+    end
+
+    it 'offers the theme default to the Restore Default buttons' do
+      expect(instance.theme_default_values['headline_font']).to eq('Georgia')
+    end
+
+    context 'when the fonts were saved under this theme' do
+      before { described_class.new(body_font: global_font, headline_font: global_font).update! }
+
+      it 'keeps a saved global default as a deliberate choice' do
+        expect(described_class.new.headline_font).to eq(global_font)
+      end
+
+      it 'records the theme for fonts only' do
+        expect(ContentBlock.find_by(name: 'fonts_saved_with_theme').value).to eq('archive')
+        expect(ContentBlock.find_by(name: 'colors_saved_with_theme')).to be_nil
+      end
+    end
+
+    context 'when the fonts were saved under another theme' do
+      before do
+        ContentBlock.update_block(name: 'headline_font', value: global_font)
+        ContentBlock.update_block(name: 'fonts_saved_with_theme', value: 'gallery')
+      end
+
+      it 'uses the theme default' do
+        expect(instance.headline_font).to eq('Georgia')
+      end
+
+      it 'keeps using the theme default after a save that leaves the headline font out' do
+        described_class.new(body_font: 'Lato:400').update!
+
+        expect(described_class.new.headline_font).to eq('Georgia')
+      end
+    end
+
+    context 'when the fonts are saved under a theme without font defaults' do
+      let(:home_theme) { 'default_home' }
+
+      it 'clears the recorded theme' do
+        ContentBlock.update_block(name: 'fonts_saved_with_theme', value: 'archive')
+        described_class.new(body_font: global_font, headline_font: global_font).update!
+
+        expect(ContentBlock.find_by(name: 'fonts_saved_with_theme').value).to eq('')
+      end
+    end
+  end
+
+  describe 'fonts' do
+    let(:builtin) { described_class.default_fonts['headline_font'] }
+
+    def with_headline_font(value)
+      ContentBlock.update_block(name: 'headline_font', value:)
+      described_class.new
+    end
+
+    it 'renders a system font as its CSS stack' do
+      expect(with_headline_font('Georgia').font_headline_family).to eq('Georgia, Times New Roman, serif')
+    end
+
+    it 'imports a Google font only' do
+      expect(with_headline_font('Lato:400')).to be_import_headline_font
+      expect(with_headline_font('Georgia')).not_to be_import_headline_font
+      expect(with_headline_font(builtin)).not_to be_import_headline_font
+    end
+
+    it "treats only Hyku's built-in default as the built-in font" do
+      expect(with_headline_font(builtin)).to be_builtin_headline_font
+      expect(with_headline_font(builtin.delete_suffix(';'))).to be_builtin_headline_font
+      expect(with_headline_font('Helvetica')).not_to be_builtin_headline_font
+      expect(with_headline_font('Montserrat:400')).not_to be_builtin_headline_font
+    end
+
+    it 'imports a Google font whose weights are listed with a comma' do
+      font = with_headline_font('PT+Sans+Narrow:regular,bold')
+
+      expect(font).to be_import_headline_font
+      expect(font.font_headline_family).to eq('PT Sans Narrow')
+    end
+
+    it "keeps an app's changed default font as the app's choice" do
+      allow(described_class).to receive(:default_fonts).and_return(described_class.default_fonts.merge('headline_font' => 'Montserrat:400'))
+
+      expect(described_class.new).not_to be_builtin_headline_font
+    end
+  end
+
+  describe '#tenant_colors' do
+    before { allow(Flipflop).to receive(:use_tenant_specific_colors?).and_return(true) }
+
+    it 'returns the colors saved as tenant colors' do
+      described_class.new({ link_color: '#123456' }.with_indifferent_access).save_tenant_colors!
+
+      expect(described_class.new.tenant_colors).to eq('link_color' => '#123456')
     end
   end
 

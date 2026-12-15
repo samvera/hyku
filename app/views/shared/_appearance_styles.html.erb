@@ -1,10 +1,10 @@
 <%# Dynamic styles added by the admin in the appearances page %>
 <% appearance = Hyku::Forms::Admin::Appearance.new %>
 <style>
-<% unless appearance.body_font.include?('Helvetica') %>
+<% if appearance.import_body_font? %>
   @import url(//<%= appearance.font_import_body_url %>);
 <% end %>
-<% unless appearance.headline_font.include?('Helvetica') %>
+<% if appearance.import_headline_font? %>
   @import url(//<%= appearance.font_import_headline_url %>);
 <% end %>
 
@@ -221,8 +221,8 @@ body.public-facing .hyc-banner .hyc-title h1 {
 
 /* PRACTICE RESEARCH THEME CUSTOMIZATIONS */
 <% if home_page_theme == 'practice_research' || show_page_theme == 'practice_research_show' %>
-  <% pr_default_serif = appearance.headline_font.include?('Helvetica') %>
-  <% pr_default_sans = appearance.body_font.include?('Helvetica') %>
+  <% pr_default_serif = appearance.builtin_headline_font? %>
+  <% pr_default_sans = appearance.builtin_body_font? %>
 :root {
   --pr-serif: <%= pr_default_serif ? 'Georgia, Times New Roman, serif' : appearance.font_headline_family %>;
   --pr-sans: <%= pr_default_sans ? 'Helvetica Neue, Helvetica, Arial, sans-serif' : appearance.font_body_family %>;
@@ -244,8 +244,8 @@ body.public-facing .hyc-banner .hyc-title h1 {
 
 /* HERITAGE THEME CUSTOMIZATIONS */
 <% if home_page_theme == 'heritage' || show_page_theme == 'heritage_show' %>
-  <% heritage_default_serif = appearance.headline_font.include?('Helvetica') %>
-  <% heritage_default_sans = appearance.body_font.include?('Helvetica') %>
+  <% heritage_default_serif = appearance.builtin_headline_font? %>
+  <% heritage_default_sans = appearance.builtin_body_font? %>
 :root {
   --hrt-serif: <%= heritage_default_serif ? 'Georgia, Times New Roman, serif' : appearance.font_headline_family %>;
   --hrt-sans: <%= heritage_default_sans ? 'Helvetica Neue, Helvetica, Arial, sans-serif' : appearance.font_body_family %>;
@@ -272,8 +272,8 @@ body.public-facing .hyc-banner .hyc-title h1 {
 
 /* SCREENING ROOM THEME CUSTOMIZATIONS */
 <% if home_page_theme == 'screening_room' || show_page_theme == 'screening_room_show' %>
-  <% screening_default_serif = appearance.headline_font.include?('Helvetica') %>
-  <% screening_default_sans = appearance.body_font.include?('Helvetica') %>
+  <% screening_default_serif = appearance.builtin_headline_font? %>
+  <% screening_default_sans = appearance.builtin_body_font? %>
 :root {
   --scr-serif: <%= screening_default_serif ? 'Georgia, Times New Roman, serif' : appearance.font_headline_family %>;
   --scr-sans: <%= screening_default_sans ? 'Helvetica Neue, Helvetica, Arial, sans-serif' : appearance.font_body_family %>;
@@ -302,8 +302,8 @@ body.public-facing .hyc-banner .hyc-title h1 {
 /* REFERENCE THEME CUSTOMIZATIONS */
 <% if home_page_theme == 'reference' || show_page_theme == 'reference_show' %>
   <% reference_hero_ground = theme_ground_for(appearance.header_and_footer_background_color, 88, '#2b2b2b') %>
-  <% reference_default_serif = appearance.headline_font.include?('Helvetica') %>
-  <% reference_default_sans = appearance.body_font.include?('Helvetica') %>
+  <% reference_default_serif = appearance.builtin_headline_font? %>
+  <% reference_default_sans = appearance.builtin_body_font? %>
 :root {
   --ref-serif: <%= reference_default_serif ? 'Newsreader, Georgia, Times New Roman, serif' : appearance.font_headline_family %>;
   --ref-sans: <%= reference_default_sans ? 'Public Sans, -apple-system, Segoe UI, Helvetica, Arial, sans-serif' : appearance.font_body_family %>;

@@ -1,8 +1,9 @@
 // Fonts form
 Blacklight.onLoad(function() {
   if($("#admin_appearance_body_font").length > 0) {
-    $("#admin_appearance_body_font").fontselect({lookahead: 20});
-    $("#admin_appearance_headline_font").fontselect({lookahead: 20});
+    var fontOptions = {lookahead: 20, systemFonts: $("#admin_appearance_body_font").data('system-fonts')};
+    $("#admin_appearance_body_font").fontselect(fontOptions);
+    $("#admin_appearance_headline_font").fontselect(fontOptions);
   }
 
   $('div.defaultable-fonts a.restore-default-font').click(function(e) {
@@ -10,26 +11,19 @@ Blacklight.onLoad(function() {
     var defaultTarget = $(e.target).data('default-target');
     var input         = $("input[name='admin_appearance["+ defaultTarget +"]']");
     var defaultValue  = input.data('default-value').replace(';', '');
-    var inputDisplay  = $("div[class$='"+ defaultTarget +"']").find('div.font-select span');
 
-    input.val(defaultValue);
-    inputDisplay.css("font-family", defaultValue);
-    inputDisplay.text(defaultValue);
+    input.data('fontselect').select(defaultValue);
   });
 
   $('.card-footer a.restore-all-default-fonts').click(function(e) {
     e.preventDefault();
 
-    var allFontInputs = $("input[name*='font']");
+    var allFontInputs = $('input.font-fields');
 
     allFontInputs.each(function() {
-      var thisTarget   = $(this).attr('id').replace('admin_appearance_', '');
       var defaultValue = $(this).data('default-value').replace(';', '');
-      var inputDisplay = $("div[class$='"+ thisTarget +"']").find('div.font-select span');
 
-      $(this).val(defaultValue);
-      inputDisplay.css("font-family", defaultValue);
-      inputDisplay.text(defaultValue);
+      $(this).data('fontselect').select(defaultValue);
     });
   });
 });

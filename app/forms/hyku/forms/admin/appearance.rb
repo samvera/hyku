@@ -15,6 +15,16 @@ module Hyku
         delegate :default_collection_image, :default_collection_image?, to: :site
         delegate :default_work_image, :default_work_image?, to: :site
 
+        # Offered in the font picker by name and stored as that name; never loaded from Google Fonts
+        SYSTEM_FONTS = {
+          'Arial' => 'Arial, Helvetica, sans-serif',
+          'Georgia' => 'Georgia, Times New Roman, serif',
+          'Helvetica' => 'Helvetica Neue, Helvetica, Arial, sans-serif',
+          'System UI' => 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif',
+          'Times New Roman' => 'Times New Roman, Times, serif',
+          'Verdana' => 'Verdana, Geneva, sans-serif'
+        }.freeze
+
         ##
         # @!group Class Attributes
         #
@@ -441,6 +451,24 @@ module Hyku
           format_font_names(headline_font)
         end
 
+        def import_body_font?
+          google_font?(body_font)
+        end
+
+        def import_headline_font?
+          google_font?(headline_font)
+        end
+
+        # A theme with fonts of its own uses them while the tenant's font is still Hyku's built-in
+        # default; a font the app or tenant chose, Helvetica included, is kept.
+        def builtin_body_font?
+          same_setting?(body_font, Hyku::ThemeDefaults.hyku_global_fonts['body_font'])
+        end
+
+        def builtin_headline_font?
+          same_setting?(headline_font, Hyku::ThemeDefaults.hyku_global_fonts['headline_font'])
+        end
+
         def default_values
           @default_values ||= default_fonts.merge(default_colors)
         end
@@ -535,7 +563,14 @@ module Hyku
           ContentBlock.update_block(name:, value:)
         end
 
+        # The built-in default is stored as a literal CSS stack, so a comma in the family also means no
+        # import. A Google font lists its weights after the colon, also comma-separated.
+        def google_font?(font)
+          !SYSTEM_FONTS.key?(font) && !font.partition(':').first.include?(',')
+        end
+
         def format_font_names(font_style)
+          return SYSTEM_FONTS[font_style] if SYSTEM_FONTS.key?(font_style)
           # the fonts come with `Font Name:font-weight` - this removes the weight
           parts = font_style.split(':')
           # Google fonts use `+` in place of spaces. This fixes it for CSS.

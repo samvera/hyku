@@ -14,6 +14,10 @@ module Hyku
         hyku_section('global', 'colors').merge(knapsack_section('global', 'colors'))
       end
 
+      def hyku_global_fonts
+        hyku_section('global', 'fonts')
+      end
+
       # A default the app changed (in its knapsack YAML or a decorator) wins over a Hyku theme's,
       # so a theme added to Hyku never overrides an app's chosen font or color.
       #

@@ -6,6 +6,12 @@
  * @version 0.1
 */
 
+// OVERRIDE jQuery.fontselect v0.1
+//   - offer system fonts (options.systemFonts, name => CSS stack) ahead of the Google Fonts
+//   - pass the caller's options through; the original shadowed them with the element index
+//   - handle a stored CSS stack (Hyku's built-in default), which is not in the list
+//   - expose select(font) on the element's data, so Restore Default previews like a pick
+
 (function($){
 
   $.fn.fontselect = function(options) {  
@@ -235,7 +241,8 @@
       style: 'font-select',
       placeholder: 'Select a font',
       lookahead: 2,
-      api: '//fonts.googleapis.com/css?family='
+      api: '//fonts.googleapis.com/css?family=',
+      systemFonts: {} // OVERRIDE
     };
     
     var Fontselect = (function(){
@@ -297,9 +304,8 @@
         
         if (font){
           $li = $("li[data-value='"+ font +"']", this.$results);
-        } else {
-          $li = $("li", this.$results).first();
         }
+        if (!font || !$li.length) $li = $("li", this.$results).first(); // OVERRIDE
 
         this.$results.scrollTop($li.addClass('active').position().top);
       };
@@ -336,6 +342,11 @@
         
         var l = fonts.length;
         var r, s, h = '';
+
+        // OVERRIDE list the system fonts first
+        $.each(this.options.systemFonts, function(name, stack){
+          h += '<li data-value="'+ name +'" style="font-family: '+ stack +'">'+ name +'</li>';
+        });
         
         for(var i=0; i<l; i++){
           r = this.toReadable(fonts[i]);
@@ -351,10 +362,25 @@
       };
       
       Fontselect.prototype.toStyle = function(font){
+        // OVERRIDE preview a system font in its CSS stack
+        if (this.options.systemFonts[font]) return {'font-family': this.options.systemFonts[font], 'font-weight': 400};
+        if (this.isStack(font)) return {'font-family': font.replace(';', ''), 'font-weight': 400}; // OVERRIDE
         var t = font.split(':');
         return {'font-family': this.toReadable(t[0]), 'font-weight': (t[1] || 400)};
       };
       
+      // OVERRIDE
+      Fontselect.prototype.select = function(font){
+        this.$original.val(font);
+        this.updateSelected();
+        this.addFontLink(font);
+      };
+
+      // OVERRIDE
+      Fontselect.prototype.isStack = function(font){
+        return font.split(':')[0].indexOf(',') > -1;
+      };
+
       Fontselect.prototype.getVisibleFonts = function(){
       
         if(this.$results.is(':hidden')) return;
@@ -383,6 +409,7 @@
       
       Fontselect.prototype.addFontLink = function(font){
       
+        if (this.options.systemFonts[font] || this.isStack(font)) return; // OVERRIDE nothing to load
         var link = this.options.api + font;
       
         if ($("link[href*='" + font + "']").length === 0){
@@ -393,11 +420,8 @@
       return Fontselect;
     })();
 
-    return this.each(function(options) {        
-      // If options exist, lets merge them
-      if (options) $.extend( settings, options );
-      
-      return new Fontselect(this, settings);
+    return this.each(function() {
+      $(this).data('fontselect', new Fontselect(this, $.extend({}, settings, options))); // OVERRIDE
     });
 
   };

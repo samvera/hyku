@@ -17,6 +17,10 @@ RSpec.describe 'shared/_appearance_styles.html.erb', type: :view do
       font_import_headline_url: "fonts.googleapis.com/css?family=#{headline_font.split(':').first.tr(' ', '+')}",
       font_body_family: body_font.split(':').first,
       font_headline_family: headline_font.split(':').first,
+      import_body_font?: !system_font?(body_font),
+      import_headline_font?: !system_font?(headline_font),
+      builtin_body_font?: body_font == default_body_font,
+      builtin_headline_font?: headline_font == default_headline_font,
       link_color: '#2e74b2',
       link_hover_color: '#215080',
       header_and_footer_background_color: '#3c3c3c',
@@ -57,6 +61,10 @@ RSpec.describe 'shared/_appearance_styles.html.erb', type: :view do
       collection_banner_text_color: '#000000',
       custom_css_block: ''
     )
+  end
+
+  def system_font?(font)
+    Hyku::Forms::Admin::Appearance::SYSTEM_FONTS.key?(font) || font.include?(',')
   end
 
   let(:home_page_theme) { 'default_home' }
@@ -165,6 +173,20 @@ RSpec.describe 'shared/_appearance_styles.html.erb', type: :view do
 
       it 'falls back to Helvetica Neue for --pr-sans' do
         expect(rendered).to match(/--pr-sans:\s*Helvetica Neue/)
+      end
+    end
+
+    context 'with Helvetica chosen as a system font' do
+      let(:headline_font) { 'Helvetica' }
+
+      before { render }
+
+      it 'keeps the chosen font for --pr-serif' do
+        expect(rendered).to match(/--pr-serif:\s*Helvetica;/)
+      end
+
+      it 'does not import it' do
+        expect(rendered).not_to include('family=Helvetica')
       end
     end
   end

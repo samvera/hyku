@@ -160,6 +160,45 @@ RSpec.describe Hyku::Forms::Admin::Appearance do
     end
   end
 
+  describe 'fonts' do
+    let(:builtin) { described_class.default_fonts['headline_font'] }
+
+    def with_headline_font(value)
+      ContentBlock.update_block(name: 'headline_font', value:)
+      described_class.new
+    end
+
+    it 'renders a system font as its CSS stack' do
+      expect(with_headline_font('Georgia').font_headline_family).to eq('Georgia, Times New Roman, serif')
+    end
+
+    it 'imports a Google font only' do
+      expect(with_headline_font('Lato:400')).to be_import_headline_font
+      expect(with_headline_font('Georgia')).not_to be_import_headline_font
+      expect(with_headline_font(builtin)).not_to be_import_headline_font
+    end
+
+    it "treats only Hyku's built-in default as the built-in font" do
+      expect(with_headline_font(builtin)).to be_builtin_headline_font
+      expect(with_headline_font(builtin.delete_suffix(';'))).to be_builtin_headline_font
+      expect(with_headline_font('Helvetica')).not_to be_builtin_headline_font
+      expect(with_headline_font('Montserrat:400')).not_to be_builtin_headline_font
+    end
+
+    it 'imports a Google font whose weights are listed with a comma' do
+      font = with_headline_font('PT+Sans+Narrow:regular,bold')
+
+      expect(font).to be_import_headline_font
+      expect(font.font_headline_family).to eq('PT Sans Narrow')
+    end
+
+    it "keeps an app's changed default font as the app's choice" do
+      allow(described_class).to receive(:default_fonts).and_return(described_class.default_fonts.merge('headline_font' => 'Montserrat:400'))
+
+      expect(described_class.new).not_to be_builtin_headline_font
+    end
+  end
+
   describe '#tenant_colors' do
     before { allow(Flipflop).to receive(:use_tenant_specific_colors?).and_return(true) }
 

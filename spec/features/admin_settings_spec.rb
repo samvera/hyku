@@ -131,7 +131,7 @@ RSpec.describe 'Admin settings pages', type: :feature, clean: true do
         visit '/admin/appearance'
         click_link 'Colors'
 
-        defaults = Hyku::Forms::Admin::Appearance.default_colors
+        defaults = Hyku::Forms::Admin::Appearance.default_colors.except(*Hyku::Forms::Admin::Appearance::OPT_IN_COLORS)
         within('#color') do
           expect(page).to have_css("input[type='color']", count: defaults.size)
           expect(page).to have_css('a.restore-default-color', text: 'Restore Default', count: defaults.size)

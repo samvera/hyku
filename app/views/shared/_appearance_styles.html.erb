@@ -16,6 +16,16 @@ body.public-facing h4,
 body.public-facing h5,
 body.public-facing h6 { font-family: <%= appearance.font_headline_family %> !important; }
 
+/* SHARED VARIABLES: themes opt in by reading these */
+body.public-facing {
+  --hyku-body-text: <%= appearance.body_text_color %>;
+  --hyku-heading-text: <%= appearance.heading_text_color %>;
+  --hyku-info: <%= appearance.info_color %>;
+  --hyku-success: <%= appearance.success_color %>;
+  --hyku-warning: <%= appearance.warning_color %>;
+  --hyku-danger: <%= appearance.danger_color %>;
+}
+
 /* LINK COLORS */
 body.public-facing a,
 body.public-facing .dropdown-menu a {

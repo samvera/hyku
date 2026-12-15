@@ -1,6 +1,6 @@
 <%= simple_form_for @form, url: admin_appearance_path do |f| %>
   <div class="card-body defaultable-colors">
-    <% @form.default_colors.each_key do |color_name| %>
+    <% @form.form_colors.each do |color_name| %>
       <%= render 'color_input', f: f, color_name: color_name, hex: @form.theme_default_values[color_name] %>
     <% end %>
   </div>

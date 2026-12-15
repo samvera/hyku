@@ -9,6 +9,11 @@
 #         headline_font: 'Georgia'
 #       colors:
 #         link_color: '#1a5c8a'
+#       uses: [body_text_color, heading_text_color]
+#
+# Body text, heading and status colors appear on the appearance form only for a theme that lists
+# them under uses:, because they reach the page only as --hyku-* variables a theme must read. A
+# knapsack theme's uses: list replaces Hyku's for that theme.
 #
 # A knapsack's config/theme_defaults.yml is merged over this file, so it lists only what it
 # changes. A tenant's saved setting wins, except a global default saved before (or under a
@@ -22,7 +27,10 @@ global:
     headline_font: 'Helvetica Neue, Helvetica, Arial, sans-serif;'
   colors:
     active_tabs_background_color: '#f5f5f5'
+    body_text_color: '#212529'
     collection_banner_text_color: '#000000'
+    # info, success, warning and danger: 4.5:1 (WCAG AA) against the same backgrounds as link_color
+    danger_color: '#b02a37'
     default_button_background_color: '#ffffff'
     default_button_border_color: '#cccccc'
     default_button_text_color: '#333333'
@@ -32,6 +40,8 @@ global:
     footer_link_hover_color: '#ffffff'
     header_and_footer_background_color: '#3c3c3c'
     header_and_footer_text_color: '#dcdcdc'
+    heading_text_color: '#212529'
+    info_color: '#0c6e7e'
     # 4.5:1 (WCAG AA) against white, .breadcrumb (#e9ecef), and striped rows (#f2f2f2)
     link_color: '#2a6aa3'
     link_hover_color: '#215480'
@@ -44,4 +54,6 @@ global:
     primary_button_border_color: '#245682'
     primary_button_hover_color: '#286090'
     primary_button_text_color: '#ffffff'
+    success_color: '#1a6f2f'
+    warning_color: '#856404'
 themes: {}

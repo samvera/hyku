@@ -59,6 +59,12 @@ RSpec.describe 'shared/_appearance_styles.html.erb', type: :view do
       facet_panel_text_color: '#333333',
       facet_panel_border_color: '#bebebe',
       collection_banner_text_color: '#000000',
+      body_text_color: '#212529',
+      heading_text_color: '#3c3b39',
+      info_color: '#0c6e7e',
+      success_color: '#1a6f2f',
+      warning_color: '#856404',
+      danger_color: '#b02a37',
       custom_css_block: ''
     )
   end
@@ -143,6 +149,23 @@ RSpec.describe 'shared/_appearance_styles.html.erb', type: :view do
       expect(rendered).to include('body.public-facing h1')
       expect(rendered).to include('body.public-facing h6')
       expect(rendered).to match(/body\.public-facing h6 \{ font-family: Playfair Display !important/)
+    end
+  end
+
+  describe 'shared variables' do
+    before { render }
+
+    it 'writes the text and status colors as variables' do
+      expect(rendered).to include('--hyku-body-text: #212529;', '--hyku-heading-text: #3c3b39;',
+                                  '--hyku-info: #0c6e7e;', '--hyku-success: #1a6f2f;',
+                                  '--hyku-warning: #856404;', '--hyku-danger: #b02a37;')
+    end
+
+    it 'writes each variable once and nothing that reads them' do
+      %w[body-text heading-text info success warning danger].each do |name|
+        expect(rendered.scan("--hyku-#{name}:").size).to eq(1)
+      end
+      expect(rendered).not_to include('var(--hyku-')
     end
   end
 

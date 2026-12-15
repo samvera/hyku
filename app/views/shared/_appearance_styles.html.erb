@@ -18,6 +18,25 @@ body.public-facing h6 { font-family: <%= appearance.font_headline_family %> !imp
 
 /* SHARED VARIABLES: themes opt in by reading these */
 body.public-facing {
+  --hyku-font-headline: <%= appearance.font_headline_family %>;
+  --hyku-font-body: <%= appearance.font_body_family %>;
+  --hyku-link: <%= appearance.link_color %>;
+  --hyku-link-hover: <%= appearance.link_hover_color %>;
+  --hyku-link-ink: <%= theme_readable_ink(appearance.link_color) %>;
+  --hyku-link-hover-ink: <%= theme_readable_ink(appearance.link_hover_color) %>;
+  --hyku-action: <%= appearance.primary_button_background_color %>;
+  --hyku-action-edge: <%= appearance.primary_button_border_color %>;
+  --hyku-action-ink: <%= appearance.primary_button_text_color %>;
+  --hyku-action-hover: <%= appearance.primary_button_hover_color %>;
+  --hyku-button: <%= appearance.default_button_background_color %>;
+  --hyku-button-edge: <%= appearance.default_button_border_color %>;
+  --hyku-button-ink: <%= appearance.default_button_text_color %>;
+  --hyku-button-hover: <%= appearance.default_button_hover_background_color %>;
+  --hyku-button-hover-edge: <%= appearance.default_button_hover_border_color %>;
+  --hyku-chrome: <%= appearance.header_and_footer_background_color %>;
+  --hyku-chrome-ink: <%= appearance.header_and_footer_text_color %>;
+  --hyku-footer-link: <%= appearance.footer_link_color %>;
+  --hyku-footer-link-hover: <%= appearance.footer_link_hover_color %>;
   --hyku-body-text: <%= appearance.body_text_color %>;
   --hyku-heading-text: <%= appearance.heading_text_color %>;
   --hyku-info: <%= appearance.info_color %>;

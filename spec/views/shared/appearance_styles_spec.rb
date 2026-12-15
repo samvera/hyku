@@ -162,10 +162,66 @@ RSpec.describe 'shared/_appearance_styles.html.erb', type: :view do
     end
 
     it 'writes each variable once and nothing that reads them' do
-      %w[body-text heading-text info success warning danger].each do |name|
+      %w[font-headline font-body link link-hover link-ink link-hover-ink action action-edge action-ink
+         action-hover button button-edge button-ink button-hover button-hover-edge chrome chrome-ink
+         footer-link footer-link-hover body-text heading-text info success warning danger].each do |name|
         expect(rendered.scan("--hyku-#{name}:").size).to eq(1)
       end
       expect(rendered).not_to include('var(--hyku-')
+    end
+  end
+
+  describe 'appearance setting variables' do
+    settings = {
+      'link' => :link_color,
+      'link-hover' => :link_hover_color,
+      'action' => :primary_button_background_color,
+      'action-edge' => :primary_button_border_color,
+      'action-ink' => :primary_button_text_color,
+      'action-hover' => :primary_button_hover_color,
+      'button' => :default_button_background_color,
+      'button-edge' => :default_button_border_color,
+      'button-ink' => :default_button_text_color,
+      'button-hover' => :default_button_hover_background_color,
+      'button-hover-edge' => :default_button_hover_border_color,
+      'chrome' => :header_and_footer_background_color,
+      'chrome-ink' => :header_and_footer_text_color,
+      'footer-link' => :footer_link_color,
+      'footer-link-hover' => :footer_link_hover_color
+    }
+    distinct_colors = settings.values.each_with_index.to_h { |setting, index| [setting, format('#0000%02x', index + 1)] }
+
+    before do
+      allow(appearance).to receive_messages(distinct_colors)
+      render
+    end
+
+    settings.each do |variable, setting|
+      it "writes #{setting} as --hyku-#{variable}" do
+        expect(rendered).to include("--hyku-#{variable}: #{distinct_colors[setting]};")
+      end
+    end
+  end
+
+  describe 'font variables' do
+    let(:headline_font) { 'Playfair Display' }
+    let(:body_font) { 'Lato' }
+
+    it 'writes each font to its own variable' do
+      render
+
+      expect(rendered).to include('--hyku-font-headline: Playfair Display;', '--hyku-font-body: Lato;')
+    end
+  end
+
+  describe 'link ink variables' do
+    it 'writes the readable ink for each link color' do
+      without_partial_double_verification do
+        allow(view).to receive(:theme_readable_ink) { |hex| { '#2e74b2' => '#000001', '#215080' => '#000002' }[hex] }
+      end
+      render
+
+      expect(rendered).to include('--hyku-link-ink: #000001;', '--hyku-link-hover-ink: #000002;')
     end
   end
 

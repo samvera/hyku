@@ -160,6 +160,16 @@ RSpec.describe Hyku::Forms::Admin::Appearance do
     end
   end
 
+  describe '#tenant_colors' do
+    before { allow(Flipflop).to receive(:use_tenant_specific_colors?).and_return(true) }
+
+    it 'returns the colors saved as tenant colors' do
+      described_class.new({ link_color: '#123456' }.with_indifferent_access).save_tenant_colors!
+
+      expect(described_class.new.tenant_colors).to eq('link_color' => '#123456')
+    end
+  end
+
   describe '.default_colors' do
     subject { described_class.default_colors }
 

@@ -523,6 +523,7 @@ module Hyku
         def all_block_names
           (self.class.non_color_customization_params.map(&:to_s) +
             self.class.color_params.map(&:to_s) +
+            self.class.color_params.map { |name| "tenant_#{name}" } +
             ["custom_css_block", "collection_banner_text_color"] +
             theme_markers.keys).uniq
         end

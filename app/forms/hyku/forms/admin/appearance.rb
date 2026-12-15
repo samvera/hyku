@@ -21,39 +21,12 @@ module Hyku
         # @!attribute default_fonts
         #   @return [Hash<String, String>] there should be at least the key "body_font" and
         #           "headline_font"
-        class_attribute :default_fonts, default: {
-          'body_font' => 'Helvetica Neue, Helvetica, Arial, sans-serif;',
-          'headline_font' => 'Helvetica Neue, Helvetica, Arial, sans-serif;'
-        }
+        class_attribute :default_fonts, default: Hyku::ThemeDefaults.global_fonts
 
         ##
         # @!attribute default_colors
         #   @return [Hash<String, String>]
-        class_attribute :default_colors, default: {
-          'active_tabs_background_color' => '#f5f5f5',
-          'collection_banner_text_color' => '#000000',
-          'default_button_background_color' => '#ffffff',
-          'default_button_border_color' => '#cccccc',
-          'default_button_text_color' => '#333333',
-          'facet_panel_background_color' => '#f5f5f5',
-          'facet_panel_text_color' => '#333333',
-          'footer_link_color' => '#ffebcd',
-          'footer_link_hover_color' => '#ffffff',
-          'header_and_footer_background_color' => '#3c3c3c',
-          'header_and_footer_text_color' => '#dcdcdc',
-          # 4.5:1 (WCAG AA) against white, .breadcrumb (#e9ecef), and striped rows (#f2f2f2)
-          'link_color' => '#2a6aa3',
-          'link_hover_color' => '#215480',
-          'navbar_background_color' => '#000000',
-          'navbar_link_background_color' => '#375f8c',
-          'navbar_link_background_hover_color' => '#ffffff',
-          'navbar_link_text_color' => '#eeeeee',
-          'navbar_link_text_hover_color' => '#eeeeee',
-          'primary_button_background_color' => '#286090',
-          'primary_button_border_color' => '#245682',
-          'primary_button_hover_color' => '#286090',
-          'primary_button_text_color' => '#ffffff'
-        }
+        class_attribute :default_colors, default: Hyku::ThemeDefaults.global_colors
 
         # rubocop:disable Metrics/BlockLength
         class << self
@@ -169,6 +142,7 @@ module Hyku
               update_block(key.to_s, color)
             end
           end
+          record_theme_for_saved_defaults
         end
 
         # The color for the collection banner text
@@ -440,6 +414,7 @@ module Hyku
           self.class.customization_params.each do |field|
             update_block(field, attributes[field]) if attributes[field]
           end
+          record_theme_for_saved_defaults
 
           site.update!(banner_attributes.merge(logo_attributes)
                                         .merge(favicon_attributes)
@@ -470,6 +445,10 @@ module Hyku
           @default_values ||= default_fonts.merge(default_colors)
         end
 
+        def theme_default_values
+          @theme_default_values ||= Hyku::ThemeDefaults.for_theme(home_theme, default_values)
+        end
+
         private
 
         def darken_color(hex_color, adjustment = 0.2)
@@ -489,7 +468,50 @@ module Hyku
         end
 
         def block_for(name, dynamic_default = nil)
-          content_blocks_memo[name.to_s]&.presence || default_values[name] || dynamic_default
+          name = name.to_s
+          saved = content_blocks_memo[name].presence
+          return theme_default_values[name] if saved && pinned_global_default?(name, saved)
+          saved || theme_default_values[name] || dynamic_default
+        end
+
+        # Every save writes every field, so a saved value equal to the global default is treated
+        # as unset where the theme has its own default, unless it was saved under that theme.
+        def pinned_global_default?(name, saved)
+          theme_default_values[name] != default_values[name] &&
+            same_setting?(saved, default_values[name]) &&
+            content_blocks_memo[theme_marker_for(name)] != home_theme
+        end
+
+        # Matches the theme the page renders: a tenant that never chose one gets default_home, and the
+        # global tenant's NilSite has none.
+        def home_theme
+          return unless site.respond_to?(:home_theme)
+          site.home_theme.presence || 'default_home'
+        end
+
+        def theme_markers
+          { 'fonts_saved_with_theme' => default_fonts.keys, 'colors_saved_with_theme' => default_colors.keys }
+        end
+
+        def theme_marker_for(name)
+          theme_markers.find { |_marker, names| names.include?(name) }&.first
+        end
+
+        # Names the theme a font or color form was saved under, when that theme has defaults of its
+        # own, so its values read as deliberate choices from then on. Only a save of the whole group
+        # does this, so a field left out of a save is not vouched for.
+        def record_theme_for_saved_defaults
+          theme_markers.each do |marker, names|
+            next unless names.all? { |name| attributes[name.to_sym] }
+            themed = names.any? { |name| theme_default_values[name] != default_values[name] }
+            update_block(marker, themed ? home_theme.to_s : '')
+          end
+        end
+
+        # The font form's Restore Default drops the trailing semicolon the font defaults carry.
+        def same_setting?(value, other)
+          return false if other.nil?
+          [value, other].map { |v| v.strip.delete_suffix(';').strip.downcase }.uniq.one?
         end
 
         def content_blocks_memo
@@ -501,7 +523,8 @@ module Hyku
         def all_block_names
           (self.class.non_color_customization_params.map(&:to_s) +
             self.class.color_params.map(&:to_s) +
-            ["custom_css_block", "collection_banner_text_color"]).uniq
+            ["custom_css_block", "collection_banner_text_color"] +
+            theme_markers.keys).uniq
         end
 
         # Persist a key/value tuple as a ContentBlock

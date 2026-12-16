@@ -51,10 +51,3 @@ jobs:
               ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/$component:${{ env.TAG }}-amd64 \
               ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/$component:${{ env.TAG }}-arm64
           done
-
-          # 9_-prefixed tags keep working for deployments pinned to them.
-          for tag in "${{ env.RELEASE_TAG }}" "${{ github.ref_name }}"; do
-            docker buildx imagetools create -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/solr:9_$tag \
-              ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/solr:${{ env.TAG }}-amd64 \
-              ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/solr:${{ env.TAG }}-arm64
-          done

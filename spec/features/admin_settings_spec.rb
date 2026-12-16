@@ -157,6 +157,37 @@ RSpec.describe 'Admin settings pages', type: :feature, clean: true do
         end
       end
 
+      it 'warns about a text color that is hard to read, until it is changed or restored' do
+        visit '/admin/appearance'
+        click_link 'Colors'
+        expect(page).not_to have_content('may be hard to read')
+
+        pick = lambda do |name, value|
+          page.execute_script("$(\"input[name='admin_appearance[#{name}]']\").val('#{value}')[0].dispatchEvent(new Event('input', { bubbles: true }))")
+        end
+
+        pick.call('link_color', '#777777')
+        expect(page).to have_content('"Link color" may be hard to read. Its contrast with "White page background" is 4.4:1; at least 4.5:1 is recommended.')
+        warning_id = find("input[name='admin_appearance[link_color]']")['aria-describedby']
+        expect(find_by_id(warning_id)).to have_content('"Link color" may be hard to read.')
+        find("a.restore-default-color[data-default-target='link_color']").click
+        expect(page).not_to have_content('may be hard to read')
+
+        pick.call('primary_button_background_color', '#ffffff')
+        expect(page).to have_content('Its contrast with "Primary button background color" is 1.0:1')
+        within('#color') { click_button 'Apply Changes' }
+        expect(ContentBlock.block_for(name: 'primary_button_background_color')).to eq('#ffffff')
+      end
+
+      it 'still warns about other colors when a background setting is not on the form' do
+        visit '/admin/appearance'
+        click_link 'Colors'
+        page.execute_script("$(\"input[name='admin_appearance[facet_panel_background_color]']\").remove()")
+        page.execute_script("$(\"input[name='admin_appearance[link_color]']\").val('#777777').trigger('input')")
+
+        expect(page).to have_content('Its contrast with "White page background" is 4.4:1')
+      end
+
       it 'has body and headline font dropdowns with Restore Default buttons, plus Restore All Defaults' do
         visit '/admin/appearance'
         click_link 'Fonts'

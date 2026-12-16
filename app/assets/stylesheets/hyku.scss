@@ -340,6 +340,11 @@ a.btn.btn-secondary.restore-default-color.with-color-hint {
     margin-bottom: 0.75em;
 }
 
+.defaultable-colors .contrast-warning:not(:empty) {
+    margin-top: -0.5em;
+    margin-bottom: 0.75em;
+}
+
 .representative-media {
     display: block;
     max-width: 100%;
@@ -352,6 +357,11 @@ a.btn.btn-secondary.restore-default-color.with-color-hint {
     }
 
     .defaultable-colors div[class$="_color"] {
+        margin-bottom: 2em;
+    }
+
+    .defaultable-colors .contrast-warning:not(:empty) {
+        margin-top: -2em;
         margin-bottom: 2em;
     }
 }

@@ -34,6 +34,7 @@
 // a pattern found in ScholarSphere)
 //
 //= require hyku/admin/appearance/colors
+//= require hyku/admin/appearance/contrast
 //= require hyku/admin/appearance/default_images
 //= require hyku/admin/appearance/fonts
 //= require hyku/admin/appearance/themes

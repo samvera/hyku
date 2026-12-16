@@ -42,6 +42,12 @@ module Hyku
         Array(uses).map(&:to_s)
       end
 
+      # @param theme [String, nil] the tenant's home theme
+      # @return [Boolean] whether the theme's pages are dark
+      def dark_page?(theme)
+        theme_section(hyku, theme).merge(theme_section(knapsack, theme))['dark_page'] == true
+      end
+
       def hyku
         @hyku ||= read(Rails.root.join(FILE))
       end

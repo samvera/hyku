@@ -29,6 +29,22 @@ module Hyku
         # them and lists them under uses: in config/theme_defaults.yml
         OPT_IN_COLORS = %w[body_text_color heading_text_color info_color success_color warning_color danger_color].freeze
 
+        # Text colors the form checks for contrast, with the setting each one is read against
+        CONTRAST_BACKGROUNDS = {
+          'default_button_text_color' => 'default_button_background_color',
+          'facet_panel_text_color' => 'facet_panel_background_color',
+          'footer_link_color' => 'header_and_footer_background_color',
+          'footer_link_hover_color' => 'header_and_footer_background_color',
+          'header_and_footer_text_color' => 'header_and_footer_background_color',
+          'primary_button_text_color' => 'primary_button_background_color'
+        }.freeze
+
+        PAGE_TEXT_COLORS = (%w[link_color link_hover_color] + OPT_IN_COLORS).freeze
+        PAGE_BACKGROUND = '#ffffff'
+
+        # A dark theme draws these surfaces in dark shades of its own, whatever the setting says
+        DARK_THEME_BACKGROUNDS = [PAGE_BACKGROUND, 'header_and_footer_background_color'].freeze
+
         ##
         # @!group Class Attributes
         #
@@ -508,6 +524,13 @@ module Hyku
         # @return [Array<String>] the colors shown on the appearance form for the tenant's theme
         def form_colors
           @form_colors ||= default_colors.keys - (OPT_IN_COLORS - Hyku::ThemeDefaults.uses_for(home_theme))
+        end
+
+        # @return [String, nil] the setting, or the hex color of the page, that a text color must be
+        #   readable against; nil when its contrast is not checked
+        def contrast_background_for(color_name)
+          background = PAGE_TEXT_COLORS.include?(color_name) ? PAGE_BACKGROUND : CONTRAST_BACKGROUNDS[color_name]
+          background unless DARK_THEME_BACKGROUNDS.include?(background) && Hyku::ThemeDefaults.dark_page?(home_theme)
         end
 
         private

@@ -116,6 +116,32 @@ RSpec.describe Hyku::ThemeDefaults do
     end
   end
 
+  describe '.dark_page?' do
+    let(:hyku_file) { { 'themes' => { 'archive' => { 'dark_page' => true } } } }
+
+    it 'is true only for a theme marked dark' do
+      expect(described_class.dark_page?('archive')).to be(true)
+      expect(described_class.dark_page?('gallery')).to be(false)
+      expect(described_class.dark_page?(nil)).to be(false)
+    end
+
+    context 'with a knapsack theme section that does not mention it' do
+      let(:knapsack_file) { { 'themes' => { 'archive' => { 'uses' => ['info_color'] } } } }
+
+      it "keeps Hyku's value" do
+        expect(described_class.dark_page?('archive')).to be(true)
+      end
+    end
+
+    context 'with a knapsack that makes the theme light' do
+      let(:knapsack_file) { { 'themes' => { 'archive' => { 'dark_page' => false } } } }
+
+      it "uses the knapsack's value" do
+        expect(described_class.dark_page?('archive')).to be(false)
+      end
+    end
+  end
+
   describe 'the shipped config/theme_defaults.yml' do
     before do
       allow(described_class).to receive(:hyku).and_call_original

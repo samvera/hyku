@@ -706,6 +706,8 @@ en:
             logo: Logo
             themes: Themes
           colors:
+            contrast_warning: '"%{color}" may be hard to read. Its contrast with "%{background}" is %{ratio}:1; at least 4.5:1 is recommended.'
+            page_background: White page background
             restore_tenant_color: Restore Tenant Color
             restore_default: Restore Default
             restore_all_tenant_colors: Restore All Tenant Colors

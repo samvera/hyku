@@ -15,6 +15,9 @@
 # them under uses:, because they reach the page only as --hyku-* variables a theme must read. A
 # knapsack theme's uses: list replaces Hyku's for that theme.
 #
+# dark_page: true marks a theme whose pages, header and footer are always dark, so the appearance
+# form skips the contrast warnings for text on them.
+#
 # A knapsack's config/theme_defaults.yml is merged over this file, so it lists only what it
 # changes. A tenant's saved setting wins, except a global default saved before (or under a
 # different theme than) the tenant's current theme with defaults of its own.
@@ -56,4 +59,6 @@ global:
     primary_button_text_color: '#ffffff'
     success_color: '#1a6f2f'
     warning_color: '#856404'
-themes: {}
+themes:
+  screening_room:
+    dark_page: true

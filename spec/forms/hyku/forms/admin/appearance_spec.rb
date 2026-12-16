@@ -225,6 +225,45 @@ RSpec.describe Hyku::Forms::Admin::Appearance do
     end
   end
 
+  describe '#contrast_background_for' do
+    let(:home_theme) { 'default_home' }
+
+    before { allow(Site).to receive(:instance).and_return(instance_double(Site, home_theme:)) }
+
+    it 'names the background setting for text with a background of its own' do
+      expect(instance.contrast_background_for('primary_button_text_color')).to eq('primary_button_background_color')
+      expect(instance.contrast_background_for('footer_link_color')).to eq('header_and_footer_background_color')
+    end
+
+    it 'uses the white page for links, body and heading text, and status colors' do
+      %w[link_color link_hover_color body_text_color heading_text_color danger_color].each do |color|
+        expect(instance.contrast_background_for(color)).to eq('#ffffff')
+      end
+    end
+
+    it 'checks neither backgrounds nor text over images or see-through colors' do
+      %w[primary_button_background_color navbar_link_text_color collection_banner_text_color].each do |color|
+        expect(instance.contrast_background_for(color)).to be_nil
+      end
+    end
+
+    context 'on a theme with dark pages' do
+      let(:home_theme) { 'screening_room' }
+
+      it 'skips text on the page, header and footer' do
+        %w[link_color danger_color footer_link_color footer_link_hover_color header_and_footer_text_color].each do |color|
+          expect(instance.contrast_background_for(color)).to be_nil
+        end
+      end
+
+      it 'keeps buttons and facets' do
+        expect(instance.contrast_background_for('primary_button_text_color')).to eq('primary_button_background_color')
+        expect(instance.contrast_background_for('default_button_text_color')).to eq('default_button_background_color')
+        expect(instance.contrast_background_for('facet_panel_text_color')).to eq('facet_panel_background_color')
+      end
+    end
+  end
+
   describe '#tenant_colors' do
     before { allow(Flipflop).to receive(:use_tenant_specific_colors?).and_return(true) }
 

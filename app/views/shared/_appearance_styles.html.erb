@@ -355,6 +355,14 @@ body.public-facing .hyc-banner .hyc-title h1 {
 }
 <% end %>
 
+<%# One partial serves a theme's home and show pages: heritage_show also finds themes/heritage.
+    It is .css.erb because Rails wraps HTML partials in comments in development, which breaks the CSS. %>
+<% [home_page_theme, show_page_theme.delete_suffix('_show'), show_page_theme].uniq.each do |theme| %>
+  <% if lookup_context.exists?('appearance_variables', ["themes/#{theme}"], true, [], formats: [:css]) %>
+    <%= render partial: "themes/#{theme}/appearance_variables", formats: [:css], locals: { appearance: appearance } %>
+  <% end %>
+<% end %>
+
 <%= appearance.custom_css_block %>
 
 /* COMMUNITY THEME CUSTOMIZATIONS */

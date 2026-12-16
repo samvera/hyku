@@ -225,6 +225,84 @@ RSpec.describe 'shared/_appearance_styles.html.erb', type: :view do
     end
   end
 
+  describe "a theme's own appearance variables" do
+    before do
+      stub_template 'themes/archive/_appearance_variables.css.erb' => '--archive-link: <%= appearance.link_color %>;'
+      stub_template 'themes/vault/_appearance_variables.css.erb' => '--vault: 1;'
+      stub_template 'themes/vault_show/_appearance_variables.css.erb' => '--vault-show: 1;'
+      allow(appearance).to receive(:custom_css_block).and_return('/* tenant css */')
+      render
+    end
+
+    context 'when the theme is the home theme' do
+      let(:home_page_theme) { 'archive' }
+
+      it 'renders its partial with the appearance settings, ahead of the tenant custom CSS' do
+        expect(rendered).to match(%r{--archive-link: #2e74b2;.*/\* tenant css \*/}m)
+      end
+    end
+
+    context 'when only its show page theme is chosen' do
+      let(:show_page_theme) { 'archive_show' }
+
+      it 'renders the partial' do
+        expect(rendered).to include('--archive-link: #2e74b2;')
+      end
+    end
+
+    context 'when its home and show page themes are both chosen' do
+      let(:home_page_theme) { 'archive' }
+      let(:show_page_theme) { 'archive_show' }
+
+      it 'renders the partial once' do
+        expect(rendered.scan('--archive-link:').size).to eq(1)
+      end
+    end
+
+    context 'when a theme has a shared partial and a show page partial' do
+      let(:show_page_theme) { 'vault_show' }
+
+      it 'renders the show page partial last, so it wins' do
+        expect(rendered).to match(/--vault: 1;.*--vault-show: 1;/m)
+      end
+
+      context 'with its home theme chosen too' do
+        let(:home_page_theme) { 'vault' }
+
+        it 'keeps the same order' do
+          expect(rendered).to match(/--vault: 1;.*--vault-show: 1;/m)
+        end
+      end
+    end
+
+    context 'when neither chosen theme has a partial' do
+      it 'renders none' do
+        expect(rendered).not_to match(/--archive-link|--vault/)
+      end
+    end
+  end
+
+  describe "a theme's own appearance variables when Rails annotates HTML templates, as in development" do
+    let(:home_page_theme) { 'annotated' }
+
+    around do |example|
+      original = ActionView::Base.annotate_rendered_view_with_filenames
+      ActionView::Base.annotate_rendered_view_with_filenames = true
+      example.run
+    ensure
+      ActionView::Base.annotate_rendered_view_with_filenames = original
+      ActionView::LookupContext::DetailsKey.clear
+    end
+
+    it 'renders the partial with no HTML comment around its CSS' do
+      stub_template 'themes/annotated/_appearance_variables.css.erb' => '--annotated: 1;'
+      render
+
+      expect(rendered).to include('--annotated: 1;')
+      expect(rendered).not_to match(%r{<!-- BEGIN \S*themes/annotated/})
+    end
+  end
+
   describe 'practice research theme' do
     let(:home_page_theme) { 'practice_research' }
 

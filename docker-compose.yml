@@ -80,6 +80,7 @@ services:
       target: hyku-solr
       args:
         BUILDKIT_INLINE_CACHE: 1
+        SOLR_VERSION: ${SOLR_VERSION:-9.10}
       cache_from:
         - ghcr.io/samvera/hyku/solr:latest
     environment:
@@ -121,6 +122,11 @@ services:
     depends_on:
       zoo:
         condition: service_healthy
+
+  # Solr 9.11+ needs this for full-text extraction: SOLR_VERSION=9.11 COMPOSE_PROFILES=tika docker compose up
+  tika:
+    image: apache/tika:3.3.0.0
+    profiles: ["tika"]
 
   fits:
     image: ghcr.io/samvera/fitsservlet:1.6.0

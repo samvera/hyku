@@ -202,9 +202,9 @@ requirements:
 
 * Ruby 3.3.x is required (minimum for Rails 7.2). Later versions may also work.
 * Rails 7.2.x is required.
+* Solr 9 is required, running with `SOLR_MODULES=analysis-extras,extraction`. `solr_wrapper` cannot install Solr 9.
 
 ```bash
-solr_wrapper
 fcrepo_wrapper
 postgres -D ./db/postgres
 redis-server /usr/local/etc/redis.conf
@@ -213,8 +213,8 @@ DISABLE_REDIS_CLUSTER=true ./bin/worker
 DISABLE_REDIS_CLUSTER=true ./bin/web
 ```
 
-#### Developing with Solr 9
-Hyku defaults to Solr 8; see [Using Solr 9](using-solr-9.md) to develop and test against Solr 9 instead.
+#### Solr 9
+Hyku requires Solr 9. See [Upgrading from Solr 8 to Solr 9](using-solr-9.md) if you have an existing Solr 8 index or local stack.
 
 #### Developing with Postgres 18
 Hyku defaults to Postgres 11; see [Using Postgres 18](using-postgres-18.md) to develop and test against Postgres 18 instead.

@@ -202,7 +202,7 @@ requirements:
 
 * Ruby 3.3.x is required (minimum for Rails 7.2). Later versions may also work.
 * Rails 7.2.x is required.
-* Solr 9 is required, running with `SOLR_MODULES=analysis-extras,extraction`.
+* Solr 9.11 or later (9.x) is required, running with `SOLR_MODULES=analysis-extras,extraction`, plus a Tika Server for text extraction.
 
 ```bash
 fcrepo_wrapper
@@ -214,7 +214,7 @@ DISABLE_REDIS_CLUSTER=true ./bin/web
 ```
 
 #### Solr 9
-Hyku requires Solr 9. See [Upgrading from Solr 8 to Solr 9](using-solr-9.md) if you have an existing Solr 8 index or local stack.
+Hyku requires Solr 9.11 or later (9.x). See [Upgrading from Solr 8 to Solr 9](using-solr-9.md) if you have an existing Solr 8 index or local stack.
 
 #### Developing with Postgres 18
 Hyku defaults to Postgres 11; see [Using Postgres 18](using-postgres-18.md) to develop and test against Postgres 18 instead.

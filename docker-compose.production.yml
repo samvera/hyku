@@ -52,7 +52,7 @@ services:
       timeout: "8s"
 
   solr:
-    image: solr:${SOLR_VERSION:-9.10}
+    image: solr:${SOLR_VERSION:-9.11}
     environment:
       - OOM=script
       - SOLR_MODULES=analysis-extras,extraction
@@ -86,6 +86,14 @@ services:
     depends_on:
       zoo:
         condition: service_healthy
+      tika:
+        condition: service_started
+
+  # Solr uses this to extract text from uploaded files
+  tika:
+    image: apache/tika:3.3.0.0
+    networks:
+      internal:
 
   fcrepo:
     image: ghcr.io/samvera/fcrepo4:4.7.5

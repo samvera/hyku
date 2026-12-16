@@ -42,7 +42,7 @@ networks:
 
 services:
   solr:
-    image: solr:${SOLR_VERSION:-9.10}
+    image: solr:${SOLR_VERSION:-9.11}
     environment:
       - OOM=script
       - SOLR_MODULES=analysis-extras,extraction
@@ -77,11 +77,13 @@ services:
       interval: 5s
       timeout: 5s
       retries: 6
+    depends_on:
+      tika:
+        condition: service_started
 
-  # Solr 9.11+ needs this for full-text extraction: SOLR_VERSION=9.11 COMPOSE_PROFILES=tika docker compose up
+  # Solr uses this to extract text from uploaded files
   tika:
     image: apache/tika:3.3.0.0
-    profiles: ["tika"]
 
   fits:
     image: ghcr.io/samvera/fitsservlet:1.6.0

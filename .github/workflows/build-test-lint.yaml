@@ -175,7 +175,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        solr_version: ["9.10", "9.11"]
+        solr_version: ["9.11"]
     defaults:
       run:
         shell: bash
@@ -201,11 +201,9 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Set Solr version env
-        run: |
-          echo "SOLR_VERSION=${{ matrix.solr_version }}" >> $GITHUB_ENV
-          echo "COMPOSE_PROFILES=tika" >> $GITHUB_ENV
+        run: echo "SOLR_VERSION=${{ matrix.solr_version }}" >> $GITHUB_ENV
       - name: Bring up single-tenant stack
-        run: docker compose -f docker-compose.single.yml up -d web worker tika > docker-compose-server.log 2>&1
+        run: docker compose -f docker-compose.single.yml up -d web worker > docker-compose-server.log 2>&1
       - name: Ensure gems are installed in web and worker
         run: |
           for svc in web worker; do

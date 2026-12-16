@@ -35,6 +35,8 @@ RSpec.describe Hyrax::Statistics::Works::OverTime, type: :decorator do
         Hyrax::SolrService.add(docs)
       end
 
+      after { Hyrax::SolrService.wipe! }
+
       it "counts every work created so far, past Solr's default of 10 rows" do
         expect(subject_instance.points.to_a).to eq([["2026-03-01", 0], ["2026-03-02", 13], ["2026-03-03", 14]])
       end

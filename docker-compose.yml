@@ -74,17 +74,10 @@ services:
       timeout: "8s"
 
   solr:
-    image: ghcr.io/samvera/hyku/solr:${TAG:-latest}
-    build:
-      context: .
-      target: hyku-solr
-      args:
-        BUILDKIT_INLINE_CACHE: 1
-        SOLR_VERSION: ${SOLR_VERSION:-9.10}
-      cache_from:
-        - ghcr.io/samvera/hyku/solr:latest
+    image: solr:${SOLR_VERSION:-9.10}
     environment:
       - OOM=script
+      - SOLR_MODULES=analysis-extras,extraction
       - SOLR_ADMIN_USER=solr
       - SOLR_ADMIN_PASSWORD=SolrRocks
       - SOLR_COLLECTION=hydra-development
@@ -107,12 +100,13 @@ services:
     user: root
     command: bash -c "
       chown -R 8983:8983 /var/solr
-      && ./bin/solr zk cp file:/var/solr/data/security.json zk:/security.json
+      && ./bin/solr zk cp file:/opt/hyku/security.json zk:/security.json
       && runuser -u solr -- solr-foreground"
     expose:
       - 8983
     volumes:
       - solr:/var/solr
+      - ./solr/security.json:/opt/hyku/security.json:ro
     healthcheck:
       test: curl -sf http://$$SOLR_ADMIN_USER:$$SOLR_ADMIN_PASSWORD@solr:8983/solr/admin/cores?action=STATUS || exit 1
       start_period: 3s

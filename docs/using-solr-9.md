@@ -7,8 +7,13 @@
 
 | Setting | When | Notes |
 |---|---|---|
-| `SOLR_MODULES=analysis-extras,extraction` | Always | Already set in Hyku's Solr image. Set it yourself on any other Solr server. |
+| `SOLR_MODULES=analysis-extras,extraction` | Always | Already set in Hyku's compose files. Set it yourself on any other Solr server. |
 | A [Tika Server](https://hub.docker.com/r/apache/tika) | Solr 9.11 and later | Solr 9.11 removed its built-in Tika. Reached at `http://tika:9998` unless `SOLR_TIKA_URL` says otherwise. |
+
+Hyku no longer publishes a Solr image. Use the official [`solr`](https://hub.docker.com/_/solr) image in place of
+`ghcr.io/samvera/hyku/solr`, whose existing tags stay on Solr 8 (or Solr 9 for `9_*`) and get no updates. That image also
+included `security.json` and the configset, so mount them from [solr/](../solr/) if you rely on them, as Hyku's compose
+files do.
 
 Nothing else is needed. Remove `-Dsolr.config.lib.enabled`, `-Dsolr.filterCache.class`,
 `-Dsolr.queryResultCache.class` and `-Dsolr.documentCache.class` from `SOLR_OPTS`; they no longer do anything.
@@ -60,20 +65,19 @@ cluster keeps its own configset.
 ## In development and test
 
 An existing local stack has a Solr 8 configset that Solr 9 can't load. Remove the Solr and ZooKeeper
-volumes and rebuild, then run the Ruby snippet above in a Rails console (`docker compose exec web bundle exec rails c`)
+volumes, then run the Ruby snippet above in a Rails console (`docker compose exec web bundle exec rails c`)
 to recreate and fill each tenant's collection:
 
 ```bash
 docker compose down
 docker volume rm hyku_solr hyku_zk hyku_zoo
-docker compose build solr
 docker compose up -d
 ```
 
 To run Solr 9.11 with Tika Server:
 
 ```bash
-SOLR_VERSION=9.11 COMPOSE_PROFILES=tika docker compose up --build
+SOLR_VERSION=9.11 COMPOSE_PROFILES=tika docker compose up
 ```
 
 ## Customized `solr/conf`

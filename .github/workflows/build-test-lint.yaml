@@ -54,7 +54,7 @@ jobs:
   build:
     strategy:
       matrix:
-        component: ["solr", "web", "worker"]
+        component: ["web", "worker"]
         os: ["ubuntu-latest", "ubuntu-24.04-arm"]
     runs-on: ${{ matrix.os }}
     defaults:
@@ -135,7 +135,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Create multiarch manifests
         run: |
-          for component in solr web worker; do
+          for component in web worker; do
             docker buildx imagetools create -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/$component:${{ env.TAG }} \
               ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/$component:${{ env.TAG }}-amd64 \
               ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/$component:${{ env.TAG }}-arm64
@@ -204,8 +204,6 @@ jobs:
         run: |
           echo "SOLR_VERSION=${{ matrix.solr_version }}" >> $GITHUB_ENV
           echo "COMPOSE_PROFILES=tika" >> $GITHUB_ENV
-      - name: Build Solr image
-        run: docker compose -f docker-compose.single.yml build solr
       - name: Bring up single-tenant stack
         run: docker compose -f docker-compose.single.yml up -d web worker tika > docker-compose-server.log 2>&1
       - name: Ensure gems are installed in web and worker

@@ -202,7 +202,7 @@ requirements:
 
 * Ruby 3.3.x is required (minimum for Rails 7.2). Later versions may also work.
 * Rails 7.2.x is required.
-* Solr 9 is required, running with `SOLR_MODULES=analysis-extras,extraction`. `solr_wrapper` cannot install Solr 9.
+* Solr 9 is required, running with `SOLR_MODULES=analysis-extras,extraction`.
 
 ```bash
 fcrepo_wrapper

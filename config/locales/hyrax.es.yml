@@ -1206,9 +1206,11 @@ es:
       defaults:
         admin_set_id: Conjunto administrativo
         based_near: Ubicación
+        body_text_color: Color del texto del cuerpo
         collection_banner_text_color: Color del texto del banner de colección
         contributor: Contribuyente
         creator: Creador
+        danger_color: Color de peligro
         date_created: fecha de creacion
         default_button_background_color: Color de fondo predeterminado del botón
         default_button_border_color: Color predeterminado del borde del botón
@@ -1222,7 +1224,9 @@ es:
         footer_link_hover_color: Color de desplazamiento del enlace de pie de página
         header_and_footer_background_color: Color de fondo de encabezado y pie de página
         header_and_footer_text_color: Color de texto de encabezado y pie de página
+        heading_text_color: Color del texto de los títulos
         identifier: Identificador
+        info_color: Color de información
         keyword: Palabra clave
         lease_expiration_date: hasta
         license: Licencia
@@ -1241,11 +1245,13 @@ es:
         related_url: URL relacionada
         rights_statement: Declaración de derechos
         source: Fuente
+        success_color: Color de éxito
         title: Título
         visibility_after_embargo: luego ábralo para
         visibility_after_lease: luego restringirlo a
         visibility_during_embargo: Prohibido para
         visibility_during_lease: Está disponible para
+        warning_color: Color de advertencia
       proxy_deposit_request:
         sender_comment: Comentarios
         transfer_to: Usuario

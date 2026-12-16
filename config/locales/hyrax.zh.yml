@@ -1206,9 +1206,11 @@ zh:
       defaults:
         admin_set_id: 行政套装
         based_near: 位置
+        body_text_color: 正文文本颜色
         collection_banner_text_color: 集合横幅文字颜色
         contributor: 撰稿人
         creator: 创作者
+        danger_color: 危险颜色
         date_created: 创建日期
         default_button_background_color: 默认按钮背景颜色
         default_button_border_color: 默认按钮边框颜色
@@ -1222,7 +1224,9 @@ zh:
         footer_link_hover_color: 页脚链接悬停颜色
         header_and_footer_background_color: 页眉和页脚背景颜色
         header_and_footer_text_color: 页眉和页脚文本颜色
+        heading_text_color: 标题文本颜色
         identifier: 识别码
+        info_color: 信息颜色
         keyword: 关键词
         lease_expiration_date: 直到
         license: 执照
@@ -1241,11 +1245,13 @@ zh:
         related_url: 相关网址
         rights_statement: 权利声明
         source: 资源
+        success_color: 成功颜色
         title: 标题
         visibility_after_embargo: 然后打开它
         visibility_after_lease: 然后将其限制为
         visibility_during_embargo: 受限于
         visibility_during_lease: 可用于
+        warning_color: 警告颜色
       proxy_deposit_request:
         sender_comment: 注释
         transfer_to: 用户

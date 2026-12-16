@@ -1205,9 +1205,11 @@ de:
       defaults:
         admin_set_id: Verwaltungsset
         based_near: Ort
+        body_text_color: Textfarbe des Fließtexts
         collection_banner_text_color: Textfarbe für Sammlungsbanner
         contributor: Mitwirkender
         creator: Schöpfer
+        danger_color: Farbe für Gefahr
         date_created: Datum erstellt
         default_button_background_color: Standardhintergrundfarbe der Schaltfläche
         default_button_border_color: Standardfarbe des Schaltflächenrahmens
@@ -1221,7 +1223,9 @@ de:
         footer_link_hover_color: Hover-Farbe des Fußzeilen-Links
         header_and_footer_background_color: Hintergrundfarbe für Kopf- und Fußzeile
         header_and_footer_text_color: Textfarbe für Kopf- und Fußzeile
+        heading_text_color: Textfarbe der Überschriften
         identifier: Kennung
+        info_color: Farbe für Informationen
         keyword: Stichwort
         lease_expiration_date: bis um
         license: Lizenz
@@ -1240,11 +1244,13 @@ de:
         related_url: Verwandte URL
         rights_statement: Rechteerklärung
         source: Quelle
+        success_color: Farbe für Erfolg
         title: Titel
         visibility_after_embargo: dann öffne es bis
         visibility_after_lease: dann beschränken Sie es auf
         visibility_during_embargo: Beschränkt auf
         visibility_during_lease: Ist verfügbar für
+        warning_color: Farbe für Warnungen
       proxy_deposit_request:
         sender_comment: Bemerkungen
         transfer_to: Benutzer

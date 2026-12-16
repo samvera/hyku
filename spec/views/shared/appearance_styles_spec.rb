@@ -59,6 +59,12 @@ RSpec.describe 'shared/_appearance_styles.html.erb', type: :view do
       facet_panel_text_color: '#333333',
       facet_panel_border_color: '#bebebe',
       collection_banner_text_color: '#000000',
+      body_text_color: '#212529',
+      heading_text_color: '#3c3b39',
+      info_color: '#0c6e7e',
+      success_color: '#1a6f2f',
+      warning_color: '#856404',
+      danger_color: '#b02a37',
       custom_css_block: ''
     )
   end
@@ -143,6 +149,157 @@ RSpec.describe 'shared/_appearance_styles.html.erb', type: :view do
       expect(rendered).to include('body.public-facing h1')
       expect(rendered).to include('body.public-facing h6')
       expect(rendered).to match(/body\.public-facing h6 \{ font-family: Playfair Display !important/)
+    end
+  end
+
+  describe 'shared variables' do
+    before { render }
+
+    it 'writes the text and status colors as variables' do
+      expect(rendered).to include('--hyku-body-text: #212529;', '--hyku-heading-text: #3c3b39;',
+                                  '--hyku-info: #0c6e7e;', '--hyku-success: #1a6f2f;',
+                                  '--hyku-warning: #856404;', '--hyku-danger: #b02a37;')
+    end
+
+    it 'writes each variable once and nothing that reads them' do
+      %w[font-headline font-body link link-hover link-ink link-hover-ink action action-edge action-ink
+         action-hover button button-edge button-ink button-hover button-hover-edge chrome chrome-ink
+         footer-link footer-link-hover body-text heading-text info success warning danger].each do |name|
+        expect(rendered.scan("--hyku-#{name}:").size).to eq(1)
+      end
+      expect(rendered).not_to include('var(--hyku-')
+    end
+  end
+
+  describe 'appearance setting variables' do
+    settings = {
+      'link' => :link_color,
+      'link-hover' => :link_hover_color,
+      'action' => :primary_button_background_color,
+      'action-edge' => :primary_button_border_color,
+      'action-ink' => :primary_button_text_color,
+      'action-hover' => :primary_button_hover_color,
+      'button' => :default_button_background_color,
+      'button-edge' => :default_button_border_color,
+      'button-ink' => :default_button_text_color,
+      'button-hover' => :default_button_hover_background_color,
+      'button-hover-edge' => :default_button_hover_border_color,
+      'chrome' => :header_and_footer_background_color,
+      'chrome-ink' => :header_and_footer_text_color,
+      'footer-link' => :footer_link_color,
+      'footer-link-hover' => :footer_link_hover_color
+    }
+    distinct_colors = settings.values.each_with_index.to_h { |setting, index| [setting, format('#0000%02x', index + 1)] }
+
+    before do
+      allow(appearance).to receive_messages(distinct_colors)
+      render
+    end
+
+    settings.each do |variable, setting|
+      it "writes #{setting} as --hyku-#{variable}" do
+        expect(rendered).to include("--hyku-#{variable}: #{distinct_colors[setting]};")
+      end
+    end
+  end
+
+  describe 'font variables' do
+    let(:headline_font) { 'Playfair Display' }
+    let(:body_font) { 'Lato' }
+
+    it 'writes each font to its own variable' do
+      render
+
+      expect(rendered).to include('--hyku-font-headline: Playfair Display;', '--hyku-font-body: Lato;')
+    end
+  end
+
+  describe 'link ink variables' do
+    it 'writes the readable ink for each link color' do
+      without_partial_double_verification do
+        allow(view).to receive(:theme_readable_ink) { |hex| { '#2e74b2' => '#000001', '#215080' => '#000002' }[hex] }
+      end
+      render
+
+      expect(rendered).to include('--hyku-link-ink: #000001;', '--hyku-link-hover-ink: #000002;')
+    end
+  end
+
+  describe "a theme's own appearance variables" do
+    before do
+      stub_template 'themes/archive/_appearance_variables.css.erb' => '--archive-link: <%= appearance.link_color %>;'
+      stub_template 'themes/vault/_appearance_variables.css.erb' => '--vault: 1;'
+      stub_template 'themes/vault_show/_appearance_variables.css.erb' => '--vault-show: 1;'
+      allow(appearance).to receive(:custom_css_block).and_return('/* tenant css */')
+      render
+    end
+
+    context 'when the theme is the home theme' do
+      let(:home_page_theme) { 'archive' }
+
+      it 'renders its partial with the appearance settings, ahead of the tenant custom CSS' do
+        expect(rendered).to match(%r{--archive-link: #2e74b2;.*/\* tenant css \*/}m)
+      end
+    end
+
+    context 'when only its show page theme is chosen' do
+      let(:show_page_theme) { 'archive_show' }
+
+      it 'renders the partial' do
+        expect(rendered).to include('--archive-link: #2e74b2;')
+      end
+    end
+
+    context 'when its home and show page themes are both chosen' do
+      let(:home_page_theme) { 'archive' }
+      let(:show_page_theme) { 'archive_show' }
+
+      it 'renders the partial once' do
+        expect(rendered.scan('--archive-link:').size).to eq(1)
+      end
+    end
+
+    context 'when a theme has a shared partial and a show page partial' do
+      let(:show_page_theme) { 'vault_show' }
+
+      it 'renders the show page partial last, so it wins' do
+        expect(rendered).to match(/--vault: 1;.*--vault-show: 1;/m)
+      end
+
+      context 'with its home theme chosen too' do
+        let(:home_page_theme) { 'vault' }
+
+        it 'keeps the same order' do
+          expect(rendered).to match(/--vault: 1;.*--vault-show: 1;/m)
+        end
+      end
+    end
+
+    context 'when neither chosen theme has a partial' do
+      it 'renders none' do
+        expect(rendered).not_to match(/--archive-link|--vault/)
+      end
+    end
+  end
+
+  describe "a theme's own appearance variables when Rails annotates HTML templates, as in development" do
+    let(:home_page_theme) { 'annotated' }
+
+    around do |example|
+      original = ActionView::Base.annotate_rendered_view_with_filenames
+      ActionView::Base.annotate_rendered_view_with_filenames = true
+      example.run
+    ensure
+      ActionView::Base.annotate_rendered_view_with_filenames = original
+      ActionView::LookupContext::DetailsKey.clear
+    end
+
+    it 'renders the partial with no HTML comment around its CSS' do
+      stub_template 'themes/annotated/_appearance_variables.css.erb' => '--annotated: 1;'
+      render
+
+      expect(rendered).to include('--annotated: 1;')
+      expect(rendered).not_to match(%r{<!-- BEGIN \S*themes/annotated/})
     end
   end
 

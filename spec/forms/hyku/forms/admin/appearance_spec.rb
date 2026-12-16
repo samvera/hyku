@@ -199,6 +199,71 @@ RSpec.describe Hyku::Forms::Admin::Appearance do
     end
   end
 
+  describe '#form_colors' do
+    let(:opt_in) { described_class::OPT_IN_COLORS }
+
+    before do
+      allow(Site).to receive(:instance).and_return(instance_double(Site, home_theme: 'gallery', update!: true))
+    end
+
+    it 'leaves out the opt-in colors on a theme that does not list them' do
+      expect(instance.form_colors).to eq(described_class.default_colors.keys - opt_in)
+    end
+
+    it 'shows the opt-in colors a theme lists under uses' do
+      allow(Hyku::ThemeDefaults).to receive(:uses_for).with('gallery').and_return(['heading_text_color'])
+
+      expect(instance.form_colors).to include('heading_text_color')
+      expect(instance.form_colors).not_to include('body_text_color')
+    end
+
+    it 'records the theme when every color shown on the form is saved' do
+      allow(Hyku::ThemeDefaults).to receive(:for_theme) { |_theme, defaults| defaults.merge('link_color' => '#111111') }
+      described_class.new(instance.form_colors.index_with { '#123456' }.with_indifferent_access).update!
+
+      expect(ContentBlock.find_by(name: 'colors_saved_with_theme').value).to eq('gallery')
+    end
+  end
+
+  describe '#contrast_background_for' do
+    let(:home_theme) { 'default_home' }
+
+    before { allow(Site).to receive(:instance).and_return(instance_double(Site, home_theme:)) }
+
+    it 'names the background setting for text with a background of its own' do
+      expect(instance.contrast_background_for('primary_button_text_color')).to eq('primary_button_background_color')
+      expect(instance.contrast_background_for('footer_link_color')).to eq('header_and_footer_background_color')
+    end
+
+    it 'uses the white page for links, body and heading text, and status colors' do
+      %w[link_color link_hover_color body_text_color heading_text_color danger_color].each do |color|
+        expect(instance.contrast_background_for(color)).to eq('#ffffff')
+      end
+    end
+
+    it 'checks neither backgrounds nor text over images or see-through colors' do
+      %w[primary_button_background_color navbar_link_text_color collection_banner_text_color].each do |color|
+        expect(instance.contrast_background_for(color)).to be_nil
+      end
+    end
+
+    context 'on a theme with dark pages' do
+      let(:home_theme) { 'screening_room' }
+
+      it 'skips text on the page, header and footer' do
+        %w[link_color danger_color footer_link_color footer_link_hover_color header_and_footer_text_color].each do |color|
+          expect(instance.contrast_background_for(color)).to be_nil
+        end
+      end
+
+      it 'keeps buttons and facets' do
+        expect(instance.contrast_background_for('primary_button_text_color')).to eq('primary_button_background_color')
+        expect(instance.contrast_background_for('default_button_text_color')).to eq('default_button_background_color')
+        expect(instance.contrast_background_for('facet_panel_text_color')).to eq('facet_panel_background_color')
+      end
+    end
+  end
+
   describe '#tenant_colors' do
     before { allow(Flipflop).to receive(:use_tenant_specific_colors?).and_return(true) }
 
@@ -214,7 +279,7 @@ RSpec.describe Hyku::Forms::Admin::Appearance do
 
     it { is_expected.to be_a(Hash) }
 
-    describe 'the default link color' do
+    describe 'the default link and status colors' do
       # WCAG relative luminance + contrast ratio (https://www.w3.org/TR/WCAG21/#dfn-contrast-ratio)
       def relative_luminance(hex)
         r, g, b = hex.delete('#').scan(/../).map { |c| c.to_i(16) / 255.0 }
@@ -227,12 +292,14 @@ RSpec.describe Hyku::Forms::Admin::Appearance do
         (l1 + 0.05) / (l2 + 0.05)
       end
 
-      # The default link color renders over these out-of-the-box backgrounds:
+      # The default link and status colors render over these out-of-the-box backgrounds:
       # white page body, Bootstrap's .breadcrumb (#e9ecef), and the striped
       # list/table rows (#f2f2f2). WCAG AA requires 4.5:1 for normal text.
       { 'white' => '#ffffff', 'breadcrumb' => '#e9ecef', 'striped rows' => '#f2f2f2' }.each do |name, background|
-        it "meets WCAG AA (4.5:1) against #{name}" do
-          expect(contrast_ratio(subject['link_color'], background)).to be >= 4.5
+        %w[link_color info_color success_color warning_color danger_color].each do |color|
+          it "#{color} meets WCAG AA (4.5:1) against #{name}" do
+            expect(contrast_ratio(subject[color], background)).to be >= 4.5
+          end
         end
       end
     end

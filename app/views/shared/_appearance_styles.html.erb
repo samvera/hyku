@@ -16,6 +16,35 @@ body.public-facing h4,
 body.public-facing h5,
 body.public-facing h6 { font-family: <%= appearance.font_headline_family %> !important; }
 
+/* SHARED VARIABLES: themes opt in by reading these */
+body.public-facing {
+  --hyku-font-headline: <%= appearance.font_headline_family %>;
+  --hyku-font-body: <%= appearance.font_body_family %>;
+  --hyku-link: <%= appearance.link_color %>;
+  --hyku-link-hover: <%= appearance.link_hover_color %>;
+  --hyku-link-ink: <%= theme_readable_ink(appearance.link_color) %>;
+  --hyku-link-hover-ink: <%= theme_readable_ink(appearance.link_hover_color) %>;
+  --hyku-action: <%= appearance.primary_button_background_color %>;
+  --hyku-action-edge: <%= appearance.primary_button_border_color %>;
+  --hyku-action-ink: <%= appearance.primary_button_text_color %>;
+  --hyku-action-hover: <%= appearance.primary_button_hover_color %>;
+  --hyku-button: <%= appearance.default_button_background_color %>;
+  --hyku-button-edge: <%= appearance.default_button_border_color %>;
+  --hyku-button-ink: <%= appearance.default_button_text_color %>;
+  --hyku-button-hover: <%= appearance.default_button_hover_background_color %>;
+  --hyku-button-hover-edge: <%= appearance.default_button_hover_border_color %>;
+  --hyku-chrome: <%= appearance.header_and_footer_background_color %>;
+  --hyku-chrome-ink: <%= appearance.header_and_footer_text_color %>;
+  --hyku-footer-link: <%= appearance.footer_link_color %>;
+  --hyku-footer-link-hover: <%= appearance.footer_link_hover_color %>;
+  --hyku-body-text: <%= appearance.body_text_color %>;
+  --hyku-heading-text: <%= appearance.heading_text_color %>;
+  --hyku-info: <%= appearance.info_color %>;
+  --hyku-success: <%= appearance.success_color %>;
+  --hyku-warning: <%= appearance.warning_color %>;
+  --hyku-danger: <%= appearance.danger_color %>;
+}
+
 /* LINK COLORS */
 body.public-facing a,
 body.public-facing .dropdown-menu a {
@@ -324,6 +353,14 @@ body.public-facing .hyc-banner .hyc-title h1 {
   --ref-button-ink: <%= appearance.default_button_text_color %>;
   --ref-footer-accent: <%= appearance.footer_link_color %>;
 }
+<% end %>
+
+<%# One partial serves a theme's home and show pages: heritage_show also finds themes/heritage.
+    It is .css.erb because Rails wraps HTML partials in comments in development, which breaks the CSS. %>
+<% [home_page_theme, show_page_theme.delete_suffix('_show'), show_page_theme].uniq.each do |theme| %>
+  <% if lookup_context.exists?('appearance_variables', ["themes/#{theme}"], true, [], formats: [:css]) %>
+    <%= render partial: "themes/#{theme}/appearance_variables", formats: [:css], locals: { appearance: appearance } %>
+  <% end %>
 <% end %>
 
 <%= appearance.custom_css_block %>

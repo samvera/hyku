@@ -1,10 +1,22 @@
 <div class='row'>
   <div class='col-lg-10'>
     <% hint = color_hint_for(color_name) %>
+    <% background = f.object.contrast_background_for(color_name) %>
+    <% warning_id = "#{color_name}_contrast_warning" if background %>
     <%= f.input color_name,
         required: false,
-        input_html: { type: 'color', data: { default_value: hex } },
+        input_html: { type: 'color', data: { default_value: hex }, aria: { describedby: warning_id } },
         hint: hint %>
+    <% if background %>
+      <% background_label = background.start_with?('#') ? t('hyrax.admin.appearances.show.colors.page_background') : t("simple_form.labels.defaults.#{background}") %>
+      <%= tag.div id: warning_id,
+                  class: 'contrast-warning text-danger small',
+                  role: 'status',
+                  data: { color: color_name,
+                          background: background,
+                          message: t('hyrax.admin.appearances.show.colors.contrast_warning',
+                                     color: t("simple_form.labels.defaults.#{color_name}"), background: background_label, ratio: '__RATIO__') } %>
+    <% end %>
   </div>
   <div class='col-lg-2'>
     <% button_text = Flipflop.use_tenant_specific_colors? ? t('hyrax.admin.appearances.show.colors.restore_tenant_color') : t('hyrax.admin.appearances.show.colors.restore_default') %>

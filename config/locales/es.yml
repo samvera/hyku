@@ -778,6 +778,8 @@ es:
           colors:
             apply_changes: Aplicar cambios
             apply_theme_colors: Aplicar colores del tema
+            contrast_warning: '"%{color}" puede ser difícil de leer. Su contraste con "%{background}" es de %{ratio}:1; se recomienda al menos 4.5:1.'
+            page_background: Fondo blanco de la página
             restore_all_defaults: Restaurar todos los valores predeterminados
             restore_all_tenant_colors: Restaurar todos los colores de los inquilinos
             restore_default: Restaurar valores predeterminados

@@ -778,6 +778,8 @@ fr:
           colors:
             apply_changes: Appliquer les modifications
             apply_theme_colors: Appliquer les couleurs du thème
+            contrast_warning: '« %{color} » peut être difficile à lire. Son contraste avec « %{background} » est de %{ratio}:1 ; un minimum de 4.5:1 est recommandé.'
+            page_background: Arrière-plan blanc de la page
             restore_all_defaults: Rétablir tous les paramètres par défaut
             restore_all_tenant_colors: Rétablir toutes les couleurs des locataires
             restore_default: Restaurer les paramètres par défaut

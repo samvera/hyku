@@ -70,6 +70,78 @@ RSpec.describe Hyku::ThemeDefaults do
     end
   end
 
+  describe '.uses_for' do
+    let(:hyku_file) { { 'themes' => { 'archive' => { 'uses' => %w[body_text_color heading_text_color] } } } }
+
+    it "returns the Hyku theme's list" do
+      expect(described_class.uses_for('archive')).to eq(%w[body_text_color heading_text_color])
+    end
+
+    it 'returns nothing for a theme with no list' do
+      expect(described_class.uses_for('gallery')).to eq([])
+      expect(described_class.uses_for(nil)).to eq([])
+    end
+
+    context "with a knapsack list for the theme" do
+      let(:knapsack_file) { { 'themes' => { 'archive' => { 'uses' => ['info_color'] } } } }
+
+      it "replaces Hyku's list" do
+        expect(described_class.uses_for('archive')).to eq(['info_color'])
+      end
+    end
+
+    context 'with a knapsack list left empty, or holding only a YAML comment' do
+      let(:knapsack_file) { YAML.safe_load("themes:\n  archive:\n    uses: #info_color\n") }
+
+      it "keeps Hyku's list" do
+        expect(described_class.uses_for('archive')).to eq(%w[body_text_color heading_text_color])
+      end
+    end
+
+    context 'with a theme section that is not a mapping' do
+      let(:knapsack_file) { { 'themes' => { 'archive' => 'oops' } } }
+      let(:hyku_file) { { 'themes' => { 'archive' => 'oops' } } }
+
+      it 'returns nothing' do
+        expect(described_class.uses_for('archive')).to eq([])
+      end
+    end
+
+    context 'with a knapsack theme section that has no list' do
+      let(:knapsack_file) { { 'themes' => { 'archive' => { 'colors' => { 'link_color' => '#006c93' } } } } }
+
+      it "keeps Hyku's list" do
+        expect(described_class.uses_for('archive')).to eq(%w[body_text_color heading_text_color])
+      end
+    end
+  end
+
+  describe '.dark_page?' do
+    let(:hyku_file) { { 'themes' => { 'archive' => { 'dark_page' => true } } } }
+
+    it 'is true only for a theme marked dark' do
+      expect(described_class.dark_page?('archive')).to be(true)
+      expect(described_class.dark_page?('gallery')).to be(false)
+      expect(described_class.dark_page?(nil)).to be(false)
+    end
+
+    context 'with a knapsack theme section that does not mention it' do
+      let(:knapsack_file) { { 'themes' => { 'archive' => { 'uses' => ['info_color'] } } } }
+
+      it "keeps Hyku's value" do
+        expect(described_class.dark_page?('archive')).to be(true)
+      end
+    end
+
+    context 'with a knapsack that makes the theme light' do
+      let(:knapsack_file) { { 'themes' => { 'archive' => { 'dark_page' => false } } } }
+
+      it "uses the knapsack's value" do
+        expect(described_class.dark_page?('archive')).to be(false)
+      end
+    end
+  end
+
   describe 'the shipped config/theme_defaults.yml' do
     before do
       allow(described_class).to receive(:hyku).and_call_original

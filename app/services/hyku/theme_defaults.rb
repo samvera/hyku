@@ -35,6 +35,19 @@ module Hyku
         end
       end
 
+      # @param theme [String, nil] the tenant's home theme
+      # @return [Array<String>] the opt-in settings the theme shows on the appearance form
+      def uses_for(theme)
+        uses = theme_section(knapsack, theme)['uses'] || theme_section(hyku, theme)['uses']
+        Array(uses).map(&:to_s)
+      end
+
+      # @param theme [String, nil] the tenant's home theme
+      # @return [Boolean] whether the theme's pages are dark
+      def dark_page?(theme)
+        theme_section(hyku, theme).merge(theme_section(knapsack, theme))['dark_page'] == true
+      end
+
       def hyku
         @hyku ||= read(Rails.root.join(FILE))
       end
@@ -51,6 +64,11 @@ module Hyku
 
       def knapsack_section(*keys)
         settings(knapsack.dig(*keys))
+      end
+
+      def theme_section(file, theme)
+        section = file.dig('themes', theme)
+        section.is_a?(Hash) ? section : {}
       end
 
       def flatten(section)

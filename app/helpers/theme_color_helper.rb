@@ -34,6 +34,15 @@ module ThemeColorHelper
     5
   end
 
+  # A color for text on a theme's dark ground: the color itself when it already
+  # reaches 4.5:1 there, otherwise lightened only as far as it needs.
+  def theme_color_on(hex, ground)
+    return theme_readable_ink(ground) unless hex.to_s.delete('#').length == 6
+
+    100.step(0, -5).lazy.map { |percent| theme_lift(hex, percent) }
+       .find { |color| theme_contrast(color, ground) >= 4.5 } || theme_readable_ink(ground)
+  end
+
   def theme_contrast(one, two)
     high, low = [theme_luminance(one), theme_luminance(two)].minmax.reverse
 

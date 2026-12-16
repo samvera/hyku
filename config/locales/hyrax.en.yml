@@ -1223,9 +1223,11 @@ en:
       defaults:
         admin_set_id: Administrative Set
         based_near: Location
+        body_text_color: Body text color
         collection_banner_text_color: Collection banner text color
         contributor: Contributor
         creator: Creator
+        danger_color: Danger color
         date_created: Date Created
         default_button_background_color: Secondary button background color
         default_button_border_color: Secondary button border color
@@ -1239,7 +1241,9 @@ en:
         footer_link_hover_color: Footer link hover color
         header_and_footer_background_color: Header and footer background color
         header_and_footer_text_color: Header and footer text color
+        heading_text_color: Heading text color
         identifier: Identifier
+        info_color: Info color
         keyword: Keyword
         lease_expiration_date: until
         license: License
@@ -1257,11 +1261,13 @@ en:
         publisher: Publisher
         related_url: Related URL
         source: Source
+        success_color: Success color
         title: Title
         visibility_after_embargo: then open it up to
         visibility_after_lease: then restrict it to
         visibility_during_embargo: Restricted to
         visibility_during_lease: Is available to
+        warning_color: Warning color
       proxy_deposit_request:
         sender_comment: Comments
         transfer_to: User

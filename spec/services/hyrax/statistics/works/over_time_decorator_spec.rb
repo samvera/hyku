@@ -41,6 +41,30 @@ RSpec.describe Hyrax::Statistics::Works::OverTime, type: :decorator do
         expect(subject_instance.points.to_a).to eq([["2026-03-01", 0], ["2026-03-02", 13], ["2026-03-03", 14]])
       end
 
+      context "when the window ends between two points" do
+        let(:x_max) { (x_min + 1.day).end_of_day }
+
+        it "leaves out works created after the last point" do
+          expect(subject_instance.points.to_a).to eq([["2026-03-01", 0], ["2026-03-02", 13]])
+        end
+      end
+
+      context "when the window is a single point" do
+        let(:x_max) { x_min }
+
+        it "returns that point" do
+          expect(subject_instance.points.to_a).to eq([["2026-03-01", 0]])
+        end
+      end
+
+      context "when the window is empty" do
+        let(:x_max) { x_min - 1.day }
+
+        it "returns no points" do
+          expect(subject_instance.points.to_a).to eq([])
+        end
+      end
+
       it "makes one Solr request and loads no works" do
         expect(Hyrax::SolrService).to receive(:query_result).once.and_call_original
         expect(Hyrax.query_service).not_to receive(:find_many_by_ids)

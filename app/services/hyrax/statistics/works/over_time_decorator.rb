@@ -19,18 +19,28 @@ module Hyrax
             dates << x
             x += @delta_x.days
           end
+          return [] if dates.empty?
 
-          counts = work_counts(dates.map { |date| query(@x_min, date) })
-          dates.map { |date| [@x_output.call(date), counts.fetch(query(@x_min, date))] }
+          total = 0
+          dates.zip([0, *new_work_counts(dates)]).map { |date, count| [@x_output.call(date), total += count] }
         end
 
         private
 
-        # @return [Hash{String => Integer}] the number of works matching each query
-        def work_counts(queries)
+        # @return [Array<Integer>] the number of works created between each date and the next
+        def new_work_counts(dates)
           models = query_service.relation.allowable_types.map { |model| "\"#{model}\"" }.join(' OR ')
-          Hyrax::SolrService.query_result("has_model_ssim:(#{models})", rows: 0, facet: true, 'facet.query': queries)
-                            .dig('facet_counts', 'facet_queries')
+          Hyrax::SolrService.query_result("has_model_ssim:(#{models})",
+                                          fq: query(dates.first, dates.last),
+                                          rows: 0,
+                                          facet: true,
+                                          'facet.range': 'system_create_dtsi',
+                                          'facet.range.start': dates.first.utc.xmlschema,
+                                          'facet.range.end': dates.last.utc.xmlschema,
+                                          'facet.range.gap': "+#{@delta_x}DAYS",
+                                          # A work created exactly on a date counts toward that date's point.
+                                          'facet.range.include': %w[upper edge])
+                            .dig('facet_counts', 'facet_ranges', 'system_create_dtsi', 'counts').each_slice(2).map(&:last)
         end
 
         def non_wings_valkyrie?

@@ -19,11 +19,11 @@ FactoryBot.modify do
 end
 
 FactoryBot.define do
-  # Create an AdminSetResource and it's corresponding permission template.
+  # Create an admin set of the class :hyrax_admin_set builds, and its corresponding permission template.
   #
   # ```ruby
   # FactoryBot.valkyrie_create(:hyku_admin_set, with_permission_template: true)
   # ```
-  factory :hyku_admin_set, parent: :hyrax_admin_set, class: AdminSetResource do
+  factory :hyku_admin_set, parent: :hyrax_admin_set do
   end
 end

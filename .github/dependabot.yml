@@ -2,6 +2,8 @@ version: 2
 updates:
   - package-ecosystem: "bundler"
     directory: "/"
+    # Security updates ignore this and still open against main.
+    target-branch: "production"
     schedule:
       # Cron, not weekly: hykuup_knapsack's weekly run skipped a Monday after a mid-week config change (2026-10-12).
       interval: "cron"
@@ -26,6 +28,7 @@ updates:
 
   - package-ecosystem: "npm"
     directory: "/"
+    target-branch: "production"
     schedule:
       interval: "cron"
       cronjob: "0 6 * * 1" # Mondays 6am Pacific
@@ -46,6 +49,7 @@ updates:
 
   - package-ecosystem: "github-actions"
     directory: "/"
+    target-branch: "production"
     schedule:
       interval: "cron"
       cronjob: "0 6 * * 1" # Mondays 6am Pacific

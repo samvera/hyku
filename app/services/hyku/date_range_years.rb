@@ -14,8 +14,10 @@ module Hyku
     APPROXIMATE_PREFIX = /\A(?:ca\.?|circa|c\.)\s*/i
     EDTF_SET_BRACKETS = '[]{}'
     EDTF_SET_RUN = /(\d)?\.\.(\d)?/
-    MONTH_OR_SEASON = /\A(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|
-                         oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|spring|summer|fall|autumn|winter)\b\.?,?\s+(?=\d)/ix
+    MONTH_NAME = 'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|' \
+                 'oct(?:ober)?|nov(?:ember)?|dec(?:ember)?'
+    DAY_BEFORE_MONTH = /\A\d{1,2}(?:st|nd|rd|th)?[\s-]+(?=(?:#{MONTH_NAME})\b)/i
+    MONTH_OR_SEASON = /\A(?:#{MONTH_NAME}|spring|summer|fall|autumn|winter)\b\.?,?[\s-]+(?=\d)/i
     MONTH_FIRST = /\A(?:0?[1-9]|1[0-2])-(\d{4})\z/
 
     def call(*values)
@@ -24,7 +26,7 @@ module Hyku
 
     def years_in(value)
       text = value.to_s.tr(EDTF_SET_BRACKETS, ' ').strip.gsub(EDTF_SET_RUN, '\\1/\\2')
-      text = text.sub(APPROXIMATE_PREFIX, '').sub(MONTH_OR_SEASON, '')
+      text = text.sub(APPROXIMATE_PREFIX, '').sub(DAY_BEFORE_MONTH, '').sub(MONTH_OR_SEASON, '')
       return [] if text.empty?
       return text.split(LIST_SEPARATOR).flat_map { |part| years_in(part) } if text.match?(LIST_SEPARATOR)
 

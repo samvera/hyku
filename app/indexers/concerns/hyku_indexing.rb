@@ -28,7 +28,8 @@ module HykuIndexing
         solr_doc['title_ssi'] = SortTitle.new(object.title.first).alphabetical
         solr_doc['depositor_ssi'] = object.depositor
         solr_doc['creator_ssi'] = object.creator&.first
-        solr_doc[CatalogController.created_field] ||= Array(object.try(:date_created)).first
+        # Published Date sorts this field as text, so it holds an ISO date
+        Hyku::DateSortKey.write(solr_doc, CatalogController.created_field, object.try(:date_created))
         add_date(solr_doc)
       end
     end

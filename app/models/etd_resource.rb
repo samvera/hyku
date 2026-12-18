@@ -17,8 +17,7 @@ class EtdResource < Hyrax::Work
     include Hyrax::Schema(:compound_metadata) unless Hyrax.config.flexible?
   end
 
-  include Hyrax::ArResource
-  include Hyrax::NestedWorks
+  include Hyku::WorkBehavior
 
   include IiifPrint.model_configuration(
     pdf_split_child_model: GenericWorkResource,

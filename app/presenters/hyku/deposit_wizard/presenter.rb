@@ -9,13 +9,10 @@ module Hyku
     class Presenter # rubocop:disable Metrics/ClassLength
       delegate :current_user, :current_ability, :session, :params, :main_app,
                :blacklight_config, to: :context
+      delegate :config, to: 'Hyku::DepositWizard'
 
       def initialize(context)
         @context = context
-      end
-
-      def config
-        Hyku::DepositWizard.config
       end
 
       def state

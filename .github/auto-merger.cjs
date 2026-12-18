@@ -68,19 +68,29 @@ module.exports = async ({ github, context }) => {
     const pullRequestList = pullRequests.map(pullRequest => `- #${pullRequest.number}`).join('\n')
     const body = `${marker}\nBrings the following changes to \`${base}\`:\n\n${pullRequestList}`
 
-    const openPullRequests = await github.rest.pulls.list({
+    const openPullRequests = await github.paginate(github.rest.pulls.list, {
       owner: context.repo.owner,
       repo: context.repo.repo,
       state: 'open',
-      head: `${context.repo.owner}:${head}`,
       base,
-      sort: 'created',
-      direction: 'desc'
+      per_page: 100
     })
-    const autoMergePullRequest = openPullRequests.data.find(pullRequest => pullRequest.body && pullRequest.body.includes(marker))
+    const prefix = `${head}-to-${base}-`
+    const autoMergePullRequest = openPullRequests.find(pullRequest =>
+      pullRequest.head.repo?.full_name === `${context.repo.owner}/${context.repo.repo}` &&
+      pullRequest.head.ref.startsWith(prefix) && pullRequest.body?.includes(marker)
+    )
 
     if (autoMergePullRequest) {
       console.log(`Updating ${head} -> ${base} PR #${autoMergePullRequest.number}.`)
+      // Preserve any conflict-resolution commits on the disposable branch.
+      // If this merge conflicts, fail rather than overwrite those resolutions.
+      await github.rest.repos.merge({
+        owner: context.repo.owner,
+        repo: context.repo.repo,
+        base: autoMergePullRequest.head.ref,
+        head
+      })
       await github.rest.pulls.update({
         owner: context.repo.owner,
         repo: context.repo.repo,
@@ -88,14 +98,29 @@ module.exports = async ({ github, context }) => {
         title,
         body
       })
-    } else if (openPullRequests.data.length === 0) {
+    } else if (!openPullRequests.some(pullRequest =>
+      pullRequest.head.repo?.full_name === `${context.repo.owner}/${context.repo.repo}` &&
+      pullRequest.head.ref === head && !pullRequest.body?.includes(marker)
+    )) {
       console.log(`Creating ${head} -> ${base} PR.`)
+      const source = await github.rest.repos.getBranch({
+        owner: context.repo.owner,
+        repo: context.repo.repo,
+        branch: head
+      })
+      const branch = `${prefix}${new Date().toISOString().replace(/[:.]/g, '-')}-${context.runId}-${context.runAttempt}`
+      await github.rest.git.createRef({
+        owner: context.repo.owner,
+        repo: context.repo.repo,
+        ref: `refs/heads/${branch}`,
+        sha: source.data.commit.sha
+      })
       await github.rest.pulls.create({
         owner: context.repo.owner,
         repo: context.repo.repo,
         title,
         body,
-        head,
+        head: branch,
         base,
         draft: true
       })

@@ -1,5 +1,13 @@
 # frozen_string_literal: true
 
+module Hyku
+  module Test
+    class FactoryAdminSet < Hyrax::AdministrativeSet
+      include Hyrax::Schema(:core_metadata) unless Hyrax.config.admin_set_include_metadata?
+    end
+  end
+end
+
 RSpec.describe "Factories", clean: true do
   before { Hyrax::Group.find_or_create_by!(name: ::Ability.admin_group_name) }
 
@@ -110,6 +118,25 @@ RSpec.describe "Factories", clean: true do
         # It cannot create workflows
         expect(admin_set.permission_template.available_workflows).not_to be_present
       end.to change { Hyrax.query_service.count_all_of_model(model: AdminSetResource) }.by(1)
+    end
+
+    context 'when the app configures its own admin set model' do
+      around do |example|
+        configured_model = Hyrax.config.admin_set_model
+        Hyrax.config.admin_set_model = 'Hyku::Test::FactoryAdminSet'
+        FactoryBot.reload
+        example.run
+      ensure
+        Hyrax.config.admin_set_model = configured_model
+        FactoryBot.reload
+        # FactoryBot.reload drops the strategies spec/hyrax_with_valkyrie_helper.rb registers.
+        FactoryBot.register_strategy(:valkyrie_create, ValkyrieCreateStrategy)
+        FactoryBot.register_strategy(:json, JsonStrategy)
+      end
+
+      it 'builds that model' do
+        expect(FactoryBot.build(:hyku_admin_set)).to be_a Hyku::Test::FactoryAdminSet
+      end
     end
   end
 

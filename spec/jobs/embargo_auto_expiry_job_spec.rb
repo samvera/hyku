@@ -8,6 +8,7 @@ RSpec.describe EmbargoAutoExpiryJob, clean: true do
 
   after do
     clear_enqueued_jobs
+    ActiveJob::Base.queue_adapter.perform_enqueued_jobs = false
   end
 
   let(:past_date) { 2.days.ago }

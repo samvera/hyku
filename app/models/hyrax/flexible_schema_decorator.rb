@@ -2,7 +2,7 @@
 
 # OVERRIDE Hyrax v5.3.0 to add FlexibleSchema.profile_for, a profile version memoized per request in
 #   Hyrax::Current, for Hyku::CollectionProfileReaders
-# TEMPORARY: re-evaluate and remove when samvera/hyrax#7732 is in the bundled Hyrax
+# TEMPORARY: re-evaluate and remove when samvera/hyrax#7814 is in the bundled Hyrax
 module Hyrax
   module FlexibleSchemaDecorator
     extend ActiveSupport::Concern

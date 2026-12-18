@@ -5,7 +5,7 @@
 #   - otherwise the profile's properties, in profile order, when the page asks for them (dynamic: true)
 #   - otherwise the presenter's terms, as Hyrax shows them, less a flexible collection's fields the profile
 #     keeps off collection pages or restricts by an admin_only or editor_only flag the viewer fails, set at the
-#     top of its entry or in its indexing
+#     top of its entry or in its indexing, with admins as Hyrax's ability counts them
 #   - from a list or the profile, a flexible collection shows only properties the profile shows, leaving out
 #     card compounds and those marked view: { collection_page: false } or { show_page: false }
 #   - a flexible collection's view settings come from its profile entries (Hyku::CollectionProfileReaders),
@@ -85,7 +85,7 @@ module Hyrax
     def restricted_from_viewer?(presenter, term)
       property = presenter.try(:profile_property, term).to_h
       flags = %w[admin_only editor_only].select { |flag| property[flag] || Array(property['indexing']).include?(flag) }
-      (flags.include?('admin_only') && !current_user&.admin?) || (flags.include?('editor_only') && !presenter.try(:editor?))
+      (flags.include?('admin_only') && !current_ability.try(:admin?)) || (flags.include?('editor_only') && !presenter.try(:editor?))
     end
 
     def listed_profile_options(collection, field)

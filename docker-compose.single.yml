@@ -42,16 +42,10 @@ networks:
 
 services:
   solr:
-    image: ghcr.io/samvera/hyku/solr:${TAG:-latest}
-    build:
-      context: .
-      target: hyku-solr
-      args:
-        BUILDKIT_INLINE_CACHE: 1
-      cache_from:
-        - ghcr.io/samvera/hyku/solr:latest
+    image: solr:${SOLR_VERSION:-9.11}
     environment:
       - OOM=script
+      - SOLR_MODULES=analysis-extras,extraction
       - SOLR_ADMIN_USER=solr
       - SOLR_ADMIN_PASSWORD=SolrRocks
       - SOLR_COLLECTION=hydra-development
@@ -76,12 +70,20 @@ services:
       - 8983
     volumes:
       - solr:/var/solr
+      - ./solr/conf:/opt/solr/server/solr/configsets/hyku/conf:ro
     healthcheck:
       test: curl -sf http://$$SOLR_ADMIN_USER:$$SOLR_ADMIN_PASSWORD@solr:8983/solr/admin/cores?action=STATUS || exit 1
       start_period: 3s
       interval: 5s
       timeout: 5s
       retries: 6
+    depends_on:
+      tika:
+        condition: service_started
+
+  # Solr uses this to extract text from uploaded files
+  tika:
+    image: apache/tika:3.3.0.0
 
   fits:
     image: ghcr.io/samvera/fitsservlet:1.6.0

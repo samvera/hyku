@@ -38,7 +38,7 @@ while [ $COUNTER -lt 30 ]; do
     else
       echo "-- Solr at $solr_config_list_url is accepting unauthorized connections; we can't upload a trusted ConfigSet."
       echo "--   It's possible SolrCloud is bootstrapping its configuration, so this process will retry."
-      echo "--   see: https://solr.apache.org/guide/8_6/configsets-api.html#configsets-upload"
+      echo "--   see: https://solr.apache.org/guide/solr/9_10/configuration-guide/configsets-api.html#configsets-upload"
     fi
   fi
   COUNTER=$(( COUNTER+1 ));

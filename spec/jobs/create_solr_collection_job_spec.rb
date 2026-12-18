@@ -31,6 +31,18 @@ RSpec.describe CreateSolrCollectionJob do
 
         described_class.perform_now(account)
       end
+
+      it 'aliases a search tenant to every one of its full accounts' do
+        full_accounts = FactoryBot.create_list(:account, 2)
+        search_account = FactoryBot.create(:search_only_account, full_accounts:)
+        allow(client).to receive(:get).with('/solr/admin/collections', params: { action: 'LIST' }).and_return('collections' => [])
+
+        expect(client).to receive(:get).with('/solr/admin/collections',
+                                             params: hash_including(action: 'CREATEALIAS',
+                                                                    name: search_account.tenant,
+                                                                    collections: full_accounts.map(&:tenant).join(',')))
+        described_class.perform_now(search_account)
+      end
     end
 
     context 'in single-tenant mode (standalone Solr)', :singletenant do

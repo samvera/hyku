@@ -23,6 +23,12 @@ body.catalog.catalog-index {
         }
       }
     }
+
+    // Blacklight sizes the actions for a full-width row; a gallery card is a fraction of that
+    .index-document-functions {
+      flex: 0 0 100%;
+      max-width: 100%;
+    }
   }
 
   // fix long strings overflowing metadata field containers

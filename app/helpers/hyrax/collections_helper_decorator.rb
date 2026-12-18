@@ -4,7 +4,8 @@
 #   - an app's own list (Hyrax.config.collection_terms), in its order, when it sets one
 #   - otherwise the profile's properties, in profile order, when the page asks for them (dynamic: true)
 #   - otherwise the presenter's terms, as Hyrax shows them, less a flexible collection's fields the profile
-#     keeps off collection pages or restricts by an admin_only or editor_only indexing flag the viewer fails
+#     keeps off collection pages or restricts by an admin_only or editor_only flag the viewer fails, set at the
+#     top of its entry or in its indexing
 #   - from a list or the profile, a flexible collection shows only properties the profile shows, leaving out
 #     card compounds and those marked view: { collection_page: false } or { show_page: false }
 #   - a flexible collection's view settings come from its profile entries (Hyku::CollectionProfileReaders),
@@ -67,7 +68,7 @@ module Hyrax
       view_options = options.with_indifferent_access
       return false if view_options[:collection_page] == false || view_options[:show_page] == false
 
-      !compound_card_field?(presenter, term) && !restricted_from_viewer?(presenter, term, view_options)
+      !compound_card_field?(presenter, term) && !restricted_from_viewer?(presenter, term)
     end
 
     def default_terms_with_values(presenter)
@@ -78,12 +79,12 @@ module Hyrax
     end
 
     def hidden_by_default?(presenter, term, options)
-      options&.with_indifferent_access&.dig(:collection_page) == false || restricted_from_viewer?(presenter, term, options)
+      options&.with_indifferent_access&.dig(:collection_page) == false || restricted_from_viewer?(presenter, term)
     end
 
-    def restricted_from_viewer?(presenter, term, options)
-      flags = Array(presenter.try(:profile_property, term)&.dig('indexing'))
-      flags += %w[admin_only editor_only].select { |flag| options&.with_indifferent_access&.dig(flag) }
+    def restricted_from_viewer?(presenter, term)
+      property = presenter.try(:profile_property, term).to_h
+      flags = %w[admin_only editor_only].select { |flag| property[flag] || Array(property['indexing']).include?(flag) }
       (flags.include?('admin_only') && !current_user&.admin?) || (flags.include?('editor_only') && !presenter.try(:editor?))
     end
 

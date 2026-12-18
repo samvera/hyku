@@ -111,6 +111,20 @@ RSpec.describe Hyrax::CollectionsHelper, type: :helper do
       expect(helper.collection_terms_for(presenter, dynamic: true)).to eq %i[abstract call_number]
     end
 
+    it "keeps a property whose only view options are for search results while pages share one set of view options" do
+      allow(Flipflop).to receive(:separate_profile_views?).and_return(false)
+      properties['call_number']['view'] = { 'search_results' => true }
+
+      expect(helper.collection_terms_for(presenter, dynamic: true)).to eq %i[abstract call_number]
+    end
+
+    it "leaves out a property shown only in search results while each page follows its own view options" do
+      allow(Flipflop).to receive(:separate_profile_views?).and_return(true)
+      properties['call_number']['view'] = { 'search_results' => true }
+
+      expect(helper.collection_terms_for(presenter, dynamic: true)).to eq %i[abstract]
+    end
+
     it 'keeps a featured property on the collection page' do
       properties['call_number']['view']['position'] = 'featured'
 

@@ -7,7 +7,8 @@
 #     keeps off collection pages or restricts by an admin_only or editor_only flag the viewer fails, set at the
 #     top of its entry or in its indexing, with admins as Hyrax's ability counts them
 #   - from a list or the profile, a flexible collection shows only properties the profile shows, leaving out
-#     card compounds and those marked view: { collection_page: false } or { show_page: false }
+#     card compounds and those marked view: { collection_page: false } or { show_page: false }, and, with
+#     separate_profile_views, those whose only view options are for search results
 #   - a flexible collection's view settings come from its profile entries (Hyku::CollectionProfileReaders),
 #     so a property limited to a context never applies to a collection or admin set page
 #   - only an app's listed properties take their labels and rendering from the profile; a listed property
@@ -58,8 +59,14 @@ module Hyrax
     def profile_view_definitions(presenter)
       presenter.profile_properties.each_with_object({}) do |(name, details), definitions|
         options = Hyrax::M3SchemaLoader::M3AttributeDefinition.new(name, details).view_options
-        definitions[name.to_sym] = options unless options.without(:display_label, :admin_only, :editor_only).empty?
+        definitions[name.to_sym] = options unless options.without(*view_keys_ignored_for_collection_page).empty?
       end
+    end
+
+    def view_keys_ignored_for_collection_page
+      keys = %i[display_label admin_only editor_only]
+      keys += %i[search_results search_results_truncate] if Flipflop.separate_profile_views?
+      keys
     end
 
     def collection_term_shown?(presenter, term, options)

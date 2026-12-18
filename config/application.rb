@@ -186,6 +186,10 @@ module Hyku # rubocop:disable Metrics/ModuleLength
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 7.2
 
+    # Apartment loads db/schema.rb into each tenant's schema. With the search path spanning
+    # public and shared_extensions, Rails 8.1 would dump "public."-qualified table names.
+    config.active_record.dump_schemas = 'public'
+
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.

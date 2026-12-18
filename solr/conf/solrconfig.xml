@@ -371,4 +371,19 @@
        </requestHandler> -->
   <!-- END Blacklight IIIF Search autocomplete config -->
 
+  <updateRequestProcessorChain name="add_hashed_id" default="true">
+    <processor class="solr.IgnoreFieldUpdateProcessorFactory">
+      <str name="fieldName">hashed_id_ssi</str>
+    </processor>
+    <processor class="solr.processor.SignatureUpdateProcessorFactory">
+      <bool name="enabled">true</bool>
+      <str name="signatureField">hashed_id_ssi</str>
+      <bool name="overwriteDupes">false</bool>
+      <str name="fields">id</str>
+      <str name="signatureClass">solr.processor.Lookup3Signature</str>
+    </processor>
+    <processor class="solr.LogUpdateProcessorFactory" />
+    <processor class="solr.RunUpdateProcessorFactory" />
+  </updateRequestProcessorChain>
+
 </config>

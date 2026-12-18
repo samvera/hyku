@@ -1,5 +1,7 @@
+<%# OVERRIDE Hyrax v5.3.0 to link the profile toggle, offer registration editing and gate sign in and out on show_login_link %>
 <ul id="user_utility_links" class="navbar-nav ml-auto px-3">
   <%= render 'shared/locale_picker' if available_translations.size > 1 %>
+  <%= render 'shared/bookmarks_nav_item' %>
   <% if user_signed_in? %>
     <li class="nav-item">
       <%= render_notifications(user: current_user) %>

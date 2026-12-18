@@ -363,6 +363,10 @@ body.practice_research.advanced-index {
     row-gap: 0.35rem;
   }
 
+  .toggle-bookmark input {
+    accent-color: var(--pr-link, #{$pr-brand-700});
+  }
+
   .search-result-title {
     font-size: 1.125rem;
     font-weight: 600;

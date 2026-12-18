@@ -239,7 +239,7 @@ The description is not in `CollectionPresenter.terms`: collection and admin set 
 For a collection saved under the m3 profile, this list leaves out:
 
 - properties marked `view: { collection_page: false }`, so a compound field, which is appended to the list, can be kept off collection pages (admin set pages included);
-- properties the profile restricts with `admin_only` or `editor_only`, at the top of the entry or in `indexing:`, from viewers who are not admins or editors of the collection.
+- properties the profile restricts with `admin_only` or `editor_only`, at the top of the entry or in `indexing:`, from viewers who are not admins (as Hyrax's ability counts them, group members included) or editors of the collection.
 
 A term on this list shows whether or not its property has a `view:` block, as in Hyrax.
 

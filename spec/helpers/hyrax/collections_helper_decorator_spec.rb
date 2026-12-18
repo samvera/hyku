@@ -25,7 +25,7 @@ RSpec.describe Hyrax::CollectionsHelper, type: :helper do
     allow(Hyrax::FlexibleSchema).to receive_messages(current_version: { 'properties' => properties }, current_schema_id: 1)
     allow(presenter).to receive(:editor?).and_return(false)
     allow(helper).to receive(:compound_card_field?) { |_presenter, field| field.to_sym == :relationships }
-    without_partial_double_verification { allow(helper).to receive(:current_user).and_return(nil) }
+    without_partial_double_verification { allow(helper).to receive(:current_ability).and_return(instance_double(Ability, admin?: false)) }
   end
 
   after do
@@ -62,8 +62,7 @@ RSpec.describe Hyrax::CollectionsHelper, type: :helper do
 
     it "keeps a field limited to admins or editors for a viewer who is one" do
       properties['abstract']['indexing'] << 'editor_only'
-      admin = instance_double(::User, admin?: true)
-      without_partial_double_verification { allow(helper).to receive(:current_user).and_return(admin) }
+      without_partial_double_verification { allow(helper).to receive(:current_ability).and_return(instance_double(Ability, admin?: true)) }
       allow(presenter).to receive_messages(terms: %i[abstract admin_note], editor?: true)
 
       expect(helper.collection_terms_for(presenter)).to eq %i[abstract admin_note]
@@ -77,6 +76,16 @@ RSpec.describe Hyrax::CollectionsHelper, type: :helper do
       expect(helper.collection_terms_for(presenter)).to eq %i[abstract]
     end
 
+    it "shows admin-only fields to an admin by group, whose own roles do not make them one" do
+      without_partial_double_verification do
+        allow(helper).to receive_messages(current_ability: instance_double(Ability, admin?: true),
+                                          current_user: instance_double(::User, admin?: false))
+      end
+      allow(presenter).to receive(:terms).and_return(%i[abstract admin_note])
+
+      expect(helper.collection_terms_for(presenter)).to eq %i[abstract admin_note]
+    end
+
     it "leaves out a field whose profile entry is marked admin-only" do
       properties['call_number']['admin_only'] = true
 
@@ -85,14 +94,14 @@ RSpec.describe Hyrax::CollectionsHelper, type: :helper do
 
     it "shows an admin who does not edit the collection its admin-only fields, not its editor-only ones" do
       properties['abstract']['indexing'] << 'editor_only'
-      without_partial_double_verification { allow(helper).to receive(:current_user).and_return(instance_double(::User, admin?: true)) }
+      without_partial_double_verification { allow(helper).to receive(:current_ability).and_return(instance_double(Ability, admin?: true)) }
 
       expect(helper.collection_terms_for(presenter, dynamic: true)).to eq %i[call_number admin_note]
     end
 
     it "shows an editor who is not an admin its editor-only fields, not its admin-only ones" do
       properties['abstract']['indexing'] << 'editor_only'
-      without_partial_double_verification { allow(helper).to receive(:current_user).and_return(instance_double(::User, admin?: false)) }
+      without_partial_double_verification { allow(helper).to receive(:current_ability).and_return(instance_double(Ability, admin?: false)) }
       allow(presenter).to receive(:editor?).and_return(true)
 
       expect(helper.collection_terms_for(presenter, dynamic: true)).to eq %i[abstract call_number]

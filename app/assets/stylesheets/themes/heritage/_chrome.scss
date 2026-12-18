@@ -386,6 +386,10 @@ body.heritage.advanced-index {
     row-gap: 6px;
   }
 
+  .toggle-bookmark input {
+    accent-color: var(--hrt-link, #{$hrt-link});
+  }
+
   .search-result-title {
     margin: 0;
 

@@ -383,6 +383,10 @@ body.screening_room.advanced-index {
     row-gap: 6px;
   }
 
+  .toggle-bookmark input {
+    accent-color: var(--scr-link, #{$scr-link});
+  }
+
   #content-wrapper .search-result-title {
     margin: 0;
 

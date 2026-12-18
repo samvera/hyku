@@ -6,7 +6,7 @@
 # - Alter permissions-related behavior.
 # - Read a flexible collection's profile properties (Hyku::CollectionProfileReaders) through [].
 # - Let an app replace a collection page's terms, not an admin set's, with Hyrax.config.collection_terms.
-#   Both are TEMPORARY: re-evaluate and remove the parts marked below when samvera/hyrax#7732
+#   Both are TEMPORARY: re-evaluate and remove the parts marked below when samvera/hyrax#7814
 #   is in the bundled Hyrax.
 # Terms is the list of fields displayed by app/views/collections/_show_descriptions.html.erb
 module Hyrax

@@ -230,7 +230,7 @@ Compound fields follow the same rules. With flexible metadata off, the compounds
 
 #### Which fields a collection page lists
 
-Hyku carries this behavior as overrides marked TEMPORARY until samvera/hyrax#7732 is in the bundled Hyrax.
+Hyku carries this behavior as overrides marked TEMPORARY until samvera/hyrax#7814 is in the bundled Hyrax.
 
 Collection pages, the public page in each theme and the dashboard's, list `Hyrax::CollectionPresenter.terms` followed by the collection's inline compound fields, as in Hyrax: the presenter's `terms_with_values`, in that order, with Hyrax's labels and rendering. Each page lists `collection_terms_with_values(presenter)` (`Hyrax::CollectionsHelperDecorator`), which skips fields with no value; `collection_terms_for(presenter)` returns the same list before that step.
 

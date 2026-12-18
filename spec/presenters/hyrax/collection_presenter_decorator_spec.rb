@@ -57,7 +57,7 @@ RSpec.describe Hyrax::CollectionPresenter, type: :decorator do
     end
   end
 
-  # TEMPORARY: re-evaluate and remove when samvera/hyrax#7732 is in the bundled Hyrax
+  # TEMPORARY: re-evaluate and remove when samvera/hyrax#7814 is in the bundled Hyrax
   context 'with a flexible metadata profile' do
     let(:document) do
       SolrDocument.new('id' => 'c1', 'has_model_ssim' => ['CollectionResource'], 'schema_version_ssi' => '1',
@@ -229,7 +229,7 @@ RSpec.describe Hyrax::CollectionPresenter, type: :decorator do
     end
   end
 
-  # TEMPORARY: re-evaluate and remove when samvera/hyrax#7732 is in the bundled Hyrax
+  # TEMPORARY: re-evaluate and remove when samvera/hyrax#7814 is in the bundled Hyrax
   describe '#terms with an app list' do
     let(:document) { SolrDocument.new('id' => 'c1', 'has_model_ssim' => ['CollectionResource']) }
     let(:presenter) { described_class.new(document, Ability.new(nil)) }

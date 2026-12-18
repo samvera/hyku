@@ -13,7 +13,7 @@
 #     so a property limited to a context never applies to a collection or admin set page
 #   - only an app's listed properties take their labels and rendering from the profile; a listed property
 #     whose render term the presenter cannot read keeps the profile's label and renders as Hyrax does
-# TEMPORARY: re-evaluate and remove when samvera/hyrax#7732 is in the bundled Hyrax
+# TEMPORARY: re-evaluate and remove when samvera/hyrax#7814 is in the bundled Hyrax
 module Hyrax
   module CollectionsHelperDecorator
     def collection_terms_for(presenter, dynamic: false)

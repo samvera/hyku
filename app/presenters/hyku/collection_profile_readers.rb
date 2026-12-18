@@ -4,7 +4,7 @@
 # property's name, as Hyrax gives work and file set presenters; without one a collection page cannot show
 # the property. A reader resolves the property per collection, from the profile version it was saved with and
 # the entries available on its class, leaving out entries limited to a context, which an admin set sets for its works.
-# TEMPORARY: re-evaluate and remove when samvera/hyrax#7732 is in the bundled Hyrax
+# TEMPORARY: re-evaluate and remove when samvera/hyrax#7814 is in the bundled Hyrax
 module Hyku
   module CollectionProfileReaders
     def initialize(*)

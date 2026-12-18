@@ -29,14 +29,14 @@ GIT
 
 GIT
   remote: https://github.com/samvera/hyrax.git
-  revision: 6738db67e61246c4db5a322a6e022e10db24f552
+  revision: de5a4cb917570b7b8815d5107288f5db33a50088
   branch: main
   specs:
     hyrax (5.3.0)
       active-fedora (~> 15.0)
       almond-rails (~> 0.1)
       awesome_nested_set (~> 3.1)
-      blacklight (~> 7.42)
+      blacklight (~> 7.43, >= 7.43.3)
       blacklight-gallery (~> 4.6.4)
       blacklight_dynamic_sitemap (~> 1.0)
       breadcrumbs_on_rails (~> 3.0)
@@ -61,7 +61,7 @@ GIT
       hydra-file_characterization (~> 1.1)
       hydra-head (~> 13.0)
       hydra-works (>= 0.16)
-      iiif_manifest (>= 0.3, < 2.0)
+      iiif_manifest (>= 1.8, < 2.0)
       json-schema
       json_schemer
       language_list
@@ -287,7 +287,7 @@ GEM
       rubocop-performance
       rubocop-rails
       rubocop-rspec
-    blacklight (7.43.0)
+    blacklight (7.43.3)
       deprecation
       globalid
       hashdiff
@@ -811,7 +811,7 @@ GEM
       faraday (~> 2.7)
       geo_coord
       json
-    iiif_manifest (1.7.0)
+    iiif_manifest (1.8.0)
       activesupport (>= 4)
     iiif_print (3.3.1)
       blacklight_iiif_search (>= 1.0, < 3.0)
@@ -1751,7 +1751,7 @@ DEPENDENCIES
   bolognese (>= 1.9.10)
   bootstrap (~> 4.6)
   bootstrap-datepicker-rails
-  bulkrax (~> 10.0.3)
+  bulkrax (~> 10.0.1)
   bullet (~> 8.3)
   byebug
   capybara

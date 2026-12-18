@@ -16,6 +16,33 @@ RSpec.describe Admin::UsersController, type: :controller do
     end
   end
 
+  context 'as an admin of a public demo tenant' do
+    let(:user) { User.invite!(email: 'invited@example.com', skip_invitation: true) }
+
+    before do
+      allow(Site).to receive_message_chain(:account, :public_demo_tenant?).and_return(true)
+      allow(Site).to receive_message_chain(:account, :search_only?).and_return(false)
+      sign_in create(:admin)
+      ActionMailer::Base.deliveries.clear
+    end
+
+    it 'does not activate a pending user or email them' do
+      post :activate, params: { id: user.id }
+
+      expect(user.reload).not_to be_accepted_or_not_invited
+      expect(ActionMailer::Base.deliveries).to be_empty
+      expect(response).to redirect_to root_path
+    end
+
+    it 'does not remove a user' do
+      member = create(:user, roles: ['admin'])
+      delete :destroy, params: { id: member.to_param }
+
+      expect(member.reload.roles).not_to be_empty
+      expect(response).to redirect_to root_path
+    end
+  end
+
   context 'as an admin user' do
     before do
       sign_in create(:admin)
@@ -138,6 +165,22 @@ RSpec.describe Admin::UsersController, type: :controller do
         it 'still accepts the invitation' do
           expect(user.reload).to be_accepted_or_not_invited
         end
+      end
+    end
+  end
+
+  context 'as a user_manager (non-admin, admin-delegable role)' do
+    let(:user_manager) { FactoryBot.create(:user_manager) }
+    let(:victim_admin) { FactoryBot.create(:user, roles: ['admin']) }
+    let(:admin_role) { victim_admin.roles.find_by(name: 'admin') }
+
+    before { sign_in user_manager }
+
+    describe 'DELETE #remove_role' do
+      it 'does not let a non-admin user_manager strip the admin role from another user' do
+        expect do
+          delete :remove_role, params: { id: victim_admin.id, role_id: admin_role.id }
+        end.not_to change { victim_admin.reload.roles.pluck(:name) }
       end
     end
   end

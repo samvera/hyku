@@ -852,6 +852,15 @@ en:
         versions_title: Display previous versions
       groups_description:
         description_html: The list of groups in the drop-down marked "Select a group" is a list of User Managed Groups that you are a member of.  You may select a specific group and assign an access level for a file within %{application_name}, similarly to adding user access levels.
+    flexible_schema_validators:
+      dublin_core_mapping_validator:
+        warnings:
+          unknown_element: "m3 profile property `%{property}` maps to `%{mapping}` under `simple_dc_pmh`, which is not one of the fifteen Dublin Core elements (such as `dc:title` or `dc:subject`), so oai_dc leaves the property out."
+      mods_mapping_validator:
+        warnings:
+          schema_mismatch: "m3 profile property `%{property}` maps to `%{mapping}` under `mods_oai_pmh`, which does not fit the MODS 3.7 schema (%{error}), so MODS records leave the property out."
+          unknown_element: "m3 profile property `%{property}` maps to `%{mapping}` under `mods_oai_pmh`, but `%{element}` is not a top-level MODS element, so MODS records leave the property out."
+          unsupported_syntax: "m3 profile property `%{property}` maps to `%{mapping}` under `mods_oai_pmh`, which MODS records cannot use, so they leave the property out. Write each step as `mods:element`, with only `[@attribute=\"value\"]` or `[mods:child=\"value\"]` conditions."
     footer:
       copyright_html: "<strong>Copyright &copy; 2019 - %{current_year} Samvera</strong> Licensed under the Apache License, Version 2.0"
       service_html: A service of <a href="http://samvera.org/" class="navbar-link" target="_blank">Samvera</a>.
@@ -1187,6 +1196,7 @@ en:
         keyword: Words or phrases you select to describe what the work is about. These are used to search for content.
         language: The language of the work's content.
         license: Licensing and distribution information governing access to the work. Select from the provided drop-down list.
+        media_viewer: "The player that shows this work's files on its page. Leave blank to use the default. PDF.js is the only viewer that can display PDF files."
         publisher: The person or group making the work available. Generally this is the institution.
         related_url: A link to a website or other specific content (audio, video, PDF document) related to the work. An example is the URL of a research project from which the work was derived.
         resource_type: Pre-defined categories to describe the type of content being uploaded, such as &quot;article&quot; or &quot;dataset.&quot;  More than one type may be selected.

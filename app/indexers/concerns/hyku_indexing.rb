@@ -4,6 +4,7 @@
 # A mixin for all additional Hyku applicable indexing; both Valkyrie and ActiveFedora friendly.
 module HykuIndexing
   include ScrubText
+  include DateRangeIndexing
   # TODO: Once we've fully moved to Valkyrie, remove the generate_solr_document and move `#to_solr`
   #      to a more conventional method def (e.g. `def to_solr`).  However, we need to tap into two
   #      different inheritance paths based on ActiveFedora or Valkyrie
@@ -27,7 +28,8 @@ module HykuIndexing
         solr_doc['title_ssi'] = SortTitle.new(object.title.first).alphabetical
         solr_doc['depositor_ssi'] = object.depositor
         solr_doc['creator_ssi'] = object.creator&.first
-        solr_doc[CatalogController.created_field] ||= Array(object.try(:date_created)).first
+        # Published Date sorts this field as text, so it holds an ISO date
+        Hyku::DateSortKey.write(solr_doc, CatalogController.created_field, object.try(:date_created))
         add_date(solr_doc)
       end
     end

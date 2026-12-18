@@ -1,5 +1,13 @@
 # frozen_string_literal: true
 
+module Hyku
+  module Test
+    class FactoryAdminSet < Hyrax::AdministrativeSet
+      include Hyrax::Schema(:core_metadata) unless Hyrax.config.admin_set_include_metadata?
+    end
+  end
+end
+
 RSpec.describe "Factories", clean: true do
   before { Hyrax::Group.find_or_create_by!(name: ::Ability.admin_group_name) }
 
@@ -111,12 +119,31 @@ RSpec.describe "Factories", clean: true do
         expect(admin_set.permission_template.available_workflows).not_to be_present
       end.to change { Hyrax.query_service.count_all_of_model(model: AdminSetResource) }.by(1)
     end
+
+    context 'when the app configures its own admin set model' do
+      around do |example|
+        configured_model = Hyrax.config.admin_set_model
+        Hyrax.config.admin_set_model = 'Hyku::Test::FactoryAdminSet'
+        FactoryBot.reload
+        example.run
+      ensure
+        Hyrax.config.admin_set_model = configured_model
+        FactoryBot.reload
+        # FactoryBot.reload drops the strategies spec/hyrax_with_valkyrie_helper.rb registers.
+        FactoryBot.register_strategy(:valkyrie_create, ValkyrieCreateStrategy)
+        FactoryBot.register_strategy(:json, JsonStrategy)
+      end
+
+      it 'builds that model' do
+        expect(FactoryBot.build(:hyku_admin_set)).to be_a Hyku::Test::FactoryAdminSet
+      end
+    end
   end
 
   describe ':hyku_collection and progeny' do
     let(:klass) { Hyrax.config.collection_class }
 
-    it 'is part of a collection type', ci: 'skip' do
+    it 'is part of a collection type' do
       collection_type = FactoryBot.create(:collection_type, title: 'Not Empty Type')
       collection = FactoryBot.valkyrie_create(:hyku_collection, collection_type_gid: collection_type.to_global_id.to_s)
 
@@ -163,7 +190,7 @@ RSpec.describe "Factories", clean: true do
   end
 
   describe ':permission_template' do
-    it 'creates the permission template and can create workflows and a corresponding admin_set', ci: 'skip' do
+    it 'creates the permission template and can create workflows and a corresponding admin_set' do
       # The permission template is defined in Hyrax.  It should be creating an object of the correct
       # configuration.
       permission_template = FactoryBot.create(:permission_template, with_admin_set: true, with_workflows: true)

@@ -69,6 +69,14 @@ RSpec.describe Hyrax::CollectionsHelper, type: :helper do
       expect(helper.collection_terms_for(presenter)).to eq %i[abstract admin_note]
     end
 
+    it "leaves out of the presenter's terms a field flagged admin-only at the top of its profile entry, with no view options" do
+      properties['call_number'].delete('view')
+      properties['call_number']['admin_only'] = true
+      allow(presenter).to receive(:terms).and_return(%i[abstract call_number])
+
+      expect(helper.collection_terms_for(presenter)).to eq %i[abstract]
+    end
+
     it "leaves out a field whose profile entry is marked admin-only" do
       properties['call_number']['admin_only'] = true
 

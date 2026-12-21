@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# TEMPORARY: re-evaluate and remove when samvera/hyrax#7732 is in the bundled Hyrax, with the overrides these examples cover
+# TEMPORARY: re-evaluate and remove when samvera/hyrax#7814 is in the bundled Hyrax, with the overrides these examples cover
 RSpec.describe Hyrax::CollectionsHelper, type: :helper do
   let(:document) do
     SolrDocument.new('id' => 'c1', 'has_model_ssim' => ['CollectionResource'], 'schema_version_ssi' => '1',

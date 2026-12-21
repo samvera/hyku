@@ -4,9 +4,11 @@
 #   - an app's own list (Hyrax.config.collection_terms), in its order, when it sets one
 #   - otherwise the profile's properties, in profile order, when the page asks for them (dynamic: true)
 #   - otherwise the presenter's terms, as Hyrax shows them, less a flexible collection's fields the profile
-#     keeps off collection pages or restricts by an admin_only or editor_only indexing flag the viewer fails
+#     keeps off collection pages or restricts by an admin_only or editor_only flag the viewer fails, set at the
+#     top of its entry or in its indexing, with admins as Hyrax's ability counts them
 #   - from a list or the profile, a flexible collection shows only properties the profile shows, leaving out
-#     card compounds and those marked view: { collection_page: false } or { show_page: false }
+#     card compounds and those marked view: { collection_page: false } or { show_page: false }, and, with
+#     separate_profile_views, those whose only view options are for search results
 #   - a flexible collection's view settings come from its profile entries (Hyku::CollectionProfileReaders),
 #     so a property limited to a context never applies to a collection or admin set page
 #   - only an app's listed properties take their labels and rendering from the profile; a listed property
@@ -57,8 +59,14 @@ module Hyrax
     def profile_view_definitions(presenter)
       presenter.profile_properties.each_with_object({}) do |(name, details), definitions|
         options = Hyrax::M3SchemaLoader::M3AttributeDefinition.new(name, details).view_options
-        definitions[name.to_sym] = options unless options.without(:display_label, :admin_only, :editor_only).empty?
+        definitions[name.to_sym] = options unless options.without(*view_keys_ignored_for_collection_page).empty?
       end
+    end
+
+    def view_keys_ignored_for_collection_page
+      keys = %i[display_label admin_only editor_only]
+      keys += %i[search_results search_results_truncate] if Flipflop.separate_profile_views?
+      keys
     end
 
     def collection_term_shown?(presenter, term, options)
@@ -67,7 +75,7 @@ module Hyrax
       view_options = options.with_indifferent_access
       return false if view_options[:collection_page] == false || view_options[:show_page] == false
 
-      !compound_card_field?(presenter, term) && !restricted_from_viewer?(presenter, term, view_options)
+      !compound_card_field?(presenter, term) && !restricted_from_viewer?(presenter, term)
     end
 
     def default_terms_with_values(presenter)
@@ -78,13 +86,13 @@ module Hyrax
     end
 
     def hidden_by_default?(presenter, term, options)
-      options&.with_indifferent_access&.dig(:collection_page) == false || restricted_from_viewer?(presenter, term, options)
+      options&.with_indifferent_access&.dig(:collection_page) == false || restricted_from_viewer?(presenter, term)
     end
 
-    def restricted_from_viewer?(presenter, term, options)
-      flags = Array(presenter.try(:profile_property, term)&.dig('indexing'))
-      flags += %w[admin_only editor_only].select { |flag| options&.with_indifferent_access&.dig(flag) }
-      (flags.include?('admin_only') && !current_user&.admin?) || (flags.include?('editor_only') && !presenter.try(:editor?))
+    def restricted_from_viewer?(presenter, term)
+      property = presenter.try(:profile_property, term).to_h
+      flags = %w[admin_only editor_only].select { |flag| property[flag] || Array(property['indexing']).include?(flag) }
+      (flags.include?('admin_only') && !current_ability.try(:admin?)) || (flags.include?('editor_only') && !presenter.try(:editor?))
     end
 
     def listed_profile_options(collection, field)

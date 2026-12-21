@@ -9,6 +9,7 @@
 # DEPLOY_TAG: name of of the tag you want to deploy for deploy image. eg: "latest" or "v3.0.1" or "f123asdf1". Defaults to latest
 # WORKER_TAG: name of of the tag you want to deploy for deploy image. eg: "latest" or "v3.0.1" or "f123asdf1". Defaults to DEPLOY_TAG
 # HELM_EXTRA_ARGS: any additional arguments you'd like passed to helm upgrade directly. can be blank.
+# HELM_LINT_ONLY: "true" lints the chart with these values without deploying.
 
 if [ -z "$1" ] || [ -z "$2" ]
 then
@@ -26,19 +27,32 @@ DEPLOY_TAG="${DEPLOY_TAG:-latest}"
 WORKER_TAG="${WORKER_TAG:-$DEPLOY_TAG}"
 echo $DEPLOY_TAG
 
+# Values common to every environment; HELM_EXTRA_ARGS' per-environment file comes later and wins.
+if [ -s ops/shared-deploy.tmpl.yaml ]; then
+    DOLLAR='$' envsubst < ops/shared-deploy.tmpl.yaml > ops/shared-deploy.yaml
+    SHARED_VALUES="--values ops/shared-deploy.yaml"
+fi
+
 helm pull --untar oci://ghcr.io/samvera/charts/hyrax --version $CHART_VERSION
 helm repo update
+
+set -- \
+    --set image.repository="$DEPLOY_IMAGE" \
+    --set image.tag="$DEPLOY_TAG" \
+    --set worker.image.repository="$WORKER_IMAGE" \
+    --set worker.image.tag="$DEPLOY_TAG" \
+    $SHARED_VALUES \
+    $HELM_EXTRA_ARGS \
+    --namespace="$namespace"
+
+helm lint hyrax "$@" || exit 1
+[ "$HELM_LINT_ONLY" = "true" ] && exit 0
 
 helm upgrade \
     --install \
     --atomic \
     --timeout 15m0s \
-    --set image.repository="$DEPLOY_IMAGE" \
-    --set image.tag="$DEPLOY_TAG" \
-    --set worker.image.repository="$WORKER_IMAGE" \
-    --set worker.image.tag="$DEPLOY_TAG" \
-    $HELM_EXTRA_ARGS \
-    --namespace="$namespace" \
     --create-namespace \
     "$release_name" \
-    hyrax
+    hyrax \
+    "$@"

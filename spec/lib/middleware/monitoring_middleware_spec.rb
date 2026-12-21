@@ -38,8 +38,9 @@ RSpec.describe MonitoringMiddleware do
   context 'without MONITORING_TOKEN' do
     let(:token) { nil }
 
-    it 'passes monitoring paths through to the app' do
-      expect(request_path(described_class::METRICS_PATH, auth: nil).last).to eq ['downstream']
+    it 'serves monitoring paths to anyone' do
+      expect(request_path(described_class::METRICS_PATH, auth: nil).first).to eq 200
+      expect(request_path(described_class::PUMA_STATS_PATH, auth: nil).first).to eq 200
     end
   end
 

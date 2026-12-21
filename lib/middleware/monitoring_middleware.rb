@@ -2,7 +2,7 @@
 
 require 'json'
 
-# Puma and job queue stats (JSON and Prometheus); off unless MONITORING_TOKEN is set, then required as a Bearer token or ?token=.
+# Puma and job queue stats (JSON and Prometheus). When MONITORING_TOKEN is set, requests need it as a Bearer token or ?token=.
 class MonitoringMiddleware
   PUMA_STATS_PATH = '/monitoring/puma_stats'
   METRICS_PATH = '/monitoring/metrics'
@@ -21,7 +21,7 @@ class MonitoringMiddleware
   end
 
   def call(env)
-    return @app.call(env) unless PATHS.include?(env['PATH_INFO']) && token.present?
+    return @app.call(env) unless PATHS.include?(env['PATH_INFO'])
     return respond(405, 'application/json', '{"error":"method not allowed"}') unless env['REQUEST_METHOD'] == 'GET'
     return respond(401, 'application/json', '{"error":"unauthorized"}') unless authorized?(env)
 
@@ -95,6 +95,8 @@ class MonitoringMiddleware
   end
 
   def authorized?(env)
+    return true if token.blank?
+
     provided = bearer_token(env) || Rack::Utils.parse_query(env['QUERY_STRING'].to_s)['token']
     provided.is_a?(String) && provided.bytesize == token.bytesize && Rack::Utils.secure_compare(token, provided)
   end

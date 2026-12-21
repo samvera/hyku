@@ -2,12 +2,8 @@
 
 require 'json'
 
-# Puma and job queue stats (JSON and Prometheus). When MONITORING_TOKEN is set, requests need it as a Bearer token or ?token=.
+# Puma and job queue stats (JSON and Prometheus). When a token is set, requests need it as a Bearer token or ?token=.
 class MonitoringMiddleware
-  PUMA_STATS_PATH = '/monitoring/puma_stats'
-  METRICS_PATH = '/monitoring/metrics'
-  PATHS = [PUMA_STATS_PATH, METRICS_PATH].freeze
-
   PUMA_METRICS = {
     backlog: ['gauge', 'Requests accepted but not yet assigned a thread'],
     running: ['gauge', 'Threads currently spawned'],
@@ -16,23 +12,24 @@ class MonitoringMiddleware
     requests_count: ['counter', 'Requests served since boot']
   }.freeze
 
-  def initialize(app)
+  def initialize(app, puma_stats_path: '/monitoring/puma_stats', metrics_path: '/monitoring/metrics',
+                 token: ENV.fetch('MONITORING_TOKEN', nil), queue_adapter: ENV.fetch('HYRAX_ACTIVE_JOB_QUEUE', 'sidekiq'))
     @app = app
+    @puma_stats_path = puma_stats_path
+    @metrics_path = metrics_path
+    @token = token
+    @queue_adapter = queue_adapter
   end
 
   def call(env)
-    return @app.call(env) unless PATHS.include?(env['PATH_INFO'])
+    return @app.call(env) unless [@puma_stats_path, @metrics_path].include?(env['PATH_INFO'])
     return respond(405, 'application/json', '{"error":"method not allowed"}') unless env['REQUEST_METHOD'] == 'GET'
     return respond(401, 'application/json', '{"error":"unauthorized"}') unless authorized?(env)
 
-    env['PATH_INFO'] == METRICS_PATH ? metrics : puma_stats_json
+    env['PATH_INFO'] == @metrics_path ? metrics : puma_stats_json
   end
 
   private
-
-  def token
-    ENV.fetch('MONITORING_TOKEN', nil)
-  end
 
   def respond(status, content_type, body)
     [status, { 'content-type' => content_type, 'content-length' => body.bytesize.to_s }, [body]]
@@ -66,14 +63,13 @@ class MonitoringMiddleware
   end
 
   def job_metrics
-    adapter = ENV.fetch('HYRAX_ACTIVE_JOB_QUEUE', 'sidekiq')
-    return [] unless %w[good_job sidekiq].include?(adapter)
+    return [] unless %w[good_job sidekiq].include?(@queue_adapter)
 
-    count, latency = adapter == 'good_job' ? good_job_queue : sidekiq_queue
+    count, latency = @queue_adapter == 'good_job' ? good_job_queue : sidekiq_queue
     note = '(same on every web pod; use max() across pods)'
     [
-      metric("#{adapter}_queued_jobs", 'gauge', "Jobs due to run that no worker has started #{note}", count),
-      metric("#{adapter}_queue_latency_seconds", 'gauge', "How long the oldest queued job has been due #{note}", latency)
+      metric("#{@queue_adapter}_queued_jobs", 'gauge', "Jobs due to run that no worker has started #{note}", count),
+      metric("#{@queue_adapter}_queue_latency_seconds", 'gauge', "How long the oldest queued job has been due #{note}", latency)
     ]
   rescue ActiveRecord::ActiveRecordError, RedisClient::Error
     # Puma's numbers matter most when the database or Redis is struggling.
@@ -95,10 +91,10 @@ class MonitoringMiddleware
   end
 
   def authorized?(env)
-    return true if token.blank?
+    return true if @token.blank?
 
     provided = bearer_token(env) || Rack::Utils.parse_query(env['QUERY_STRING'].to_s)['token']
-    provided.is_a?(String) && provided.bytesize == token.bytesize && Rack::Utils.secure_compare(token, provided)
+    provided.is_a?(String) && provided.bytesize == @token.bytesize && Rack::Utils.secure_compare(@token, provided)
   end
 
   def bearer_token(env)

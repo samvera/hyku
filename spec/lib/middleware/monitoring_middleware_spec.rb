@@ -4,7 +4,7 @@ require Rails.root.join('lib', 'middleware', 'monitoring_middleware')
 require 'sidekiq/api'
 
 RSpec.describe MonitoringMiddleware do
-  subject(:middleware) { described_class.new(->(_env) { [200, {}, ['downstream']] }) }
+  subject(:middleware) { described_class.new(->(_env) { [200, {}, ['downstream']] }, token:, queue_adapter: adapter) }
 
   let(:token) { 'secret' }
   let(:adapter) { 'good_job' }
@@ -12,9 +12,6 @@ RSpec.describe MonitoringMiddleware do
   let(:queued) { class_double(GoodJob::Job, pick: [3, 90.seconds.ago]) }
 
   before do
-    allow(ENV).to receive(:fetch).and_call_original
-    allow(ENV).to receive(:fetch).with('MONITORING_TOKEN', nil).and_return(token)
-    allow(ENV).to receive(:fetch).with('HYRAX_ACTIVE_JOB_QUEUE', 'sidekiq').and_return(adapter)
     allow(Puma).to receive(:stats_hash).and_return(puma_stats)
     allow(GoodJob::Job).to receive(:queued).and_return(queued)
   end
@@ -24,7 +21,7 @@ RSpec.describe MonitoringMiddleware do
   end
 
   def metrics
-    request_path(described_class::METRICS_PATH).last.join
+    request_path('/monitoring/metrics').last.join
   end
 
   it 'passes other paths through to the app' do
@@ -32,32 +29,44 @@ RSpec.describe MonitoringMiddleware do
   end
 
   it 'refuses other methods' do
-    expect(request_path(described_class::METRICS_PATH, method: 'POST').first).to eq 405
+    expect(request_path('/monitoring/metrics', method: 'POST').first).to eq 405
   end
 
-  context 'without MONITORING_TOKEN' do
+  context 'with custom paths' do
+    subject(:middleware) do
+      described_class.new(->(_env) { [200, {}, ['downstream']] }, puma_stats_path: '/ops/puma', metrics_path: '/ops/metrics', token: nil)
+    end
+
+    it 'serves those paths and passes the defaults through' do
+      expect(request_path('/ops/metrics').first).to eq 200
+      expect(request_path('/ops/puma').first).to eq 200
+      expect(request_path('/monitoring/metrics').last).to eq ['downstream']
+    end
+  end
+
+  context 'without a token' do
     let(:token) { nil }
 
     it 'serves monitoring paths to anyone' do
-      expect(request_path(described_class::METRICS_PATH, auth: nil).first).to eq 200
-      expect(request_path(described_class::PUMA_STATS_PATH, auth: nil).first).to eq 200
+      expect(request_path('/monitoring/metrics', auth: nil).first).to eq 200
+      expect(request_path('/monitoring/puma_stats', auth: nil).first).to eq 200
     end
   end
 
   describe 'authorization' do
     it 'rejects a missing or wrong token' do
-      expect(request_path(described_class::METRICS_PATH, auth: nil).first).to eq 401
-      expect(request_path(described_class::METRICS_PATH, auth: 'Bearer wrong!').first).to eq 401
+      expect(request_path('/monitoring/metrics', auth: nil).first).to eq 401
+      expect(request_path('/monitoring/metrics', auth: 'Bearer wrong!').first).to eq 401
     end
 
     it 'accepts the token as a query parameter' do
-      expect(request_path("#{described_class::METRICS_PATH}?token=#{token}", auth: nil).first).to eq 200
+      expect(request_path("/monitoring/metrics?token=#{token}", auth: nil).first).to eq 200
     end
   end
 
-  describe described_class::PUMA_STATS_PATH do
+  describe '/monitoring/puma_stats' do
     it 'returns Puma stats as JSON' do
-      status, headers, body = request_path(described_class::PUMA_STATS_PATH)
+      status, headers, body = request_path('/monitoring/puma_stats')
 
       expect(status).to eq 200
       expect(headers['content-type']).to eq 'application/json'
@@ -67,13 +76,13 @@ RSpec.describe MonitoringMiddleware do
     it 'is unavailable when Puma has not registered its stats' do
       allow(Puma).to receive(:stats_hash).and_raise(NoMethodError)
 
-      expect(request_path(described_class::PUMA_STATS_PATH).first).to eq 503
+      expect(request_path('/monitoring/puma_stats').first).to eq 503
     end
   end
 
-  describe described_class::METRICS_PATH do
+  describe '/monitoring/metrics' do
     it 'reports Puma stats in Prometheus format' do
-      _status, headers, = request_path(described_class::METRICS_PATH)
+      _status, headers, = request_path('/monitoring/metrics')
 
       expect(headers['content-type']).to eq 'text/plain; version=0.0.4'
       expect(metrics).to include("# TYPE puma_backlog gauge\npuma_backlog 2\n", "puma_pool_capacity 0\n",

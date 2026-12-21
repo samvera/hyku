@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 # OVERRIDE Hyrax v5.2.0 to check the site's ssl_configured when setting protocols
+# OVERRIDE Hyrax v5.3.0 to fall back to the hostname for IiifPrint's base_url, which only works controllers set
 module Hyrax
   module IiifManifestPresenterDecorator
     attr_writer :iiif_version
@@ -48,6 +49,10 @@ module Hyrax
 
     def iiif_version
       @iiif_version || 3
+    end
+
+    def base_url
+      super || hostname
     end
 
     module DisplayImagePresenterDecorator

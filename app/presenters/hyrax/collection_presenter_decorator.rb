@@ -4,6 +4,7 @@
 # - Add collection methods to collection presenter and override to return
 #   full banner_file data, rather than only download path to file.
 # - Alter permissions-related behavior.
+# - Answer for a compound reader only when the document carries that compound, as work presenters do (v5.3.0).
 # - Read a flexible collection's profile properties (Hyku::CollectionProfileReaders) through [].
 # - Let an app replace a collection page's terms, not an admin set's, with Hyrax.config.collection_terms.
 #   Both are TEMPORARY: re-evaluate and remove the parts marked below when samvera/hyrax#7814
@@ -61,6 +62,12 @@ module Hyrax
       else
         profile_reader?(key) ? public_send(key) : super # TEMPORARY: see the header
       end
+    end
+
+    def respond_to_missing?(name, include_private = false)
+      return super unless all_compound_names.include?(name.to_sym)
+
+      solr_document.respond_to?(name, include_private)
     end
 
     # OVERRIDE: Add label for Edit access

@@ -626,14 +626,6 @@ class CatalogController < ApplicationController
     render json: @document.to_h
   end
 
-  # The styling is off when the bookmark checkbox renders, plus there's no way for a user to get
-  # to the /bookmarks route anyway.  For now we're following Hyrax's opinion and turning it off.
-  #
-  # https://github.com/samvera/hyrax/blob/abeb5aff99d8ff6a7d32f6e8234538d7bef15fbd/.dassie/app/controllers/catalog_controller.rb#L304-L309
-  def render_bookmarks_control?
-    false
-  end
-
   def render_optionally?(field_config, doc)
     render_in_tenant?(field_config, doc)
   end

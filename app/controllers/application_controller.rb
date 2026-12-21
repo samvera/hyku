@@ -128,6 +128,11 @@ class ApplicationController < ActionController::Base
 
   private
 
+  # OVERRIDE Hyrax v5.3.0 to offer bookmarks to signed-in users only, since anonymous catalog responses carry no session
+  def render_bookmarks_control?
+    current_user.present? && super
+  end
+
   def require_active_account!
     return if singletenant?
     return if devise_controller?

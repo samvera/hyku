@@ -11,6 +11,15 @@ RSpec.describe 'catalog/_index_header_list_default.html.erb', type: :view do
 
   before do
     allow(view).to receive(:generate_work_url).and_return('/concern/generic_works/work1')
+    allow(view).to receive(:render_index_doc_actions)
+      .and_return(ActionController::Base.helpers.tag.div('ACTIONS', class: 'index-document-functions'))
+  end
+
+  it 'renders the document actions in the title row' do
+    render partial: 'catalog/index_header_list_default', locals: { document: }
+
+    expect(view).to have_received(:render_index_doc_actions).with(document, wrapping_class: 'index-document-functions ml-auto pl-3')
+    expect(rendered).to have_css('.search-results-title-row .index-document-functions', text: 'ACTIONS')
   end
 
   context 'with a work' do

@@ -116,6 +116,8 @@ extraEnvVars: |-
     value: $GOOGLE_OAUTH_PRIVATE_KEY_VALUE
   - name: GOOGLE_OAUTH_CLIENT_EMAIL
     value: {{ .Values.hyku.name }}@{{ .Values.hyku.name }}.iam.gserviceaccount.com
+  - name: IMAGE_PROCESSOR
+    value: libvips
   - name: INITIAL_ADMIN_EMAIL
     value: support@notch8.com
   - name: INITIAL_ADMIN_PASSWORD

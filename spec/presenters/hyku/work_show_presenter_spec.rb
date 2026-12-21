@@ -61,6 +61,13 @@ RSpec.describe Hyku::WorkShowPresenter do
         end
 
         it { is_expected.to be false }
+
+        context 'with IIIF PDF Support on' do
+          before { test_strategy.switch!(:iiif_pdf, true) }
+          after { test_strategy.switch!(:iiif_pdf, false) }
+
+          it { is_expected.to be false }
+        end
       end
 
       context 'when the tenant is configured to use IIIF Print' do

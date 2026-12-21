@@ -210,6 +210,13 @@ module IiifPrint
           file_set_presenters
         end
       end
+
+      private
+
+      # OVERRIDE Hyrax 5.3.0 to leave PDFs to PDF.js when it is the tenant's default PDF viewer
+      def pdf_viewable?
+        TenantConfig.use_iiif_print? && super
+      end
     end
   end
 end

@@ -371,6 +371,11 @@ nginx:
         send_timeout 300s;
 
 
+        # Puma and job queue metrics are for in-cluster scraping, which goes straight to the pods.
+        location ^~ /monitoring {
+          return 404;
+        }
+
         location ~ (\.php|\.aspx|\.asp) {
         	return 404;
         }

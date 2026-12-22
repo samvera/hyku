@@ -17,6 +17,12 @@ RSpec.describe GenericWorkResourceForm do
       it { is_expected.not_to be_valid }
     end
 
+    context 'with an embedded URL inside an unrelated URL' do
+      let(:attributes) { { video_embed: 'https://example.com/?x=1&https://www.youtube.com/embed' } }
+
+      it { is_expected.not_to be_valid }
+    end
+
     context 'with an empty video embed' do
       let(:attributes) { { video_embed: "" } }
 

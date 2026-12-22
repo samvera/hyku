@@ -59,8 +59,8 @@ jobs:
           phase: before
           tenants: https://demo.hyku${{ needs.determine-environment.outputs.environment }}.org
           mtls_pem: ${{ secrets.SMOKE_MTLS_PEM }}
-          basic_auth_user: ${{ secrets.HYKU_BASIC_AUTH_USER }}
-          basic_auth_password: ${{ secrets.HYKU_BASIC_AUTH_PASSWORD }}
+          basic_auth_user: ${{ secrets.HYKU_BASIC_AUTH_USER || 'samvera' }}
+          basic_auth_password: ${{ secrets.HYKU_BASIC_AUTH_PASSWORD || 'hyku' }}
 
   deployment:
     needs: [determine-environment, smoke-before]
@@ -158,6 +158,6 @@ jobs:
           tenants: https://demo.hyku${{ needs.determine-environment.outputs.environment }}.org
           namespace: hyku-${{ needs.determine-environment.outputs.environment }}
           mtls_pem: ${{ secrets.SMOKE_MTLS_PEM }}
-          basic_auth_user: ${{ secrets.HYKU_BASIC_AUTH_USER }}
-          basic_auth_password: ${{ secrets.HYKU_BASIC_AUTH_PASSWORD }}
+          basic_auth_user: ${{ secrets.HYKU_BASIC_AUTH_USER || 'samvera' }}
+          basic_auth_password: ${{ secrets.HYKU_BASIC_AUTH_PASSWORD || 'hyku' }}
           kubeconfig: ${{ secrets.KUBECONFIG_FILE }}

@@ -16,7 +16,7 @@ module VideoEmbedBehavior
       validates :video_embed,
                 allow_blank: true,
                 format: {
-                  with: %r{(http://|https://)(www\.)?(player\.vimeo\.com|youtube\.com/embed)},
+                  with: %r{\Ahttps?://(www\.)?(player\.vimeo\.com|youtube\.com/embed)/\S*\z},
                   message: lambda { |_object, _data|
                              I18n.t('errors.messages.valid_embed_url',
                                                             default: 'must be a valid YouTube or Vimeo Embed URL.')

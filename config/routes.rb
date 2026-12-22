@@ -11,7 +11,6 @@ Rails.application.routes.draw do # rubocop:disable Metrics/BlockLength
   concern :oai_provider, BlacklightOaiProvider::Routes.new
   mount WillowSword::Engine => '/sword'
 
-  mount Hyrax::IiifAv::Engine, at: '/'
   mount IiifPrint::Engine, at: '/'
   mount Riiif::Engine => 'images', as: :riiif if Hyrax.config.iiif_image_server?
 
@@ -97,7 +96,6 @@ Rails.application.routes.draw do # rubocop:disable Metrics/BlockLength
   mount BlacklightAdvancedSearch::Engine => '/'
   mount Hyrax::Engine, at: '/'
   mount Bulkrax::Engine, at: '/' if Hyku.bulkrax_enabled?
-  mount HykuKnapsack::Engine, at: '/'
   mount BlacklightDynamicSitemap::Engine => '/'
   concern :searchable, Blacklight::Routes::Searchable.new
   concern :exportable, Blacklight::Routes::Exportable.new
@@ -159,6 +157,20 @@ Rails.application.routes.draw do # rubocop:disable Metrics/BlockLength
     resources :featured_collection_lists, path: 'featured_collections', only: :create
   end
 
+  # Guided deposit wizard
+  scope :dashboard, module: 'hyrax' do
+    get 'deposit_wizard', to: 'deposit_wizard#start', as: :deposit_wizard
+    # Must precede the :step wildcard so it isn't captured as a step.
+    get 'deposit_wizard/parent_options', to: 'deposit_wizard#parent_options', as: :deposit_wizard_parent_options
+    # Must precede the :step wildcard so it isn't captured as a step.
+    post 'deposit_wizard/extras', to: 'deposit_wizard#save_extras', as: :deposit_wizard_extras
+    # Must precede the :step wildcard so it isn't captured as a step.
+    delete 'deposit_wizard/discard', to: 'deposit_wizard#discard', as: :deposit_wizard_discard
+    get 'deposit_wizard/:step', to: 'deposit_wizard#show', as: :deposit_wizard_step
+    patch 'deposit_wizard/:step', to: 'deposit_wizard#update', as: :deposit_wizard_advance
+    post 'deposit_wizard/commit', to: 'deposit_wizard#commit', as: :deposit_wizard_commit
+  end
+
   get 'all_collections' => 'hyrax/homepage#all_collections', as: :all_collections
 
   # Upload a collection thumbnail
@@ -173,4 +185,19 @@ Rails.application.routes.draw do # rubocop:disable Metrics/BlockLength
       get 'export'
     end
   end
+
+  # Knapsack engine is mounted last (right before the catch-all) so any
+  # routes contributed by the consuming app's knapsack cannot accidentally
+  # shadow the alias_path resolver below. New knapsack routes that need to
+  # take precedence over the catch-all should still be safe because they
+  # are matched in declaration order within the engine and the engine
+  # itself is matched before *alias_path.
+  mount HykuKnapsack::Engine, at: '/'
+
+  # Catch-all redirect resolver — must be last. See documentation/redirects.md
+  # in Hyrax for the architecture. Gated by Hyrax.config.redirects_active? at
+  # request time so the route is transparent when the redirects feature is off.
+  get '*alias_path', to: 'hyrax/redirects#show',
+                     constraints: ->(_req) { Hyrax.config.redirects_active? },
+                     format: false
 end

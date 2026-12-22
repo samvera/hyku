@@ -10,6 +10,9 @@ en:
     attributes:
       site:
         institution_name_full: Full institution name
+    errors:
+      messages:
+        cannot_remove_last_superadmin: cannot remove the last tenant superadmin from a public demo tenant
   application:
     tagline: The next-generation repository solution
   blacklight:
@@ -24,6 +27,9 @@ en:
         show:
           additional_information: Additional rights information
     slideshow_info: Select an image to start the slideshow
+  date:
+    formats:
+      pr_short: "%-d %b %Y"
   errors:
     messages:
       valid_embed_url: must be a valid YouTube or Vimeo Embed URL.
@@ -45,9 +51,222 @@ en:
         submit: Remove
       user_search:
         submit: Go
+  heritage:
+    homepage:
+      intro_label: "Introduction"
+      hero:
+        headline: Explore the collection
+        search_label: Search the collection
+        search_placeholder: Enter search terms
+        search_button: Go
+        advanced: Advanced
+      browse:
+        heading: Browse the collection
+        toggle: Show facets
+      featured:
+        unfeature_confirm: "Remove this from the featured list?"
+        reorder_hint: "Drag an item to reorder, then save."
+        save_order: "Save order"
+      featured_works:
+        heading: Featured works
+        see_all:
+          one: See all %{count} work
+          other: See all %{count} works
+      collections:
+        heading: Explore collections
+        view_all: View all collections
+      recent:
+        ago: "%{time} ago"
+        heading: Newly cataloged
+        view_all: "View all"
+      researcher:
+        heading: Featured researcher
+      about:
+        heading: About the collections
+      cta:
+        heading: Share your work
+        sub: Deposit works into the repository.
+        button: Start a deposit
+    show:
+      citation:
+        heading: "Cite this"
+        style: "Citation style"
+        styles:
+          apa: "APA"
+          mla: "MLA"
+          chicago: "Chicago"
+        copy_visible: "Copy citation"
+        copied: "Copied"
+        endnote: "Download EndNote record"
+        note: "Provided as a suggestion only. Check it against your preferred style guide."
+      files:
+        as_format: as %{name}
+        heading: Files
+        count:
+          one: 1 file
+          other: "%{count} files"
+      children:
+        heading: Child works
+        count:
+          one: 1 work
+          other: "%{count} works"
+      part_of:
+        heading: Part of
   hyku:
     account:
+      signup_challenge_failed: Your registration could not be verified. Please try again.
       signup_disabled: Account registration is disabled
+    deposit_wizard:
+      admin_set:
+        heading: Admin Set
+        hint_lead: Sets the rules for this deposit
+        hint_html: An administrative set decides which <strong>metadata fields</strong> you'll complete, the <strong>visibility options</strong> available to your work, and the <strong>review workflow</strong> it follows after deposit. Most deposits use the default.
+        label: Administrative set
+        workflow: Workflow
+      back: Back
+      button: Guided Deposit
+      continue: Continue
+      next: Next
+      page_heading: Deposit a New Work
+      page_subtitle: This guided flow walks you through depositing your work step by step
+      details:
+        heading: Describe your item
+        subtext: Add the details for this work. Required fields are marked.
+      discard: Discard this deposit
+      discard_confirm: Discard this deposit? Anything you have entered will be lost, and the files you uploaded will be deleted. This cannot be undone.
+      discarded: Your deposit was discarded.
+      discarded_with_files:
+        one: Your deposit was discarded and the file you had uploaded was deleted.
+        other: Your deposit was discarded and the %{count} files you had uploaded were deleted.
+      disabled: The guided deposit wizard is not enabled.
+      done:
+        deposit_another: Deposit another work
+        heading: Work deposited
+        no_recent: Your work has been deposited.
+        subtext: "“%{title}” has been deposited to the repository."
+        untitled: Your work
+        view_work: View work
+      errors:
+        agreement_required: Please accept the deposit agreement to continue.
+        commit:
+          redirect_path_collision: One of the vanity URLs is already in use. Choose a different path.
+        deposit_failed: Your work could not be deposited
+        details_invalid: Some details need fixing before you can continue
+        no_parent: Please choose a work to add this deposit to.
+        parent_not_allowed: That work cannot contain this deposit. Choose a different one.
+        no_work_type: Please choose a work type to continue.
+      extras:
+        add: Add
+        parent:
+          heading: Add to a parent work
+          hint: Optionally nest this work inside an existing work.
+          label: Search works
+          placeholder: Search for a work…
+        collection:
+          heading: Add to a collection
+          hint: Optionally add this work to one or more collections.
+          label: Search collections
+          placeholder: Search for a collection…
+          none: You don't have any collections available to add this work to.
+        sharing:
+          heading: Share with people or groups
+          hint: Optionally give specific people or groups access to this work.
+          person_label: Person (email)
+          person_placeholder: name@example.com
+          group_label: Group
+          group_placeholder: Select a group…
+        redirects:
+          heading: Add a vanity URL
+          hint: "Optionally add a short, memorable URL that redirects to this work (under %{base_url})."
+      file_meta:
+        description: Description
+        file: File
+        files_count:
+          one: "Files · 1"
+          other: "Files · %{count}"
+        files_nav: Uploaded files
+        heading: Describe your files
+        inherit: Use the work's visibility settings. Uncheck to set file-specific visibility.
+        subtext: Add details and visibility for each file.
+        title: Title
+        visibility: File visibility
+      files:
+        add_files: Add files
+        cancel_upload: Cancel
+        dropzone: Drag & drop files here, or click to browse
+        dropzone_hint: You can add more than one file, or continue without any.
+        heading: Add files
+        subtext: Add any files for this work. You can also continue without any.
+      item_start:
+        heading: Add an item
+        known_type: I know what type of work this is
+        subtext: Choose how you would like to describe this item.
+      known_type:
+        adding_to: Adding as a child of
+        heading: What type of work is this?
+        subtext: Choose the type that best fits the work you are depositing.
+      no_work_types: There are no work types available for you to deposit. Please contact an administrator.
+      notices:
+        work_type_selected: "%{type} selected."
+      review:
+        deposit: Deposit
+        destination: This work will be deposited into the %{admin_set} administrative set.
+        entry_count:
+          one: 1 entry
+          other: "%{count} entries"
+        file_count:
+          one: 1 file
+          other: "%{count} files"
+        files: Files
+        embargo_summary_html: "Embargo: %{during} until %{date}, then %{after}"
+        file_visibility: File visibility
+        heading: Review and deposit
+        lease_summary_html: "Lease: %{during} until %{date}, then %{after}"
+        subtext: Check everything looks right before you deposit this work.
+        visibility: Visibility
+        visibility_inherited: Same as work
+        work_type: Work type
+        work_visibility: Work visibility
+      select_parent:
+        heading: Choose the parent work
+        subtext: Search for the work this deposit should be added to.
+        label: Search works
+      start:
+        heading: What would you like to deposit?
+        standard_link: Switch to the standard deposit form
+        subtext: This guided flow walks you through depositing your work step by step.
+        paths:
+          add:
+            desc: Nest this deposit inside a work you have already created.
+            title: Add to an existing work
+          new:
+            desc: Deposit a work on its own.
+            title: Deposit a new work
+          standalone:
+            desc: Deposit a single work on its own, without a parent.
+            title: Deposit a standalone work
+      visibility:
+        legend: Visibility
+        embargo:
+          during: Until the embargo lifts, access is
+          date: Embargo lift date
+          after: When the embargo lifts, access becomes
+        lease:
+          during: While the lease is active, access is
+          date: Lease expiration date
+          after: When the lease expires, access becomes
+      stepper:
+        item:
+          detail: Work detail
+          file_detail: File detail
+          parent: Parent work
+          review: Review
+          type: Item type
+          upload: Upload files
+        label: Deposit progress
+    works:
+      errors:
+        parent_not_allowed: That work cannot contain this deposit.
     admin:
       flash:
         access_denied: You are not authorized to view this page
@@ -153,10 +372,32 @@ en:
           user_reader: Can read any User in this tenant
           work_depositor: Can deposit Works into any Admin Set in this tenant. Can read, edit, and manage Embargoes / Leases for Works belonging to them
           work_editor: Can create, read, edit, and approve any Work in this tenant, as well as move Works between Admin Sets and manage Embargoes and Leases
+      stats:
+        collections_over_time: Collections over time
+        downloads: Downloads
+        header: Statistics for %{application_name}
+        tab_collections: Collections
+        tab_works: Works
+        users: Users
+        works_by_type: "Works by type:"
+        works_over_time: Works over time
       title: Administration
       work_types: Available Work Types
+    demo_banner:
+      acceptable_use: Acceptable use policy
+      aria_label: Demo environment notice
+      dismiss: Dismiss this notice for today
+      last_reset: 'Last reset: %{time}.'
+      not_yet_reset: It has not been reset yet.
+      reset_schedule: Content and settings reset nightly.
+      title: Demo environment
+      version: Running Hyku v%{version}.
     footer:
       admin_login: Administrator login
+    generic_type:
+      admin_set: Admin Set
+      collection: Collection
+      work: Work
     identity_provider:
       configurations:
         assertion_url_after_save_html: These are the assertion consumer service URLs or redirect URLs that need to be allowed by your IdP. Do not specify the <code>assertion_consumer_service_url</code> in your options.
@@ -216,6 +457,10 @@ en:
       left_text: Works for institutions large and small, from museums to university libraries. Get started in minutes.
       right_heading: Flexible
       right_text: Customize the user interface to match your institution's brand identity. Tailor workflows to match how your staff likes to work.
+    themes:
+      browse_by_collection: Browse by Collection
+      collections: Collections
+      featured_collections: Featured Collections
     toolbar:
       profile:
         edit_registration: Change password
@@ -318,9 +563,9 @@ en:
         system_status: System Status
       users:
         activate:
-          confirmation: Are you sure you want to activate the user "%{user}"?
+          confirmation: "Activate \"%{user}\" without waiting for them to accept their invitation? Their invitation link will stop working, and they will be emailed a link to set their password."
           failure: User "%{user}" could not be activated.
-          success: User "%{user}" has been successfully activated.
+          success: "User \"%{user}\" has been activated and emailed a link to set their password."
         destroy:
           confirmation: Are you sure you wish to delete the user "%{user}"? This action is irreversible.
           failure: User "%{user}" could not be deleted.
@@ -342,6 +587,95 @@ en:
     collections:
       cannot:
         manage_discovery: You do not have permission to change this Collection's discovery setting
+  practice_research:
+    homepage:
+      hero:
+        title: Practice research, kept together
+        lede: Artworks, documentation and writing, deposited as whole projects, in the order their makers intended.
+        search_label: Search the repository
+        search_placeholder: Search collections and works
+        search_button: Search
+        advanced_search: Advanced search
+        browse_everything: Browse everything
+      about:
+        heading: What this repository holds
+        first_paragraph: Practice research rarely arrives as a single file. A commission might leave behind drawings, a maquette, a film of the opening, a review and an article written years later, each meaningless on its own.
+        second_paragraph: Depositing whole projects keeps those parts together and in sequence, with a context statement explaining what the collection argues. Everything here is deposited by the researchers themselves.
+        about_link: About this repository
+      recent:
+        heading: Recently uploaded
+        all: See all
+        all_label: See all recently uploaded works
+        in_parent: in %{title}
+      researcher:
+        heading: Featured researcher
+      browse:
+        work_types: Browse by work type
+        subjects: Browse by subject
+      featured:
+        heading: Featured works
+        view_all: View all works
+        collections_heading: Featured collections
+        view_all_collections: View all collections
+        works_in_collection:
+          one: 1 work
+          other: "%{count} works"
+        reorder_handle: "Reorder %{title}: drag, or use the arrow keys"
+        move_earlier: Move %{title} earlier
+        move_later: Move %{title} later
+        moved: Moved %{title} to position %{position} of %{total}
+        at_position: "%{title} is already at position %{position} of %{total}"
+        reorder_hint: Drag a card to reorder, or use the arrow buttons. Save the order when you are done.
+        save_order: Save order
+        unfeature: Remove from featured
+        unfeature_confirm: Remove this work from the featured list?
+        unfeature_collection_confirm: Remove this collection from the featured list?
+        unfeature_failed: Removing from featured failed. Reload the page and try again.
+        contributors_and_others:
+          one: "%{names} and 1 other"
+          other: "%{names} and %{count} others"
+      intro_label: Repository overview
+      stats:
+        works:
+          one: work
+          other: works
+        collections:
+          one: collection
+          other: collections
+    show:
+      tabs_label: Record sections
+      tabs:
+        context: Context statement
+        metadata: Additional information
+        files: Files
+      files_heading: Files on this record
+      items:
+        default: Items
+      metadata_heading: Descriptive metadata
+      placement_heading: Part of
+      parent_work_label: Parent work
+      fields_show_all: Show all %{count} fields
+      fields_show_fewer: Show fewer fields
+      files_note: Files deposited against this record itself. Files belonging to the works this record contains live on those works.
+      items_note: The works this record contains, in the order they were deposited.
+      files_count:
+        one: 1 file
+        other: "%{count} files"
+      items_count:
+        one: 1 item
+        other: "%{count} items"
+      relationships: Relationships
+      cite: Cite
+      endnote: Download for EndNote
+      permalink: Permalink
+      contributors: Contributors
+      citation_style: Citation style
+      citation_styles:
+        apa: APA (7th ed.)
+        mla: MLA (9th ed.)
+        chicago: Chicago
+      citation_copy: Copy
+      citation_copied: Copied
   proprietor:
     accounts:
       edit:
@@ -349,6 +683,10 @@ en:
         data_cite_endpoint: DataCite Endpoint
         fcrepo_endpoint: Fedora Endpoint
         header: Editing Account
+        public_demo_tenant:
+          disabled: 'No'
+          enabled: 'Yes'
+          immutable: This setting is defined when the account is created and cannot be changed.
         solr_endpoint: Solr Endpoint
       index:
         actions: Actions

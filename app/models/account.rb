@@ -6,6 +6,7 @@ class Account < ApplicationRecord
   include AccountEndpoints
   include AccountSettings
   include AccountCname
+  include SuperadminRemovalGuard
   attr_readonly :tenant, :public_demo_tenant
 
   has_many :sites, dependent: :destroy
@@ -84,7 +85,7 @@ class Account < ApplicationRecord
 
   # @return [Account] a placeholder account using the default connections configured by the application
   def self.single_tenant_default
-    @single_tenant_default ||= Account.from_cname('single.tenant.default')
+    @single_tenant_default ||= Account.from_cname(ENV.fetch('HYKU_SINGLE_TENANT_CNAME', 'single.tenant.default'))
     @single_tenant_default ||= Account.new do |a|
       a.build_solr_endpoint
       a.build_fcrepo_endpoint unless Hyrax.config.disable_wings
@@ -108,7 +109,9 @@ class Account < ApplicationRecord
     redis_endpoint.switch!
     data_cite_endpoint.switch!
     switch_host!(cname)
-    setup_tenant_cache(cache_api?) if self.class.column_names.include?('settings')
+    return unless self.class.column_names.include?('settings')
+    setup_tenant_cache(cache_api?)
+    reload_library_config
   end
 
   def switch
@@ -177,7 +180,11 @@ class Account < ApplicationRecord
   def superadmin_emails=(emails)
     # Must run this against proper tenant database
     Apartment::Tenant.switch(tenant) do
-      Site.instance.superadmin_emails = emails
+      site = Site.instance
+      site.superadmin_emails = emails
+      # Carry the refusal up so the proprietor form, which edits an Account,
+      # fails validation rather than silently reporting success.
+      self.superadmin_removal_blocked = site.superadmin_removal_blocked?
     end
   end
 
@@ -194,7 +201,7 @@ class Account < ApplicationRecord
   end
 
   def find_job(klass)
-    ActiveJob::Base.find_job(klass: klass, tenant_id: self.tenant)
+    ActiveJob::Base.find_job(klass: klass, tenant_id: tenant)
   end
 
   def find_or_schedule_jobs
@@ -207,6 +214,7 @@ class Account < ApplicationRecord
     ]
 
     jobs_to_schedule << BatchEmailNotificationJob if batch_email_notifications
+    jobs_to_schedule << DemoTenantResetJob if public_demo_tenant?
 
     if ActiveModel::Type::Boolean.new.cast(ENV.fetch("HYKU_USE_QUEUED_INDEX", false))
       jobs_to_schedule << Hyrax::QueuedIndexingJob
@@ -244,7 +252,7 @@ class Account < ApplicationRecord
     new_relevant_settings = new_settings.slice(*relevant_settings)
 
     return unless old_relevant_settings != new_relevant_settings
-    Apartment::Tenant.switch(self.tenant) do
+    Apartment::Tenant.switch(tenant) do
       find_or_schedule_jobs
     end
   end

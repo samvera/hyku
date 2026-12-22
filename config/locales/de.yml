@@ -10,6 +10,9 @@ de:
     attributes:
       site:
         institution_name_full: Vollständiger Name der Institution
+    errors:
+      messages:
+        cannot_remove_last_superadmin: der letzte Superadministrator eines öffentlichen Demo-Mandanten kann nicht entfernt werden
   application:
     tagline: Die Next-Generation Repository-Lösung
   blacklight:
@@ -163,6 +166,9 @@ de:
         last_login: Letzter Zugriff
         name: Name
         user_key: Benutzername
+  date:
+    formats:
+      pr_short: "%-d. %b %Y"
   errors:
     messages:
       valid_embed_url: muss eine gültige YouTube- oder Vimeo-Einbettungs-URL sein.
@@ -184,9 +190,211 @@ de:
         submit: Entfernen
       user_search:
         submit: Suche
+  heritage:
+    homepage:
+      intro_label: "Einführung"
+      hero:
+        headline: Die Sammlung entdecken
+        search_label: Sammlung durchsuchen
+        search_placeholder: Suchbegriffe eingeben
+        search_button: Los
+        advanced: Erweitert
+      browse:
+        heading: Die Sammlung durchstöbern
+        toggle: Facetten anzeigen
+      featured:
+        unfeature_confirm: "Dies aus der Auswahl entfernen?"
+        reorder_hint: "Element ziehen, um neu anzuordnen, dann speichern."
+        save_order: "Reihenfolge speichern"
+      featured_works:
+        heading: Ausgewählte Werke
+        see_all:
+          one: "%{count} Werk anzeigen"
+          other: "Alle %{count} Werke anzeigen"
+      collections:
+        heading: Sammlungen erkunden
+        view_all: Alle Sammlungen anzeigen
+      recent:
+        ago: "vor %{time}"
+        heading: Neu katalogisiert
+        view_all: "Alle anzeigen"
+      researcher:
+        heading: Vorgestellte Forschende
+      about:
+        heading: Über die Sammlungen
+      cta:
+        heading: Teilen Sie Ihre Arbeit
+        sub: Hinterlegen Sie Werke im Repositorium.
+        button: Einreichung starten
+    show:
+      citation:
+        heading: "Zitieren"
+        style: "Zitierstil"
+        styles:
+          apa: "APA"
+          mla: "MLA"
+          chicago: "Chicago"
+        copy_visible: "Zitat kopieren"
+        copied: "Kopiert"
+        endnote: "EndNote-Datensatz herunterladen"
+        note: "Nur als Vorschlag gedacht. Bitte anhand des von Ihnen verwendeten Zitierstils prüfen."
+      files:
+        as_format: als %{name}
+        heading: Dateien
+        count:
+          one: 1 Datei
+          other: "%{count} Dateien"
+      children:
+        heading: Untergeordnete Werke
+        count:
+          one: 1 Werk
+          other: "%{count} Werke"
+      part_of:
+        heading: Teil von
   hyku:
     account:
       signup_disabled: Kontoanmeldung ist deaktiviert
+    deposit_wizard:
+      admin_set:
+        heading: Administrativer Satz
+        hint_lead: Legt die Regeln für diese Einreichung fest
+        hint_html: Ein administrativer Satz bestimmt, welche <strong>Metadatenfelder</strong> Sie ausfüllen, welche <strong>Sichtbarkeitsoptionen</strong> für Ihr Werk verfügbar sind und welchen <strong>Prüf-Workflow</strong> es nach der Einreichung durchläuft. Die meisten Einreichungen verwenden den Standard.
+        label: Administrativer Satz
+        workflow: Workflow
+      back: Zurück
+      button: Geführte Einreichung
+      continue: Weiter
+      next: Weiter
+      page_heading: Neues Werk einreichen
+      page_subtitle: Dieser geführte Ablauf begleitet Sie Schritt für Schritt bei der Einreichung Ihres Werks
+      details:
+        heading: Beschreiben Sie Ihr Element
+        subtext: Fügen Sie die Details für dieses Werk hinzu. Pflichtfelder sind markiert.
+      disabled: Der geführte Einreichungsassistent ist nicht aktiviert.
+      done:
+        deposit_another: Ein weiteres Werk einreichen
+        heading: Werk eingereicht
+        no_recent: Ihr Werk wurde eingereicht.
+        subtext: "„%{title}“ wurde im Repositorium eingereicht."
+        untitled: Ihr Werk
+        view_work: Werk ansehen
+      errors:
+        agreement_required: Bitte akzeptieren Sie die Einreichungsvereinbarung, um fortzufahren.
+        commit:
+          redirect_path_collision: Eine der Wunsch-URLs wird bereits verwendet. Wählen Sie einen anderen Pfad.
+        deposit_failed: Ihr Werk konnte nicht eingereicht werden
+        details_invalid: Einige Details müssen korrigiert werden, bevor Sie fortfahren können
+        no_parent: Bitte wählen Sie ein Werk, dem diese Einreichung hinzugefügt werden soll.
+        no_work_type: Bitte wählen Sie einen Werktyp, um fortzufahren.
+      extras:
+        add: Hinzufügen
+        parent:
+          heading: Zu einem übergeordneten Werk hinzufügen
+          hint: Optional können Sie dieses Werk in ein vorhandenes Werk einbetten.
+          label: Werke suchen
+          placeholder: Nach einem Werk suchen…
+        collection:
+          heading: Zu einer Sammlung hinzufügen
+          hint: Optional können Sie dieses Werk zu einer oder mehreren Sammlungen hinzufügen.
+          label: Sammlungen suchen
+          placeholder: Nach einer Sammlung suchen…
+          none: Es sind keine Sammlungen verfügbar, denen Sie dieses Werk hinzufügen können.
+        sharing:
+          heading: Mit Personen oder Gruppen teilen
+          hint: Optional können Sie bestimmten Personen oder Gruppen Zugriff auf dieses Werk gewähren.
+          person_label: Person (E-Mail)
+          person_placeholder: name@beispiel.de
+          group_label: Gruppe
+          group_placeholder: Eine Gruppe auswählen…
+        redirects:
+          heading: Eine Wunsch-URL hinzufügen
+          hint: "Optional können Sie eine kurze, einprägsame URL hinzufügen, die auf dieses Werk weiterleitet (unter %{base_url})."
+      file_meta:
+        description: Beschreibung
+        file: Datei
+        files_count:
+          one: "Dateien · 1"
+          other: "Dateien · %{count}"
+        files_nav: Hochgeladene Dateien
+        heading: Beschreiben Sie Ihre Dateien
+        inherit: Sichtbarkeitseinstellungen des Werks verwenden. Deaktivieren, um eine dateispezifische Sichtbarkeit festzulegen.
+        subtext: Fügen Sie Details und Sichtbarkeit für jede Datei hinzu.
+        title: Titel
+        visibility: Sichtbarkeit der Datei
+      files:
+        add_files: Dateien hinzufügen
+        cancel_upload: Abbrechen
+        dropzone: Dateien hierher ziehen und ablegen oder zum Durchsuchen klicken
+        dropzone_hint: Sie können mehr als eine Datei hinzufügen oder ohne fortfahren.
+        heading: Dateien hinzufügen
+        subtext: Fügen Sie beliebige Dateien für dieses Werk hinzu. Sie können auch ohne fortfahren.
+      item_start:
+        heading: Ein Element hinzufügen
+        known_type: Ich weiß, um welchen Werktyp es sich handelt
+        subtext: Wählen Sie, wie Sie dieses Element beschreiben möchten.
+      known_type:
+        adding_to: Wird hinzugefügt als untergeordnetes Element von
+        heading: Um welchen Werktyp handelt es sich?
+        subtext: Wählen Sie den Typ, der am besten zum eingereichten Werk passt.
+      no_work_types: Es sind keine Werktypen für die Einreichung verfügbar. Bitte wenden Sie sich an einen Administrator.
+      notices:
+        work_type_selected: "%{type} ausgewählt."
+      review:
+        deposit: Einreichen
+        destination: Dieses Werk wird im administrativen Satz %{admin_set} eingereicht.
+        entry_count:
+          one: 1 Eintrag
+          other: "%{count} Einträge"
+        file_count:
+          one: 1 Datei
+          other: "%{count} Dateien"
+        files: Dateien
+        embargo_summary_html: "Embargo: %{during} bis %{date}, danach %{after}"
+        file_visibility: Sichtbarkeit der Datei
+        heading: Überprüfen und einreichen
+        lease_summary_html: "Freigabefrist: %{during} bis %{date}, danach %{after}"
+        subtext: Prüfen Sie, ob alles korrekt ist, bevor Sie dieses Werk einreichen.
+        visibility: Sichtbarkeit
+        visibility_inherited: Wie das Werk
+        work_type: Werktyp
+        work_visibility: Sichtbarkeit des Werks
+      select_parent:
+        heading: Wählen Sie das übergeordnete Werk
+        subtext: Suchen Sie das Werk, dem diese Einreichung hinzugefügt werden soll.
+        label: Werke suchen
+      start:
+        heading: Was möchten Sie einreichen?
+        standard_link: Zum Standard-Einreichungsformular wechseln
+        subtext: Dieser geführte Ablauf begleitet Sie Schritt für Schritt bei der Einreichung Ihres Werks.
+        paths:
+          add:
+            desc: Betten Sie diese Einreichung in ein bereits erstelltes Werk ein.
+            title: Zu einem vorhandenen Werk hinzufügen
+          new:
+            desc: Ein Werk eigenständig einreichen.
+            title: Ein neues Werk einreichen
+          standalone:
+            desc: Ein einzelnes Werk eigenständig einreichen, ohne übergeordnetes Werk.
+            title: Ein eigenständiges Werk einreichen
+      visibility:
+        legend: Sichtbarkeit
+        embargo:
+          during: Bis das Embargo aufgehoben wird, ist der Zugriff
+          date: Datum der Embargo-Aufhebung
+          after: Nach Aufhebung des Embargos wird der Zugriff
+        lease:
+          during: Solange die Freigabefrist aktiv ist, ist der Zugriff
+          date: Ablaufdatum der Freigabefrist
+          after: Nach Ablauf der Freigabefrist wird der Zugriff
+      stepper:
+        item:
+          detail: Werkdetails
+          file_detail: Dateidetails
+          parent: Übergeordnetes Werk
+          review: Überprüfen
+          type: Elementtyp
+          upload: Dateien hochladen
+        label: Fortschritt der Einreichung
     admin:
       flash:
         access_denied: Sie sind nicht berechtigt, diese Seite anzuzeigen
@@ -292,10 +500,23 @@ de:
           user_reader: Kann jeden Benutzer in diesem Mandanten lesen
           work_depositor: Kann Werke in jedem Admin-Set dieses Mandanten ablegen. Kann Sperrfristen/Mietverträge für die zugehörigen Werke lesen, bearbeiten und verwalten.
           work_editor: Kann alle Arbeiten in diesem Mandanten erstellen, lesen, bearbeiten und genehmigen sowie Arbeiten zwischen Verwaltungssätzen verschieben und Sperrfristen und Mietverträge verwalten.
+      stats:
+        collections_over_time: Sammlungen im Zeitverlauf
+        downloads: Downloads
+        header: Statistiken für %{application_name}
+        tab_collections: Sammlungen
+        tab_works: Werke
+        users: Benutzer
+        works_by_type: "Werke nach Typ:"
+        works_over_time: Werke im Zeitverlauf
       title: Verwaltung
       work_types: Verfügbare Arbeitsarten
     footer:
       admin_login: Administrator-Login
+    generic_type:
+      admin_set: Admin-Set
+      collection: Sammlung
+      work: Werk
     identity_provider:
       configurations:
         assertion_url_after_save_html: Dies sind die URLs der Assertion-Consumer-Dienste oder die Redirect-URLs, die von Ihrem IdP zugelassen werden müssen. Geben Sie die <code>assertion_consumer_service_url</code> nicht in Ihren Optionen an.
@@ -356,6 +577,10 @@ de:
       left_text: Funktioniert für große und kleine Institutionen, von Museen bis hin zu Universitätsbibliotheken. Legen Sie in wenigen Minuten los.
       right_heading: Flexibel
       right_text: Passen Sie die Benutzeroberfläche an die Markenidentität Ihrer Institution an. Optimieren Sie die Arbeitsabläufe für die Arbeitsweise Ihrer Mitarbeiter.
+    themes:
+      browse_by_collection: Nach Sammlung durchsuchen
+      collections: Sammlungen
+      featured_collections: Vorgestellte Sammlungen
     toolbar:
       profile:
         edit_registration: Kennwort ändern
@@ -472,9 +697,9 @@ de:
         system_status: Systemstatus
       users:
         activate:
-          confirmation: Sind Sie sicher, dass Sie den Benutzer „%{user}“ aktivieren möchten?
+          confirmation: "„%{user}“ aktivieren, ohne auf die Annahme der Einladung zu warten? Der Einladungslink funktioniert dann nicht mehr, und der Benutzer erhält per E-Mail einen Link zum Festlegen seines Passworts."
           failure: Benutzer „%{user}“ konnte nicht aktiviert werden.
-          success: Benutzer „%{user}“ wurde erfolgreich aktiviert.
+          success: "Benutzer „%{user}“ wurde aktiviert und hat per E-Mail einen Link zum Festlegen seines Passworts erhalten."
         destroy:
           confirmation: Möchten Sie den Benutzer "%{user}" wirklich löschen? Diese Aktion lässt sich nicht rückgängig machen.
           failure: Benutzer "%{user}" konnte nicht gelöscht werden.
@@ -496,6 +721,94 @@ de:
     collections:
       cannot:
         manage_discovery: Sie haben keine Berechtigung, die Erkennungseinstellung dieser Sammlung zu ändern
+  practice_research:
+    homepage:
+      hero:
+        title: Praxisforschung, zusammen bewahrt
+        lede: Kunstwerke, Dokumentation und Texte, hinterlegt als ganze Projekte, in der von ihren Urhebern vorgesehenen Reihenfolge.
+        search_label: Repositorium durchsuchen
+        search_placeholder: Sammlungen und Werke durchsuchen
+        search_button: Suchen
+        advanced_search: Erweiterte Suche
+        browse_everything: Alles durchstöbern
+      about:
+        heading: Was dieses Repositorium enthält
+        first_paragraph: Praxisforschung entsteht selten als einzelne Datei. Ein Auftrag kann Zeichnungen, ein Modell, einen Film der Eröffnung, eine Rezension und einen Jahre später verfassten Artikel hinterlassen, die für sich genommen bedeutungslos sind.
+        second_paragraph: Die Hinterlegung ganzer Projekte hält diese Teile zusammen und in Reihenfolge, mit einer Kontextdarstellung, die erläutert, was die Sammlung aussagt. Alles hier wird von den Forschenden selbst hinterlegt.
+        about_link: Über dieses Repositorium
+      recent:
+        heading: Kürzlich hochgeladen
+        all: Alle anzeigen
+        all_label: Alle kürzlich hochgeladenen Werke anzeigen
+        in_parent: in %{title}
+      researcher:
+        heading: Vorgestellte Forscherin oder Forscher
+      browse:
+        work_types: Nach Werktyp durchstöbern
+        subjects: Nach Thema durchstöbern
+      featured:
+        heading: Vorgestellte Werke
+        view_all: Alle Werke anzeigen
+        collections_heading: Vorgestellte Sammlungen
+        view_all_collections: Alle Sammlungen anzeigen
+        works_in_collection:
+          one: 1 Werk
+          other: "%{count} Werke"
+        reorder_handle: "%{title} neu anordnen: ziehen oder Pfeiltasten verwenden"
+        move_earlier: "%{title} nach vorne verschieben"
+        move_later: "%{title} nach hinten verschieben"
+        moved: "%{title} an Position %{position} von %{total} verschoben"
+        at_position: "%{title} ist bereits an Position %{position} von %{total}"
+        reorder_hint: Karte ziehen oder Pfeiltasten verwenden, um die Reihenfolge zu ändern. Anschließend die Reihenfolge speichern.
+        save_order: Reihenfolge speichern
+        unfeature: Aus den vorgestellten entfernen
+        unfeature_confirm: Dieses Werk aus der Liste der vorgestellten entfernen?
+        unfeature_collection_confirm: Diese Sammlung aus der Liste der vorgestellten entfernen?
+        unfeature_failed: Entfernen aus den vorgestellten fehlgeschlagen. Seite neu laden und erneut versuchen.
+        contributors_and_others:
+          one: "%{names} und 1 weitere Person"
+          other: "%{names} und %{count} weitere Personen"
+      stats:
+        works:
+          one: Werk
+          other: Werke
+        collections:
+          one: Sammlung
+          other: Sammlungen
+    show:
+      tabs_label: Abschnitte des Datensatzes
+      tabs:
+        context: Kontextdarstellung
+        metadata: Weitere Informationen
+        files: Dateien
+      files_heading: Dateien dieses Datensatzes
+      items:
+        default: Objekte
+      metadata_heading: Beschreibende Metadaten
+      placement_heading: Teil von
+      parent_work_label: Übergeordnetes Werk
+      fields_show_all: Alle %{count} Felder anzeigen
+      fields_show_fewer: Weniger Felder anzeigen
+      files_note: Dateien, die direkt an diesem Datensatz hinterlegt sind. Dateien der enthaltenen Werke liegen bei diesen Werken.
+      items_note: Die in diesem Datensatz enthaltenen Werke, in der Reihenfolge ihrer Hinterlegung.
+      files_count:
+        one: 1 Datei
+        other: "%{count} Dateien"
+      items_count:
+        one: 1 Objekt
+        other: "%{count} Objekte"
+      relationships: Beziehungen
+      cite: Zitieren
+      endnote: Für EndNote herunterladen
+      permalink: Permalink
+      contributors: Mitwirkende
+      citation_style: Zitierstil
+      citation_styles:
+        apa: APA (7. Aufl.)
+        mla: MLA (9. Aufl.)
+        chicago: Chicago
+      citation_copy: Kopieren
+      citation_copied: Kopiert
   proprietor:
     accounts:
       edit:
@@ -503,6 +816,10 @@ de:
         data_cite_endpoint: DataCite-Endpunkt
         fcrepo_endpoint: Fedora-Endpunkt
         header: Konto bearbeiten
+        public_demo_tenant:
+          disabled: 'Nein'
+          enabled: 'Ja'
+          immutable: Diese Einstellung wird bei der Kontoerstellung festgelegt und kann nicht geändert werden.
         solr_endpoint: Solr-Endpunkt
       index:
         actions: Aktionen

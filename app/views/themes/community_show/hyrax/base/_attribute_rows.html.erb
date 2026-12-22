@@ -6,10 +6,22 @@
   # Convert to array for splitting
   fields_array = all_fields.to_a
 
-  # Filter out admin-only fields if user is not admin
+  # Card compounds (view: { display: card }) render as their own cards via
+  # render_compound_cards on the show page, so skip them here or they render
+  # twice. Matches Hyrax's base/_attribute_rows.
+  fields_array.reject! { |field, _options| compound_card_field?(presenter, field) }
+
+  # Filter out admin-only and editor-only fields per Hyrax's view-visibility rules
   fields_array.select! do |field, options|
-    is_admin_only = options && (options[:admin_only] || options['admin_only'])
-    !is_admin_only || current_user.try(:admin?)
+    field_visible?(conform_options(field, options), presenter)
+  end
+
+  # Only keep fields that actually have a value to render, so the two columns
+  # split by visible rows. Empty fields (including unfilled compounds) would
+  # otherwise pad the count and skew everything into one column.
+  fields_array.select! do |field, options|
+    render_field = conform_field(field, options)
+    presenter.respond_to?(render_field) && presenter.public_send(render_field).present?
   end
 
   half = (fields_array.count / 2.0).ceil

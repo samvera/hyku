@@ -28,7 +28,7 @@ gem 'blacklight_range_limit', '~> 8.5'
 gem 'bolognese', '>= 1.9.10'
 gem 'bootstrap', '~> 4.6'
 gem 'bootstrap-datepicker-rails'
-gem 'bulkrax', '~> 9.3.0'
+gem 'bulkrax', '~> 9.5.3'
 gem 'byebug', group: %i[development test]
 gem 'capybara', group: %i[test]
 gem 'capybara-screenshot', '~> 1.0', group: %i[test]
@@ -37,28 +37,29 @@ gem 'cocoon'
 gem 'codemirror-rails'
 gem 'coffee-rails', '~> 4.2' # Use CoffeeScript for .coffee assets and views
 gem 'database_cleaner', group: %i[test]
+gem 'db-query-matchers', '~> 0.15', group: %i[test]
 gem 'derivative-rodeo', '~>0.5', '>= 0.5.3'
 gem 'devise'
 gem 'devise-guests', '~> 0.3'
 gem 'devise-i18n'
 gem 'devise_invitable', '~> 2.0'
-gem 'dry-monads', '~> 1.5'
+gem 'dry-monads', '~> 1.11'
 gem 'easy_translate', group: %i[development]
 gem 'factory_bot_rails', group: %i[test]
 gem 'fcrepo_wrapper', '~> 0.4', group: %i[development test]
 gem 'flutie'
-gem 'good_job', '~> 4.10' # Updated for Rails 7.2 compatibility
-gem 'googleauth', '~> 1.9.0'
+gem 'good_job', '~> 4.24' # Updated for Rails 7.2 compatibility
+gem 'googleauth', '~> 1.17.10'
 gem 'google-protobuf'
 gem 'grpc'
 gem 'hyrax', github: 'samvera/hyrax', branch: 'main'
 gem 'hyrax-doi', github: 'samvera-labs/hyrax-doi', branch: 'rails_hyrax_upgrade'
-gem 'hyrax-iiif_av', github: 'samvera-labs/hyrax-iiif_av', branch: 'rails_hyrax_upgrade'
 gem 'i18n-debug', require: false, group: %i[development test]
 gem 'i18n-tasks', group: %i[development test]
-gem 'iiif_print', '~> 3.0.12'
-gem 'jbuilder', '~> 2.5'
+gem 'iiif_print', '~> 3.3'
+gem 'jbuilder', '~> 2.15'
 gem 'jquery-rails' # Use jquery as the JavaScript library
+gem 'json', '~> 2.0' # avoid v3 breaking changes downstream
 gem 'json-canonicalization', "0.3.1" # The maintainers yanked 0.3.2 version (see https://github.com/dryruby/json-canonicalization/issues/2)
 gem 'json_schemer' # Required for m3 schema validation
 gem 'launchy', group: %i[test]
@@ -71,7 +72,7 @@ gem 'omniauth-cas', github: 'stanhu/omniauth-cas', ref: '4211e6d05941b4a981f9a36
 gem 'omniauth-multi-provider'
 gem 'omniauth_openid_connect'
 gem 'omniauth-rails_csrf_protection', '~> 1.0'
-gem 'omniauth-saml', '~> 2.1'
+gem 'omniauth-saml', '~> 2.2'
 gem 'openssl', '>= 3.2.0'
 gem 'order_already', '~> 0.3.2'
 gem 'parser', '>= 3.1.0.0'
@@ -79,7 +80,7 @@ gem 'pg'
 gem 'postrank-uri', '>= 1.0.24'
 gem 'pry-byebug', group: %i[development test]
 gem 'pry-rails'
-gem 'puma', '~> 5.6' # Use Puma as the app server
+gem 'puma', '~> 7.2' # Use Puma as the app server
 gem 'qa', git: 'https://github.com/samvera/questioning_authority.git', branch: 'main'
 gem 'rack-attack'
 gem 'rack-test', '0.7.0', group: %i[test] # rack-test >= 0.71 does not work with older Capybara versions (< 2.17). See #214 for more details
@@ -89,6 +90,7 @@ gem 'redcarpet' # for Markdown constant
 gem 'redis-actionpack'
 gem 'redis-namespace', '~> 1.10' # Hyrax v5 relies on 1.5; but we'd like to have the #clear method so we need 1.10 or greater.
 gem 'redlock', '>= 0.1.2', '< 2.0' # lock redlock per https://github.com/samvera/hyrax/pull/5961
+gem 'request_store', '~> 1.7'
 gem 'riiif', git: 'https://github.com/sul-dlss/riiif.git', ref: '9a375'
 gem 'rolify'
 gem 'ros-apartment', require: 'apartment' # Rails 7.2 compatible apartment fork - drop-in replacement
@@ -99,33 +101,33 @@ gem 'rspec-its', group: %i[test]
 gem 'rspec_junit_formatter', group: %i[test]
 gem 'rspec-rails', '>= 3.6.0', group: %i[development test]
 gem 'rspec-retry', group: %i[test]
-gem 'rubocop', '~> 1.61.0', group: %i[development test]
+gem 'rubocop', '~> 1.93.0', group: %i[development test]
 gem 'rubocop-capybara', group: %i[development test]
 gem 'rubocop-factory_bot', group: %i[development test]
-gem 'rubocop-rails', '~> 2.15', group: %i[development test]
+gem 'rubocop-rails', '~> 2.38', group: %i[development test]
 gem 'rubocop-rspec', '~> 1.22', '<= 1.22.2', group: %i[development test]
 gem 'sass-rails', '~> 6.0' # Use SCSS for stylesheets
 gem 'scss_lint', require: false, group: %i[development]
 gem 'secure_headers'
-gem 'selenium-webdriver', '~> 4.8', group: %i[test] # Updated for Rails 7.2 compatibility
+gem 'selenium-webdriver', '~> 4.55', group: %i[test] # Updated for Rails 7.2 compatibility
 gem 'shoulda-matchers', '~> 4.0', group: %i[test]
 gem 'sidekiq', '~> 7.0' # Updated for Rails 7.2 - REQUIRES Redis 6.2+ (check infrastructure)
 gem 'simplecov', require: false, group: %i[development test]
 gem 'solargraph', group: %i[development]
 gem 'solr_wrapper', '~> 2.0', group: %i[development test]
-gem 'spring', '~> 1.7', group: %i[development]
-gem 'spring-watcher-listen', '~> 2.0.0', group: %i[development]
+gem 'spring', '~> 4.7', group: %i[development]
+gem 'spring-watcher-listen', '~> 2.1.0', group: %i[development]
 gem 'sprockets-rails' # Explicitly required for Rails 7.2 (no longer default dependency)
 gem 'terser' # to support the Safe Navigation / Optional Chaining operator (?.) and avoid uglifier precompile issue
 gem 'tether-rails'
 gem 'turbolinks', '~> 5'
 gem 'twitter-typeahead-rails', '0.11.1.pre.corejavascript'
-gem 'valkyrie', '~> 3.0', '>= 3.1.4' # There's a patch in 3.1.4 that we want
+gem 'valkyrie', '~> 3.7' # There's a patch in 3.1.4 that we want
 gem 'valkyrie-shrine'
 gem 'web-console', '>= 3.3.0', group: %i[development] # <%= console %> in views
 gem 'webdrivers', '~> 4.7.0', group: %i[test]
-gem 'webmock', group: %i[test]
-gem 'willow_sword', github: 'notch8/willow_sword', tag: 'v0.8.4'
+gem 'webmock', '>= 3.26', group: %i[test]
+gem 'willow_sword', github: 'notch8/willow_sword', tag: 'v0.8.5'
 
 # Enabling the following gem breaks sidekiq. To Enable: assets.debug must be set to true in config/development.rb
 # gem "xray-rails", git: "https://github.com/brentd/xray-rails.git", branch: "bugs/ruby-3.0.0", group: %i[development]
@@ -151,5 +153,7 @@ gem 'willow_sword', github: 'notch8/willow_sword', tag: 'v0.8.4'
 # tl;dr - Have a local `required_for_knapsack_instances` branch on your knapsack repository and 99%
 #         of the time use the `samvera-labs/hyku_knapsack` remote branch.
 gem 'hyku_knapsack', github: 'samvera-labs/hyku_knapsack', branch: 'required_for_knapsack_instances'
+
+gem 'bullet', '~> 8.3', group: %i[development test]
 
 # rubocop:enable Metrics/MethodLength

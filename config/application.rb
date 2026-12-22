@@ -9,7 +9,7 @@ require 'i18n/debug' if ENV['I18N_DEBUG']
 groups = Rails.groups
 Bundler.require(*groups)
 
-module Hyku
+module Hyku # rubocop:disable Metrics/ModuleLength
   # Providing a common method to ensure consistent UTF-8 encoding.  Also removing the tricksy Byte
   # Order Marker character which is an invisible 0 space character.
   #
@@ -105,6 +105,24 @@ module Hyku
       'related_item' => { from: ['related_item'], split: '\|' },
       'relative_path' => { from: ['relative_path'], split: '\|', generated: true },
       'related_url' => { from: ['related_url', 'relation'], split: /\s* [|]\s*/ },
+      # Compound fields: each CSV column maps into an entry on its `object:`. Use
+      # numbered columns (participant_name_1, participant_name_2, …) for multiple
+      # entries. `name:` sets the key inside the entry when the column name can't
+      # be reused as-is (e.g. two compounds both need a `title` or `type`).
+      #   Redirects: alternate URLs for a work.
+      'path' => { from: ['redirect_path'], object: 'redirects', nested_attributes: true },
+      'is_display_url' => { from: ['redirect_is_display_url'], object: 'redirects', nested_attributes: true },
+      #   Participants: people/organizations with a name, role, and title.
+      'name' => { from: ['participant_name'], object: 'participants', nested_attributes: true },
+      'role' => { from: ['participant_role'], object: 'participants', nested_attributes: true },
+      'participant_title' => { from: ['participant_title'], object: 'participants', nested_attributes: true, name: 'title' },
+      #   Identifiers: a value plus its type (e.g. a DOI).
+      'value' => { from: ['identifier_value'], object: 'identifiers', nested_attributes: true },
+      'identifier_type' => { from: ['identifier_type'], object: 'identifiers', nested_attributes: true, name: 'type' },
+      #   Relationships: links to related works or URLs, with a type and title.
+      'item' => { from: ['relationship_item'], object: 'relationships', nested_attributes: true },
+      'relationship_type' => { from: ['relationship_type'], object: 'relationships', nested_attributes: true, name: 'type' },
+      'relationship_title' => { from: ['relationship_title'], object: 'relationships', nested_attributes: true, name: 'title' },
       'remote_files' => { from: ['remote_files'], split: /\s*[|]\s*/ },
       'rendering_ids' => { from: ['rendering_ids'], split: '\|', generated: true },
       'resource_type' => { from: ['resource_type'], split: true },
@@ -178,49 +196,6 @@ module Hyku
       :omniauthable, { omniauth_providers: %i[saml openid_connect cas] }
     ]
 
-    ##
-    # @!attribute iiif_audio_labels_and_mime_types [r|w]
-    #   @see Hyrax::IiifAv::DisplaysContentDecorator
-    #   @return [Hash<String,String>] Hash of valid audio labels and their mime types.
-    class_attribute :iiif_audio_labels_and_mime_types, default: { "ogg" => "audio/ogg", "mp3" => "audio/mpeg" }
-
-    ##
-    # @!attribute iiif_video_labels_and_mime_types [r|w]
-    #   @see Hyrax::IiifAv::DisplaysContentDecorator
-    #   @return [Hash<String,String>] Hash of valid video labels and their mime types.
-    class_attribute :iiif_video_labels_and_mime_types, default: { "mp4" => "video/mp4" }
-
-    ##
-    # @!attribute iiif_av_url_builder [r|w]
-    #   @param document [SolrDocument]
-    #   @param label [String] the file extension
-    #   @param host [String] (e.g. samvera.org)
-    #   @param mime_type [String] the MIME type of the audio/video file
-    #   @return [String] the fully qualified URL.
-    #   @see Hyrax::IiifAv::DisplaysContentDecorator
-    #
-    #   @example
-    #     # The below example will build a URL that downloads directly from Hyrax as the
-    #     # audio/video resource using the standard downloads controller. This approach uses
-    #     # the file parameter to specify the desired format and includes the mime_type
-    #     # for proper content handling.
-    #     #
-    #     # This method points to the original or processed audio/video file via Hyrax's
-    #     # download endpoint, which can handle format conversion and streaming as
-    #     # configured in the downloads controller.
-    #     Hyrax::IiifAv::DisplaysContent.iiif_audio_url_builder = ->(document:, label:, host:, mime_type:) do
-    #       Hyrax::Engine.routes.url_helpers.download_url(document.id, host:, file: label, mime_type:)
-    #     end
-    #     Hyrax::IiifAv::DisplaysContent.iiif_video_url_builder = ->(document:, label:, host:, mime_type:) do
-    #       Hyrax::Engine.routes.url_helpers.download_url(document.id, host:, file: label, mime_type:)
-    #     end
-    #
-    #   @see Hyrax::IiifAv::DisplaysContentDecorator#video_content
-    #   @see Hyrax::IiifAv::DisplaysContentDecorator#audio_content
-    class_attribute :iiif_av_url_builder,
-                    default: lambda { |document:, label:, host:, mime_type:|
-                      Hyrax::Engine.routes.url_helpers.download_url(document.id, host:, file: label, mime_type:)
-                    }
     # @!endgroup Class Attributes
 
     ##
@@ -377,7 +352,7 @@ module Hyku
 
       # Because we're loading local translations early in the to_prepare block for our decorators,
       # the I18n.load_path is out of order.  This line ensures that we load local translations last.
-      I18n.load_path += Dir[Rails.root.join('config', 'locales', '**', '*.yml')]
+      I18n.load_path |= Dir[Rails.root.join('config', 'locales', '**', '*.yml')]
 
       ##
       # The first "#valid?" service is the one that we'll use for generating derivatives.
@@ -396,3 +371,4 @@ module Hyku
   end
   # rubocop:enable Metrics/ClassLength
 end
+# rubocop:enable Metrics/ModuleLength

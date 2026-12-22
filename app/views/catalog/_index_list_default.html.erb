@@ -1,16 +1,17 @@
-<%# OVERRIDE Hyrax 5.0.1 to enable markdown for index field values in search results %>
-<%# OVERRIDE Hyrax 5.0.1 to handle search only accounts %>
-<%# OVERRIDE Hyrax 5.0.1 display label only when a property has a value, to prevent blank metadata %>
+<%# OVERRIDE Hyrax v5.3.0 %>
+<%#   - enable markdown for index field values in search results %>
+<%#   - handle search only accounts %>
+<%#   - display label only when a property has a value, to prevent blank metadata %>
 
-<div class="ol-md-9 col-lg-6">
+<div class="col-md-9 col-lg-6">
   <div class="metadata">
     <dl>
-      <% doc_presenter = index_presenter(document) %>
-      <% index_fields(document).each do |field_name, field| -%>
-      <% field_value = doc_presenter.field_value(field) %>
-        <% if should_render_index_field?(document, field) && field_value.present? %>
+      <% doc_presenter = document_presenter(document) %>
+      <% doc_presenter.fields_to_render.each do |field_name, _field_config, field_presenter| -%>
+        <% field_value = field_presenter.render %>
+        <% if field_value.present? %>
           <div class="row">
-            <dt class="col-5 text-right" data-solr-field-name="<%= field_name %>"><%= render_index_field_label document, field: field_name %></dt>
+            <dt class="col-5 text-right" data-solr-field-name="<%= field_name %>"><%= t('blacklight.search.index.label', label: index_field_label(document, field_name)) %></dt>
             <dd class="col-7"><%= markdown(field_value) %></dd>
           </div>
         <% end %>
@@ -32,10 +33,10 @@
   <div class="col-md-12 col-lg-3">
     <div class="collection-counts-wrapper">
       <div class="collection-counts-item">
-        <span><%= collection_presenter.total_viewable_collections %></span>Collections
+        <span><%= collection_presenter.total_viewable_collections %></span><%= t('hyrax.collections.collection_counts.collections') %>
       </div>
       <div class="collection-counts-item">
-        <span><%= collection_presenter.total_viewable_works %></span>Works
+        <span><%= collection_presenter.total_viewable_works %></span><%= t('hyrax.collections.collection_counts.works') %>
       </div>
     </div>
   </div>

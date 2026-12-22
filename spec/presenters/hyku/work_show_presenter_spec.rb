@@ -29,10 +29,10 @@ RSpec.describe Hyku::WorkShowPresenter do
     before do
       allow(solr_document).to receive(:representative_id).and_return(solr_document.member_ids.first)
       allow(ability).to receive(:can?).and_return true
-      allow_any_instance_of(Hyrax::IiifAv::IiifFileSetPresenter).to receive(:image?).and_return false
-      allow_any_instance_of(Hyrax::IiifAv::IiifFileSetPresenter).to receive(:pdf?).and_return false
-      allow_any_instance_of(Hyrax::IiifAv::IiifFileSetPresenter).to receive(:video?).and_return false
-      allow_any_instance_of(Hyrax::IiifAv::IiifFileSetPresenter).to receive(:audio?).and_return false
+      allow_any_instance_of(Hyrax::FileSetPresenter).to receive(:image?).and_return false
+      allow_any_instance_of(Hyrax::FileSetPresenter).to receive(:pdf?).and_return false
+      allow_any_instance_of(Hyrax::FileSetPresenter).to receive(:video?).and_return false
+      allow_any_instance_of(Hyrax::FileSetPresenter).to receive(:audio?).and_return false
     end
 
     context 'method owner' do
@@ -45,7 +45,7 @@ RSpec.describe Hyku::WorkShowPresenter do
     context "for a PDF file" do
       let!(:test_strategy) { Flipflop::FeatureSet.current.test! }
 
-      before { allow_any_instance_of(Hyrax::IiifAv::IiifFileSetPresenter).to receive(:pdf?).and_return true }
+      before { allow_any_instance_of(Hyrax::FileSetPresenter).to receive(:pdf?).and_return true }
       # Return state of the tenant to the default after test suite
       after { test_strategy.switch!(:default_pdf_viewer, default_pdf_viewer_value) }
 
@@ -64,7 +64,7 @@ RSpec.describe Hyku::WorkShowPresenter do
 
     context "for an audio file" do
       before do
-        allow_any_instance_of(Hyrax::IiifAv::IiifFileSetPresenter).to receive(:audio?).and_return true
+        allow_any_instance_of(Hyrax::FileSetPresenter).to receive(:audio?).and_return true
       end
 
       it { is_expected.to be true }
@@ -72,7 +72,7 @@ RSpec.describe Hyku::WorkShowPresenter do
 
     context "for an image file" do
       before do
-        allow_any_instance_of(Hyrax::IiifAv::IiifFileSetPresenter).to receive(:image?).and_return true
+        allow_any_instance_of(Hyrax::FileSetPresenter).to receive(:image?).and_return true
       end
 
       it { is_expected.to be true }
@@ -80,7 +80,7 @@ RSpec.describe Hyku::WorkShowPresenter do
 
     context "for a video file" do
       before do
-        allow_any_instance_of(Hyrax::IiifAv::IiifFileSetPresenter).to receive(:video?).and_return true
+        allow_any_instance_of(Hyrax::FileSetPresenter).to receive(:video?).and_return true
       end
 
       it { is_expected.to be true }
@@ -341,6 +341,63 @@ RSpec.describe Hyku::WorkShowPresenter do
           expect(result).to match_array(enabled_works)
         end
       end
+    end
+  end
+
+  describe '#authorized_file_set_ids / #authorized_child_work_ids', :clean_repo do
+    subject(:presenter) { described_class.new(parent_doc, ability, nil) }
+
+    let(:user) { FactoryBot.create(:user) }
+    let(:ability) { ::Ability.new(user) }
+
+    let(:file_set) do
+      resource = Hyrax.persister.save(resource: Hyrax::FileSet.new(title: ['Bound portfolio.pdf']))
+      Hyrax.index_adapter.save(resource:)
+      resource
+    end
+
+    let(:child_work) do
+      resource = Hyrax.persister.save(resource: GenericWorkResource.new(title: ['A Machine for Learning']))
+      Hyrax.index_adapter.save(resource:)
+      resource
+    end
+
+    def indexed_parent_doc(member_ids)
+      resource = Hyrax.persister.save(
+        resource: GenericWorkResource.new(title: ['Primary Space'], member_ids:)
+      )
+      Hyrax.index_adapter.save(resource:)
+      ::SolrDocument.new(Hyrax::SolrService.query("{!field f=id}#{resource.id}", rows: 1).first)
+    end
+
+    let(:parent_doc) { indexed_parent_doc([file_set.id, child_work.id]) }
+
+    it 'splits members into file set ids and child work ids' do
+      allow(Flipflop).to receive(:hide_private_items?).and_return(false)
+
+      file_sets = presenter.authorized_file_set_ids
+      child_works = presenter.authorized_child_work_ids
+
+      expect(file_sets.map(&:to_s)).to eq([file_set.id.to_s])
+      expect(child_works.map(&:to_s)).to eq([child_work.id.to_s])
+    end
+
+    it 'skips a member id with no indexed document rather than raising' do
+      allow(Flipflop).to receive(:hide_private_items?).and_return(false)
+
+      ghost = Valkyrie::ID.new(SecureRandom.uuid)
+      doc = indexed_parent_doc([child_work.id, ghost])
+      presenter = described_class.new(doc, ability, nil)
+
+      expect(presenter.authorized_child_work_ids.map(&:to_s)).to eq([child_work.id.to_s])
+      expect(presenter.authorized_file_set_ids).to be_empty
+    end
+
+    it 'drops members the ability cannot read when hide_private_items is on' do
+      allow(Flipflop).to receive(:hide_private_items?).and_return(true)
+
+      expect(presenter.authorized_file_set_ids).to be_empty
+      expect(presenter.authorized_child_work_ids).to be_empty
     end
   end
 end

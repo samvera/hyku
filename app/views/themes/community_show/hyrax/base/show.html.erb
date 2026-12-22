@@ -4,6 +4,10 @@
 
 <% provide :page_title, @presenter.page_title %>
 
+<% content_for :canonical_url do %>
+  <link rel="canonical" href="<%= canonical_url_for(@presenter) %>" />
+<% end %>
+
 <%= render 'shared/citations' %>
 <%= render 'shared/additional_citations' %>
 <div class="row work-type">
@@ -23,6 +27,7 @@
         </div>
       </div>
       <div class="card-body">
+        <%= render 'featured_attributes', presenter: @presenter %>
         <div class="row">
           <%= render 'workflow_actions_widget', presenter: @presenter %>
           <% if @presenter.video_embed_viewer? %>
@@ -74,6 +79,13 @@
         <div class="row">
           <div class="col-12 text-center mt-3">
             <%= render 'citations', presenter: @presenter %>
+          </div>
+        </div>
+        <%# Card compounds (view: { display: card }) render as their own cards,
+            above the relationships and items cards - matching Hyrax's base show. %>
+        <div class="row">
+          <div class="col-12">
+            <%= render_compound_cards(@presenter) %>
           </div>
         </div>
         <div class="row">

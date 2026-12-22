@@ -10,6 +10,9 @@ it:
     attributes:
       site:
         institution_name_full: Nome dell'istituto completo
+    errors:
+      messages:
+        cannot_remove_last_superadmin: impossibile rimuovere l'ultimo superadmin da un inquilino demo pubblico
   application:
     tagline: La soluzione di repository di nuova generazione
   blacklight:
@@ -164,6 +167,9 @@ it:
         last_login: Ultimo accesso
         name: Nome
         user_key: Nome utente
+  date:
+    formats:
+      pr_short: "%-d %b %Y"
   errors:
     messages:
       valid_embed_url: deve essere un URL di incorporamento valido di YouTube o Vimeo.
@@ -185,9 +191,211 @@ it:
         submit: Rimuovere
       user_search:
         submit: Partire
+  heritage:
+    homepage:
+      intro_label: "Introduzione"
+      hero:
+        headline: Esplora la collezione
+        search_label: Cerca nella collezione
+        search_placeholder: Inserisci i termini di ricerca
+        search_button: Vai
+        advanced: Avanzata
+      browse:
+        heading: Sfoglia la collezione
+        toggle: Mostra faccette
+      featured:
+        unfeature_confirm: "Rimuovere questo dagli elementi in evidenza?"
+        reorder_hint: "Trascina un elemento per riordinare, poi salva."
+        save_order: "Salva ordine"
+      featured_works:
+        heading: Opere in evidenza
+        see_all:
+          one: "Vedi %{count} opera"
+          other: "Vedi tutte le %{count} opere"
+      collections:
+        heading: Esplora le collezioni
+        view_all: Vedi tutte le collezioni
+      recent:
+        ago: "%{time} fa"
+        heading: Catalogati di recente
+        view_all: "Vedi tutto"
+      researcher:
+        heading: Ricercatore in evidenza
+      about:
+        heading: Informazioni sulle collezioni
+      cta:
+        heading: Condividi il tuo lavoro
+        sub: Deposita opere nel repository.
+        button: Inizia un deposito
+    show:
+      citation:
+        heading: "Come citare"
+        style: "Stile di citazione"
+        styles:
+          apa: "APA"
+          mla: "MLA"
+          chicago: "Chicago"
+        copy_visible: "Copia citazione"
+        copied: "Copiato"
+        endnote: "Scarica il record EndNote"
+        note: "Fornita solo come suggerimento. Verificala con la guida di stile che utilizzi."
+      files:
+        as_format: come %{name}
+        heading: File
+        count:
+          one: 1 file
+          other: "%{count} file"
+      children:
+        heading: Opere figlie
+        count:
+          one: 1 opera
+          other: "%{count} opere"
+      part_of:
+        heading: Parte di
   hyku:
     account:
       signup_disabled: La registrazione dell'account è disattivata
+    deposit_wizard:
+      admin_set:
+        heading: Insieme amministrativo
+        hint_lead: Definisce le regole per questo deposito
+        hint_html: Un insieme amministrativo determina quali <strong>campi di metadati</strong> completerai, le <strong>opzioni di visibilità</strong> disponibili per la tua opera e il <strong>flusso di revisione</strong> che segue dopo il deposito. La maggior parte dei depositi usa quello predefinito.
+        label: Insieme amministrativo
+        workflow: Flusso di lavoro
+      back: Indietro
+      button: Deposito guidato
+      continue: Continua
+      next: Avanti
+      page_heading: Deposita una nuova opera
+      page_subtitle: Questo flusso guidato ti accompagna passo dopo passo nel deposito della tua opera
+      details:
+        heading: Descrivi il tuo elemento
+        subtext: Aggiungi i dettagli per questa opera. I campi obbligatori sono contrassegnati.
+      disabled: La procedura guidata di deposito non è abilitata.
+      done:
+        deposit_another: Deposita un'altra opera
+        heading: Opera depositata
+        no_recent: La tua opera è stata depositata.
+        subtext: "«%{title}» è stata depositata nel repository."
+        untitled: La tua opera
+        view_work: Visualizza opera
+      errors:
+        agreement_required: Accetta l'accordo di deposito per continuare.
+        commit:
+          redirect_path_collision: Uno degli URL personalizzati è già in uso. Scegli un percorso diverso.
+        deposit_failed: Non è stato possibile depositare la tua opera
+        details_invalid: Alcuni dettagli devono essere corretti prima di poter continuare
+        no_parent: Scegli un'opera a cui aggiungere questo deposito.
+        no_work_type: Scegli un tipo di opera per continuare.
+      extras:
+        add: Aggiungi
+        parent:
+          heading: Aggiungi a un'opera principale
+          hint: Facoltativamente, annida questa opera all'interno di un'opera esistente.
+          label: Cerca opere
+          placeholder: Cerca un'opera…
+        collection:
+          heading: Aggiungi a una raccolta
+          hint: Facoltativamente, aggiungi questa opera a una o più raccolte.
+          label: Cerca raccolte
+          placeholder: Cerca una raccolta…
+          none: Non hai alcuna raccolta disponibile a cui aggiungere questa opera.
+        sharing:
+          heading: Condividi con persone o gruppi
+          hint: Facoltativamente, concedi a persone o gruppi specifici l'accesso a questa opera.
+          person_label: Persona (email)
+          person_placeholder: nome@esempio.com
+          group_label: Gruppo
+          group_placeholder: Seleziona un gruppo…
+        redirects:
+          heading: Aggiungi un URL personalizzato
+          hint: "Facoltativamente, aggiungi un URL breve e facile da ricordare che reindirizza a questa opera (sotto %{base_url})."
+      file_meta:
+        description: Descrizione
+        file: File
+        files_count:
+          one: "File · 1"
+          other: "File · %{count}"
+        files_nav: File caricati
+        heading: Descrivi i tuoi file
+        inherit: Usa le impostazioni di visibilità dell'opera. Deseleziona per impostare una visibilità specifica del file.
+        subtext: Aggiungi dettagli e visibilità per ogni file.
+        title: Titolo
+        visibility: Visibilità del file
+      files:
+        add_files: Aggiungi file
+        cancel_upload: Annulla
+        dropzone: Trascina e rilascia i file qui, oppure fai clic per sfogliare
+        dropzone_hint: Puoi aggiungere più di un file oppure continuare senza.
+        heading: Aggiungi file
+        subtext: Aggiungi i file per questa opera. Puoi anche continuare senza.
+      item_start:
+        heading: Aggiungi un elemento
+        known_type: So di che tipo di opera si tratta
+        subtext: Scegli come vuoi descrivere questo elemento.
+      known_type:
+        adding_to: Aggiunta come elemento figlio di
+        heading: Di che tipo di opera si tratta?
+        subtext: Scegli il tipo più adatto all'opera che stai depositando.
+      no_work_types: Non ci sono tipi di opera disponibili per il deposito. Contatta un amministratore.
+      notices:
+        work_type_selected: "%{type} selezionato."
+      review:
+        deposit: Deposita
+        destination: Questa opera sarà depositata nell'insieme amministrativo %{admin_set}.
+        entry_count:
+          one: 1 voce
+          other: "%{count} voci"
+        file_count:
+          one: 1 file
+          other: "%{count} file"
+        files: File
+        embargo_summary_html: "Embargo: %{during} fino al %{date}, poi %{after}"
+        file_visibility: Visibilità del file
+        heading: Rivedi e deposita
+        lease_summary_html: "Concessione: %{during} fino al %{date}, poi %{after}"
+        subtext: Controlla che tutto sia corretto prima di depositare questa opera.
+        visibility: Visibilità
+        visibility_inherited: Come l'opera
+        work_type: Tipo di opera
+        work_visibility: Visibilità dell'opera
+      select_parent:
+        heading: Scegli l'opera principale
+        subtext: Cerca l'opera a cui deve essere aggiunto questo deposito.
+        label: Cerca opere
+      start:
+        heading: Cosa vorresti depositare?
+        standard_link: Passa al modulo di deposito standard
+        subtext: Questo flusso guidato ti accompagna passo dopo passo nel deposito della tua opera.
+        paths:
+          add:
+            desc: Annida questo deposito all'interno di un'opera che hai già creato.
+            title: Aggiungi a un'opera esistente
+          new:
+            desc: Deposita un'opera per conto suo.
+            title: Deposita una nuova opera
+          standalone:
+            desc: Deposita una singola opera per conto suo, senza opera principale.
+            title: Deposita un'opera autonoma
+      visibility:
+        legend: Visibilità
+        embargo:
+          during: Fino alla revoca dell'embargo, l'accesso è
+          date: Data di revoca dell'embargo
+          after: Alla revoca dell'embargo, l'accesso diventa
+        lease:
+          during: Mentre la concessione è attiva, l'accesso è
+          date: Data di scadenza della concessione
+          after: Alla scadenza della concessione, l'accesso diventa
+      stepper:
+        item:
+          detail: Dettaglio dell'opera
+          file_detail: Dettaglio del file
+          parent: Opera principale
+          review: Rivedi
+          type: Tipo di elemento
+          upload: Carica file
+        label: Avanzamento del deposito
     admin:
       flash:
         access_denied: Non sei autorizzato a visualizzare questa pagina
@@ -293,10 +501,23 @@ it:
           user_reader: Può leggere qualsiasi utente in questo tenant
           work_depositor: Può depositare Opere in qualsiasi Set di Amministrazione di questo tenant. Può leggere, modificare e gestire Embarghi/Locazioni per le Opere di loro proprietà.
           work_editor: Può creare, leggere, modificare e approvare qualsiasi lavoro in questo tenant, nonché spostare lavori tra set di amministrazione e gestire embarghi e contratti di locazione
+      stats:
+        collections_over_time: Raccolte nel tempo
+        downloads: Download
+        header: Statistiche per %{application_name}
+        tab_collections: Collezioni
+        tab_works: Opere
+        users: Utenti
+        works_by_type: "Opere per tipo:"
+        works_over_time: Opere nel tempo
       title: Amministrazione
       work_types: Tipi di lavoro disponibili
     footer:
       admin_login: Accesso amministratore
+    generic_type:
+      admin_set: Set di amministrazione
+      collection: Collezione
+      work: Opera
     identity_provider:
       configurations:
         assertion_url_after_save_html: Questi sono gli URL del servizio consumer di asserzione o gli URL di reindirizzamento che devono essere autorizzati dal tuo IdP. Non specificare <code>assertion_consumer_service_url</code> nelle tue opzioni.
@@ -357,6 +578,10 @@ it:
       left_text: Adatto a istituzioni grandi e piccole, dai musei alle biblioteche universitarie. Inizia subito in pochi minuti.
       right_heading: Flessibile
       right_text: Personalizza l'interfaccia utente in base all'identità del tuo istituto. Adatta i flussi di lavoro in base al modo in cui il tuo personale preferisce lavorare.
+    themes:
+      browse_by_collection: Sfoglia per raccolta
+      collections: Collezioni
+      featured_collections: Raccolte in evidenza
     toolbar:
       profile:
         edit_registration: Cambiare la password
@@ -469,9 +694,9 @@ it:
         system_status: Stato del sistema
       users:
         activate:
-          confirmation: Sei sicuro di voler attivare l'utente "%{user}"?
+          confirmation: "Attivare \"%{user}\" senza attendere che accetti l'invito? Il link di invito smetterà di funzionare e riceverà via email un link per impostare la password."
           failure: Impossibile attivare l'utente "%{user}".
-          success: L'utente "%{user}" è stato attivato con successo.
+          success: "L'utente \"%{user}\" è stato attivato e ha ricevuto via email un link per impostare la password."
         destroy:
           confirmation: Sei sicuro di voler cancellare l'utente "%{user}"? Questa azione è irreversibile.
           failure: L'utente "%{user}" non può essere cancellato.
@@ -493,6 +718,94 @@ it:
     collections:
       cannot:
         manage_discovery: Non disponi dell'autorizzazione per modificare l'impostazione di rilevamento di questa raccolta
+  practice_research:
+    homepage:
+      hero:
+        title: La ricerca pratica, custodita insieme
+        lede: Opere, documentazione e scritti, depositati come progetti completi, nell'ordine voluto dai loro autori.
+        search_label: Cerca nel repository
+        search_placeholder: Cerca collezioni e opere
+        search_button: Cerca
+        advanced_search: Ricerca avanzata
+        browse_everything: Sfoglia tutto
+      about:
+        heading: Cosa contiene questo repository
+        first_paragraph: La ricerca pratica raramente arriva come un singolo file. Una commissione può lasciare disegni, un modello, un film dell'inaugurazione, una recensione e un articolo scritto anni dopo, ciascuno privo di senso da solo.
+        second_paragraph: Depositare progetti completi tiene insieme queste parti e in sequenza, con una dichiarazione di contesto che spiega cosa sostiene la collezione. Tutto ciò che si trova qui è depositato dai ricercatori stessi.
+        about_link: Informazioni su questo repository
+      recent:
+        heading: Caricati di recente
+        all: Vedi tutto
+        all_label: Vedi tutte le opere caricate di recente
+        in_parent: in %{title}
+      researcher:
+        heading: Ricercatore in evidenza
+      browse:
+        work_types: Sfoglia per tipo di opera
+        subjects: Sfoglia per soggetto
+      featured:
+        heading: Opere in evidenza
+        view_all: Vedi tutte le opere
+        collections_heading: Collezioni in evidenza
+        view_all_collections: Vedi tutte le collezioni
+        works_in_collection:
+          one: 1 opera
+          other: "%{count} opere"
+        reorder_handle: "Riordina %{title}: trascina o usa i tasti freccia"
+        move_earlier: Sposta %{title} in avanti
+        move_later: Sposta %{title} indietro
+        moved: "%{title} spostato alla posizione %{position} di %{total}"
+        at_position: "%{title} è già alla posizione %{position} di %{total}"
+        reorder_hint: Trascina una scheda per riordinare, oppure usa i pulsanti freccia. Salva l'ordine quando hai finito.
+        save_order: Salva ordine
+        unfeature: Rimuovi dagli elementi in evidenza
+        unfeature_confirm: Rimuovere questa opera dall'elenco in evidenza?
+        unfeature_collection_confirm: Rimuovere questa collezione dall'elenco in evidenza?
+        unfeature_failed: Rimozione dagli elementi in evidenza non riuscita. Ricarica la pagina e riprova.
+        contributors_and_others:
+          one: "%{names} e 1 altro"
+          other: "%{names} e altri %{count}"
+      stats:
+        works:
+          one: opera
+          other: opere
+        collections:
+          one: collezione
+          other: collezioni
+    show:
+      tabs_label: Sezioni del record
+      tabs:
+        context: Dichiarazione di contesto
+        metadata: Informazioni aggiuntive
+        files: File
+      files_heading: File di questo record
+      items:
+        default: Elementi
+      metadata_heading: Metadati descrittivi
+      placement_heading: Parte di
+      parent_work_label: Opera superiore
+      fields_show_all: Mostra tutti i %{count} campi
+      fields_show_fewer: Mostra meno campi
+      files_note: File depositati direttamente su questo record. I file delle opere contenute si trovano su quelle opere.
+      items_note: Le opere contenute in questo record, nell'ordine in cui sono state depositate.
+      files_count:
+        one: 1 file
+        other: "%{count} file"
+      items_count:
+        one: 1 elemento
+        other: "%{count} elementi"
+      relationships: Relazioni
+      cite: Cita
+      endnote: Scarica per EndNote
+      permalink: Permalink
+      contributors: Contributori
+      citation_style: Stile di citazione
+      citation_styles:
+        apa: APA (7ª ed.)
+        mla: MLA (9ª ed.)
+        chicago: Chicago
+      citation_copy: Copia
+      citation_copied: Copiato
   proprietor:
     accounts:
       edit:
@@ -500,6 +813,10 @@ it:
         data_cite_endpoint: Endpoint DataCite
         fcrepo_endpoint: Fedora Endpoint
         header: Modifica account
+        public_demo_tenant:
+          disabled: 'No'
+          enabled: 'Sì'
+          immutable: Questa impostazione viene definita alla creazione dell'account e non può essere modificata.
         solr_endpoint: Solr Endpoint
       index:
         actions: Azioni

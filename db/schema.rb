@@ -10,9 +10,10 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_02_02_120000) do
+ActiveRecord::Schema[7.2].define(version: 2026_08_06_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
+  enable_extension "pg_trgm"
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
   enable_extension "uuid-ossp"
@@ -40,6 +41,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_02_02_120000) do
     t.bigint "data_cite_endpoint_id"
     t.boolean "search_only", default: false
     t.boolean "public_demo_tenant", default: false, null: false
+    t.datetime "last_reset_at"
+    t.jsonb "demo_tenant_snapshot"
     t.index ["cname", "tenant"], name: "index_accounts_on_cname_and_tenant"
     t.index ["cname"], name: "index_accounts_on_cname", unique: true
     t.index ["data_cite_endpoint_id"], name: "index_accounts_on_data_cite_endpoint_id"
@@ -489,6 +492,18 @@ ActiveRecord::Schema[7.2].define(version: 2026_02_02_120000) do
     t.string "humanized_name"
   end
 
+  create_table "hyrax_redirect_paths", force: :cascade do |t|
+    t.string "from_path", null: false
+    t.string "to_path", null: false
+    t.string "permalink_path", null: false
+    t.string "resource_id", null: false
+    t.boolean "is_display_url", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["from_path"], name: "index_hyrax_redirect_paths_on_from_path", unique: true
+    t.index ["resource_id"], name: "index_hyrax_redirect_paths_on_resource_id"
+  end
+
   create_table "identity_providers", force: :cascade do |t|
     t.string "name"
     t.string "provider"
@@ -687,6 +702,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_02_02_120000) do
     t.string "uri"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
+    t.index "lower((label)::text) gin_trgm_ops", name: "index_qa_local_authority_entries_on_lower_label_trgm", using: :gin
     t.index ["local_authority_id"], name: "index_qa_local_authority_entries_on_local_authority_id"
     t.index ["uri"], name: "index_qa_local_authority_entries_on_uri", unique: true
   end

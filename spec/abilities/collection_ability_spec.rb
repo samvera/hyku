@@ -320,7 +320,7 @@ RSpec.describe Ability::CollectionAbility do
         uct = Hyrax::CollectionType.find_by(machine_id: Hyrax::CollectionType::USER_COLLECTION_MACHINE_ID)
         if uct.present?
           uctp = Hyrax::CollectionTypeParticipant.find_by(hyrax_collection_type_id: uct.id, access: "create")
-          uctp.destroy if uctp.present?
+          uctp.presence&.destroy
         end
       end
 

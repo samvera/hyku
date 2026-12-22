@@ -173,6 +173,23 @@ Hyrax.config do |config|
   # If you use a multi-server architecture, this MUST be a shared volume.
   config.derivatives_path = ENV['HYRAX_DERIVATIVES_PATH'].presence || Rails.root.join('tmp', 'derivatives').to_s
 
+  config.derivative_options[:pdf] = [
+    { label: :thumbnail, format: 'jpg', size: '676x986', url: 'thumbnail', layer: 0 }
+  ]
+  config.derivative_options[:office].each { |output| output[:size] = '600x450>' if output[:label] == :thumbnail }
+  config.derivative_options[:image].each { |output| output[:size] = '600x450>' if output[:label] == :thumbnail }
+
+  video_size = lambda do |file_set|
+    width = Array(file_set.width).first
+    height = Array(file_set.height).first
+
+    width.nil? || height.nil? ? '320x240' : "#{width}x#{height}"
+  end
+  config.derivative_options[:video] = [
+    { label: :thumbnail, format: 'jpg', url: 'thumbnail', mime_type: 'image/jpeg', size: video_size },
+    { label: 'mp4', format: 'mp4', url: 'mp4', mime_type: 'video/mp4', container: 'service_file', size: video_size }
+  ]
+
   # Should schema.org microdata be displayed?
   # config.display_microdata = true
 
@@ -241,6 +258,23 @@ Hyrax.config do |config|
   # essence a "super" method.
   original_translator = config.translate_id_to_uri
   config.translate_id_to_uri = ->(id) { original_translator.call(id.to_s) }
+
+  # Extend the redirects reserved-prefix list with Hyku-specific routes that
+  # the upstream Hyrax default doesn't know about. Excludes admin-host-only
+  # routes (/account, /proprietor) since those are host-scoped via
+  # `constraints: host: Account.admin_host` and never reach a tenant host.
+  config.reserved_redirect_prefixes += %w[
+    /authorities
+    /bookmarks
+    /browse
+    /exporters
+    /identity_providers
+    /importers
+    /jobs
+    /single_signon
+    /status
+    /sword
+  ]
 end
 # rubocop:enable Metrics/BlockLength
 
@@ -274,15 +308,13 @@ Rails.application.config.to_prepare do
   # NOTE: Remote authorities like LOC don't need explicit registration
   # They are available by default through the QA engine routes
 
-  Hyrax::IiifAv.config.iiif_av_viewer = :universal_viewer
+  Hyrax.config.iiif_av_viewer = :universal_viewer
+  Hyrax.config.iiif_manifest_factory = ::IIIFManifest::V3::ManifestFactory
 
   require 'hydra/derivatives'
   Hydra::Derivatives::Processors::Video::Processor.config.video_bitrate = '1500k'
 
   Hyrax.publisher.subscribe(HyraxListener.new)
-
-  Hyrax::MemberPresenterFactory.file_presenter_class = Hyrax::IiifAv::IiifFileSetPresenter
-  Hyrax::PcdmMemberPresenterFactory.file_presenter_class = Hyrax::IiifAv::IiifFileSetPresenter
 
   unless Hyrax::Transactions::Container.key?('collection_resource.save_collection_thumbnail')
     Hyrax::Transactions::Container.namespace('collection_resource') do |ops|

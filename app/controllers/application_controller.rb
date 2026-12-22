@@ -21,12 +21,14 @@ class ApplicationController < ActionController::Base
   include DeviseGuestControllersHelpersDecorator
 
   helper_method :current_account, :admin_host?, :home_page_theme, :show_page_theme, :search_results_theme
+  helper_method :public_demo_tenant?
   before_action :authenticate_if_needed
   before_action :require_active_account!, if: :multitenant?
   before_action :set_account_specific_connections!
   before_action :elevate_single_tenant!, if: :singletenant?
 
   after_action :clear_session_cookie
+  after_action :add_noindex_header, if: :public_demo_tenant?
 
   rescue_from Apartment::TenantNotFound do
     raise ActionController::RoutingError, 'Not Found'
@@ -50,6 +52,19 @@ class ApplicationController < ActionController::Base
     current_account.persisted? && !current_account.is_public?
   end
 
+  # Search engines must not index public demo tenants: work show pages emit
+  # Google Scholar citation meta tags, so an indexable demo tenant can pollute
+  # Google Scholar and compete with production repositories in search results.
+  # robots.txt intentionally stays permissive; crawlers have to be able to
+  # fetch a page in order to see this directive.
+  def add_noindex_header
+    response.headers['X-Robots-Tag'] = 'noindex, nofollow'
+  end
+
+  def public_demo_tenant?
+    current_account&.persisted? && current_account.public_demo_tenant?
+  end
+
   def api_or_pdf?
     request.format.to_s.match('json') ||
       params[:print] ||
@@ -65,20 +80,21 @@ class ApplicationController < ActionController::Base
   # @!attribute http_basic_auth_username [r|w]
   #   @return [String]
   #   @see ApplicationController#authenticate_if_needed
-  class_attribute :http_basic_auth_username, default: 'samvera'
+  class_attribute :http_basic_auth_username, default: ENV.fetch('HYKU_BASIC_AUTH_USER', 'samvera')
 
   ##
   # @!attribute http_basic_auth_password [r|w]
   #   @return [String]
   #   @see ApplicationController#authenticate_if_needed
-  class_attribute :http_basic_auth_password, default: 'hyku'
+  class_attribute :http_basic_auth_password, default: ENV.fetch('HYKU_BASIC_AUTH_PASSWORD', 'hyku')
 
   def authenticate_if_needed
     # Disable this extra authentication in test mode
     return true if Rails.env.test?
     return unless (hidden? || staging?) && !api_or_pdf?
     authenticate_or_request_with_http_basic do |username, password|
-      username == http_basic_auth_username && password == http_basic_auth_password
+      ActiveSupport::SecurityUtils.secure_compare(username.to_s, http_basic_auth_username) &&
+        ActiveSupport::SecurityUtils.secure_compare(password.to_s, http_basic_auth_password)
     end
   end
 
@@ -131,11 +147,7 @@ class ApplicationController < ActionController::Base
   end
 
   def elevate_single_tenant!
-    AccountElevator.switch!(current_account.cname) if current_account && root_host?
-  end
-
-  def root_host?
-    Account.canonical_cname(request.host) == Account.root_host
+    AccountElevator.switch!(current_account.cname) if current_account&.persisted?
   end
 
   def admin_host?

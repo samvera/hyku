@@ -1,5 +1,8 @@
 <% content_for(:extra_body_classes, 'works-show text-show-theme-partial ') %>
 <% provide :page_title, @presenter.page_title %>
+<% content_for :canonical_url do %>
+  <link rel="canonical" href="<%= canonical_url_for(@presenter) %>" />
+<% end %>
 <%= render 'shared/citations' %>
 <%= render 'shared/additional_citations' %>
 <div class="row">
@@ -9,6 +12,7 @@
         <%= render 'work_title', presenter: @presenter %>
       </div>
       <div class="card-body">
+        <%= render 'featured_attributes', presenter: @presenter %>
         <div class="row">
           <%= render 'workflow_actions_widget', presenter: @presenter %>
           <% if @presenter.iiif_viewer? %>
@@ -39,6 +43,8 @@
             <%= render 'metadata', presenter: @presenter %>
           </div>
           <div class="<%= @presenter.iiif_viewer? ? 'col-sm-4' : 'col-sm-12' %>  relationships-container">
+            <%# OVERRIDE: render schema-driven compound cards (view: display: card) %>
+            <%= render_compound_cards(@presenter) %>
             <div class='relationships-box'>
               <%= render 'relationships', presenter: @presenter %>
               </div>

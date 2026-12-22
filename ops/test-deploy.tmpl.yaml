@@ -333,9 +333,14 @@ nginx:
       memory: "128Mi"
       cpu: "20m"
   image:
+<<<<<<< HEAD
     registry: ghcr.io
     repository: notch8/scripts/bitnamilegacy-nginx
     tag: 1.21.6-debian-11-r21
+=======
+    repository: nginx/nginx-unprivileged
+    tag: 1.31.9-alpine
+>>>>>>> f0e5e2762510080537a88c1ae5da7f7d8c9a9cb5
   serverBlock: |-
     upstream rails_app {
       server {{ .Values.global.hyraxName }};
@@ -350,7 +355,11 @@ nginx:
                       'request="${DOLLAR}request" status=${DOLLAR}status bytes=${DOLLAR}body_bytes_sent '
                       'referer="${DOLLAR}http_referer" agent="${DOLLAR}http_user_agent" request_time=${DOLLAR}request_time upstream_response_time=${DOLLAR}upstream_response_time upstream_response_length=${DOLLAR}upstream_response_length';
 
+<<<<<<< HEAD
     error_log  /opt/bitnami/nginx/logs/error.log warn;
+=======
+    error_log  /var/log/nginx/error.log warn;
+>>>>>>> f0e5e2762510080537a88c1ae5da7f7d8c9a9cb5
     #tcp_nopush     on;
 
     # Cloudflare ips see for refresh
@@ -381,7 +390,10 @@ nginx:
 
     real_ip_header X-Forwarded-For;
     real_ip_recursive on;
+<<<<<<< HEAD
     include /opt/bitnami/nginx/conf/conf.d/*.conf;
+=======
+>>>>>>> f0e5e2762510080537a88c1ae5da7f7d8c9a9cb5
     server {
         listen 8080;
         server_name _;
@@ -391,14 +403,21 @@ nginx:
         client_body_in_file_only clean;
         client_body_buffer_size 32K;
         client_max_body_size 0;
+<<<<<<< HEAD
         access_log /opt/bitnami/nginx/logs/access.log loki;
+=======
+        access_log /var/log/nginx/access.log loki;
+>>>>>>> f0e5e2762510080537a88c1ae5da7f7d8c9a9cb5
         # if=${DOLLAR}loggable;
 
         sendfile on;
         send_timeout 300s;
 
+<<<<<<< HEAD
         include /opt/bitnami/nginx/conf/bots.d/ddos.conf;
         include /opt/bitnami/nginx/conf/bots.d/blockbots.conf;
+=======
+>>>>>>> f0e5e2762510080537a88c1ae5da7f7d8c9a9cb5
 
         location ~ (\.php|\.aspx|\.asp) {
         	return 404;

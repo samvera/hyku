@@ -124,7 +124,7 @@ class Reprocessor # rubocop:disable Metrics/ClassLength
         id = i['fedora_id_ssi'] || i['id']
         id_log.error(id)
       end
-      progress.progress = [self.current_location, count].min
+      progress.progress = [current_location, count].min
       Reprocessor.save if incremental_save
     end
   end
@@ -134,7 +134,7 @@ class Reprocessor # rubocop:disable Metrics/ClassLength
     progress(count)
     i = 0
     query.find_each do |entry|
-      next if i < self.current_location
+      next if i < current_location
       break if limit && i >= limit
       id_log.error(entry.id)
       progress.increment

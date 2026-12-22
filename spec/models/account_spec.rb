@@ -151,6 +151,8 @@ RSpec.describe Account, type: :model do
     end
 
     it 'switches the ActiveFedora fcrepo connection' do
+      skip 'Fedora is not active when Wings is disabled' if Hyrax.config.disable_wings
+
       expect(ActiveFedora.fedora.host).to eq 'http://example.com/fedora'
       expect(ActiveFedora.fedora.base_path).to eq '/dev'
     end
@@ -190,8 +192,10 @@ RSpec.describe Account, type: :model do
       expect do
         subject.switch do
           expect(Hyrax::SolrService.connection.uri.to_s).to eq 'http://example.com/solr/'
-          expect(ActiveFedora.fedora.host).to eq 'http://example.com/fedora'
-          expect(ActiveFedora.fedora.base_path).to eq '/dev'
+          unless Hyrax.config.disable_wings
+            expect(ActiveFedora.fedora.host).to eq 'http://example.com/fedora'
+            expect(ActiveFedora.fedora.base_path).to eq '/dev'
+          end
           expect(Hyrax.config.redis_namespace).to eq 'foobaz'
           expect(Hyrax::DOI::DataCiteRegistrar.mode).to eq 'test'
           expect(Hyrax::DOI::DataCiteRegistrar.prefix).to eq '10.1234'
@@ -719,6 +723,28 @@ RSpec.describe Account, type: :model do
           account.find_or_schedule_jobs
         end
       end
+    end
+
+    context 'with a public demo tenant' do
+      let(:account) { create(:account, :public_demo_tenant) }
+
+      it 'schedules DemoTenantResetJob' do
+        allow(account).to receive(:find_job).and_return(false)
+        expect(DemoTenantResetJob).to receive(:perform_later)
+        account.find_or_schedule_jobs
+      end
+
+      it 'does not schedule if the job already exists' do
+        allow(account).to receive(:find_job).and_return(false)
+        allow(account).to receive(:find_job).with(DemoTenantResetJob).and_return(true)
+        expect(DemoTenantResetJob).not_to receive(:perform_later)
+        account.find_or_schedule_jobs
+      end
+    end
+
+    it 'does not schedule DemoTenantResetJob for regular accounts' do
+      expect(DemoTenantResetJob).not_to receive(:perform_later)
+      account.find_or_schedule_jobs
     end
 
     it 'switches back to original account' do

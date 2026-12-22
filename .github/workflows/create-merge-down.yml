@@ -1,0 +1,39 @@
+# When a non-main change reaches staging, open/update staging -> main.
+# When a non-staging change reaches production, open/update production -> staging.
+name: Create Merge Down
+
+on:
+  push:
+    branches:
+      - staging
+      - production
+  workflow_dispatch:
+
+concurrency:
+  group: create-merge-down-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  create-merge-down:
+    runs-on: ubuntu-latest
+    steps:
+      # A GitHub App token lets CI run automatically on the PR this workflow creates.
+      - name: Generate a token
+        id: generate_token
+        uses: actions/create-github-app-token@df432ceedc7162793a195dd1713ff69aefc7379e # v2.0.6
+        with:
+          app-id: ${{ secrets.AUTO_MERGER_APP_ID }}
+          private-key: ${{ secrets.AUTO_MERGER_APP_PRIVATE_KEY }}
+
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Open or update merge-down pull request
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          github-token: ${{ steps.generate_token.outputs.token }}
+          script: |
+            const script = require('${{ github.workspace }}/.github/auto-merger.cjs')
+            await script({ github, context })

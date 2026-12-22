@@ -8,10 +8,37 @@ module ApplicationHelper
   include Bulkrax::ApplicationHelper
   include HykuKnapsack::ApplicationHelper
   include Hyrax::FormHelperBehavior
+  include Hyrax::AttachedFilesHelperBehavior
   include Hyku::HomepageHelper
 
   def group_navigation_presenter
     @group_navigation_presenter ||= Hyku::Admin::Group::NavigationPresenter.new(params:)
+  end
+
+  # Facet label for a has_model_ssim value (the "Work Type" facet): the human
+  # model name from the app's locales (activerecord.models.*), so a value like
+  # "GenericWorkResource" can render as whatever the installation calls it.
+  # Blacklight passes a facet item (not a bare string), so unwrap it first.
+  # The locale entries may be pluralized (one:/other:), which model_name.human
+  # does not resolve, so look them up with an explicit count. Falls back to
+  # titleizing unknown values so the facet never breaks on stale index data.
+  def work_type_facet_label(value)
+    name = (value.respond_to?(:value) ? value.value : value).to_s
+    klass = name.safe_constantize
+    return name.titleize unless klass.respond_to?(:model_name)
+
+    I18n.t("activerecord.models.#{klass.model_name.i18n_key}", count: 1, default: name.titleize)
+  end
+
+  # Facet label for a generic_type_sim value (the "Type" facet). This facet holds
+  # a small fixed set of coarse type tokens ("Work", "Collection", "Admin Set") —
+  # not class names — so each token maps directly to a locale key under
+  # hyku.generic_type, letting an installation rename ANY of them (e.g.
+  # "Collection" -> "User Collection") via locale alone. An unmapped token falls
+  # back to its own text, so a new/stale value never breaks the facet.
+  def generic_type_facet_label(value)
+    token = (value.respond_to?(:value) ? value.value : value).to_s
+    I18n.t(token.parameterize(separator: '_'), scope: 'hyku.generic_type', default: token)
   end
 
   # Return collection thumbnail formatted for display:

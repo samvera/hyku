@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# All settings have a presedence order as follows
+# All settings have a precedence order as follows
 # Per Tenant Setting > ENV['HYKU_SETTING_NAME'] > ENV['HYRAX_SETTING_NAME'] > default
 
 # rubocop:disable Metrics/ModuleLength
@@ -29,6 +29,7 @@ module AccountSettings
     setting :cache_api, type: 'boolean', default: false
     setting :contact_email, type: 'string', default: 'change-me-in-settings@example.com'
     setting :contact_email_to, type: 'string', default: 'change-me-in-settings@example.com'
+    setting :demo_acceptable_use_url, type: 'string'
     setting :depositor_email_notifications, type: 'boolean', default: false
     setting :discogs_user_token, type: 'string', private: true
     setting :doi_reader, type: 'boolean', default: false
@@ -52,8 +53,11 @@ module AccountSettings
     setting :oai_sample_identifier, type: 'string', default: '806bbc5e-8ebe-468c-a188-b7c14fbe34df'
     setting :s3_bucket, type: 'string', private: true
     setting :shared_login, type: 'boolean', disabled: true
+    setting :signup_spam_protection, type: 'boolean', default: false
     setting :smtp_settings, type: 'hash', private: true, default: {}
     setting :solr_collection_options, type: 'hash', default: solr_collection_options
+    setting :solr_max_results, type: 'string', default: '10000'
+    setting :solr_rows_per_request, type: 'string', default: '1000'
     setting :ssl_configured, type: 'boolean', default: true, private: true
     setting :weekly_email_list, type: 'array', disabled: true
     setting :yearly_email_list, type: 'array', disabled: true
@@ -77,6 +81,9 @@ module AccountSettings
                 message: "must be numeric"
               },
               if: -> { google_analytics_property_id.present? }
+    validates :solr_rows_per_request, :solr_max_results,
+              format: { with: /\A\d+\z/, message: "must be a positive integer" },
+              allow_blank: true
 
     after_initialize :initialize_settings
   end
@@ -114,6 +121,11 @@ module AccountSettings
 
     # rubocop:disable Metrics/MethodLength
     def solr_collection_options
+      # In single-tenant mode Solr is standalone; SolrCloud-specific parameters
+      # (shards, replicas, router, etc.) are meaningless and would cause errors
+      # if sent to the Collections API.  Return a minimal options hash instead.
+      return { collection: { config_name: ENV.fetch('SOLR_CONFIGSET_NAME', 'hyku') } } if Hyku.single_tenant?
+
       {
         async: nil,
         auto_add_replicas: nil,
@@ -123,7 +135,7 @@ module AccountSettings
         create_node_set: nil,
         max_shards_per_node: nil,
         num_shards: 1,
-        replication_factor: nil,
+        replication_factor: ENV.fetch('SOLR_COLLECTION_REPLICAS', 1).to_i,
         router: {
           name: nil,
           field: nil
@@ -254,7 +266,9 @@ module AccountSettings
   def initialize_settings
     return true unless self.class.column_names.include?('settings')
     set_smtp_settings
-    reload_library_config
+    # Multitenant loads it in #switch! instead, so loading another tenant's account (e.g.
+    # shared search) can't overwrite the current tenant's process-wide settings
+    reload_library_config unless Hyku.multitenant?
   end
 
   def set_smtp_settings
@@ -270,6 +284,24 @@ module AccountSettings
     configure_devise
     configure_carrierwave
     configure_ssl
+    configure_bulkrax
+  end
+
+  def configure_bulkrax
+    Bulkrax.config do |config|
+      config.guided_import_enabled = guided_import_enabled?
+    end
+  end
+
+  ## Needed for specs.
+  # In production this never triggers since the table always exists by the time any request is processed.
+  # In tests during Apartment::Tenant.create, the savepoint cleanly handles the missing table and returns false, allowing tenant creation to complete.
+  def guided_import_enabled?
+    ActiveRecord::Base.connection.transaction(requires_new: true) do
+      Flipflop.include_guided_import?
+    end
+  rescue ActiveRecord::StatementInvalid
+    false
   end
 
   def configure_hyrax
@@ -279,15 +311,19 @@ module AccountSettings
       config.contact_email = contact_email
       config.geonames_username = geonames_username
       config.uploader[:maxFileSize] = file_size_limit.to_i
-      # Configure Discogs API credentials for Questioning Authority
-      if File.exist?(Rails.root.join('config', 'discogs-genres.yml')) &&
-         File.exist?(Rails.root.join('config', 'discogs-formats.yml')) &&
-         discogs_user_token.present?
-
-        Qa::Authorities::Discogs::GenericAuthority.discogs_user_token = discogs_user_token
-      end
+      config.solr_rows_per_request = solr_rows_per_request.to_i if solr_rows_per_request.present?
+      config.solr_max_results = solr_max_results.to_i if solr_max_results.present?
+      configure_discogs_authority
       configure_hyrax_analytics_settings(config)
     end
+  end
+
+  def configure_discogs_authority
+    return unless discogs_user_token.present? &&
+                  File.exist?(Rails.root.join('config', 'discogs-genres.yml')) &&
+                  File.exist?(Rails.root.join('config', 'discogs-formats.yml'))
+
+    Qa::Authorities::Discogs::GenericAuthority.discogs_user_token = discogs_user_token
   end
 
   def configure_devise

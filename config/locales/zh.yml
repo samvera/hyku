@@ -10,6 +10,9 @@ zh:
     attributes:
       site:
         institution_name_full: 完整的机构名称
+    errors:
+      messages:
+        cannot_remove_last_superadmin: 无法移除公开演示租户的最后一名 superadmin
   application:
     tagline: 下一代存储库解决方案
   blacklight:
@@ -164,6 +167,9 @@ zh:
         last_login: 最后访问
         name: 名称
         user_key: 用户名
+  date:
+    formats:
+      pr_short: "%Y年%-m月%-d日"
   errors:
     messages:
       valid_embed_url: 必须是有效的YouTube或Vimeo嵌入URL。
@@ -185,9 +191,211 @@ zh:
         submit: 去掉
       user_search:
         submit: 走
+  heritage:
+    homepage:
+      intro_label: "简介"
+      hero:
+        headline: 探索馆藏
+        search_label: 检索馆藏
+        search_placeholder: 输入检索词
+        search_button: 检索
+        advanced: 高级检索
+      browse:
+        heading: 浏览馆藏
+        toggle: 显示分面
+      featured:
+        unfeature_confirm: "要将其从精选列表中移除吗？"
+        reorder_hint: "拖动某个项目进行重新排序，然后保存。"
+        save_order: "保存顺序"
+      featured_works:
+        heading: 精选作品
+        see_all:
+          one: "查看全部 %{count} 件作品"
+          other: "查看全部 %{count} 件作品"
+      collections:
+        heading: 探索收藏
+        view_all: 查看全部收藏
+      recent:
+        ago: "%{time}前"
+        heading: 新编目
+        view_all: "查看全部"
+      researcher:
+        heading: 精选研究员
+      about:
+        heading: 关于馆藏
+      cta:
+        heading: 分享您的作品
+        sub: 将作品存缴至本仓储。
+        button: 开始存缴
+    show:
+      citation:
+        heading: "引用"
+        style: "引用格式"
+        styles:
+          apa: "APA"
+          mla: "MLA"
+          chicago: "Chicago"
+        copy_visible: "复制引用"
+        copied: "已复制"
+        endnote: "下载 EndNote 记录"
+        note: "仅供参考。请根据您所用的格式指南进行核对。"
+      files:
+        as_format: 为 %{name}
+        heading: 文件
+        count:
+          one: 1 个文件
+          other: "%{count} 个文件"
+      children:
+        heading: 子作品
+        count:
+          one: 1 件作品
+          other: "%{count} 件作品"
+      part_of:
+        heading: 所属
   hyku:
     account:
       signup_disabled: 帐户注册被禁用
+    deposit_wizard:
+      admin_set:
+        heading: 管理集
+        hint_lead: 设定此次存缴的规则
+        hint_html: 管理集决定您需要填写哪些<strong>元数据字段</strong>、您的作品可用的<strong>可见性选项</strong>，以及存缴后所遵循的<strong>审核工作流</strong>。大多数存缴使用默认设置。
+        label: 管理集
+        workflow: 工作流
+      back: 返回
+      button: 引导式存缴
+      continue: 继续
+      next: 下一步
+      page_heading: 存缴新作品
+      page_subtitle: 此引导流程将逐步带您完成作品的存缴
+      details:
+        heading: 描述您的条目
+        subtext: 为此作品添加详细信息。必填字段已标记。
+      disabled: 引导式存缴向导未启用。
+      done:
+        deposit_another: 存缴另一件作品
+        heading: 作品已存缴
+        no_recent: 您的作品已存缴。
+        subtext: "“%{title}”已存缴至存储库。"
+        untitled: 您的作品
+        view_work: 查看作品
+      errors:
+        agreement_required: 请接受存缴协议以继续。
+        commit:
+          redirect_path_collision: 其中一个自定义网址已被使用。请选择其他路径。
+        deposit_failed: 无法存缴您的作品
+        details_invalid: 继续之前需要修正部分详细信息
+        no_parent: 请选择要将此存缴添加到的作品。
+        no_work_type: 请选择作品类型以继续。
+      extras:
+        add: 添加
+        parent:
+          heading: 添加到上级作品
+          hint: 可选择将此作品嵌套到现有作品中。
+          label: 搜索作品
+          placeholder: 搜索作品…
+        collection:
+          heading: 添加到收藏集
+          hint: 可选择将此作品添加到一个或多个收藏集。
+          label: 搜索收藏集
+          placeholder: 搜索收藏集…
+          none: 您没有可添加此作品的收藏集。
+        sharing:
+          heading: 与个人或群组共享
+          hint: 可选择授予特定个人或群组访问此作品的权限。
+          person_label: 个人（电子邮件）
+          person_placeholder: name@example.com
+          group_label: 群组
+          group_placeholder: 选择一个群组…
+        redirects:
+          heading: 添加自定义网址
+          hint: "可选择添加一个简短、易记的网址，重定向到此作品（位于 %{base_url}）。"
+      file_meta:
+        description: 描述
+        file: 文件
+        files_count:
+          one: "文件 · 1"
+          other: "文件 · %{count}"
+        files_nav: 已上传的文件
+        heading: 描述您的文件
+        inherit: 使用作品的可见性设置。取消勾选可为该文件单独设置可见性。
+        subtext: 为每个文件添加详细信息和可见性。
+        title: 标题
+        visibility: 文件可见性
+      files:
+        add_files: 添加文件
+        cancel_upload: 取消
+        dropzone: 将文件拖放到此处，或点击浏览
+        dropzone_hint: 您可以添加多个文件，也可以不添加任何文件继续。
+        heading: 添加文件
+        subtext: 为此作品添加任何文件。您也可以不添加任何文件继续。
+      item_start:
+        heading: 添加条目
+        known_type: 我知道这是什么类型的作品
+        subtext: 选择您希望如何描述此条目。
+      known_type:
+        adding_to: 作为其子项添加至
+        heading: 这是什么类型的作品？
+        subtext: 选择最适合您正在存缴的作品的类型。
+      no_work_types: 没有可供您存缴的作品类型。请联系管理员。
+      notices:
+        work_type_selected: "已选择 %{type}。"
+      review:
+        deposit: 存缴
+        destination: 此作品将存缴至 %{admin_set} 管理集。
+        entry_count:
+          one: 1 个条目
+          other: "%{count} 个条目"
+        file_count:
+          one: 1 个文件
+          other: "%{count} 个文件"
+        files: 文件
+        embargo_summary_html: "禁限：%{during}，直至 %{date}，之后 %{after}"
+        file_visibility: 文件可见性
+        heading: 审核并存缴
+        lease_summary_html: "租约：%{during}，直至 %{date}，之后 %{after}"
+        subtext: 在存缴此作品之前，请检查所有信息是否正确。
+        visibility: 可见性
+        visibility_inherited: 与作品相同
+        work_type: 作品类型
+        work_visibility: 作品可见性
+      select_parent:
+        heading: 选择上级作品
+        subtext: 搜索此存缴应添加到的作品。
+        label: 搜索作品
+      start:
+        heading: 您想存缴什么？
+        standard_link: 切换到标准存缴表单
+        subtext: 此引导流程将逐步带您完成作品的存缴。
+        paths:
+          add:
+            desc: 将此存缴嵌套到您已创建的作品中。
+            title: 添加到现有作品
+          new:
+            desc: 单独存缴一件作品。
+            title: 存缴新作品
+          standalone:
+            desc: 单独存缴一件作品，不含上级作品。
+            title: 存缴独立作品
+      visibility:
+        legend: 可见性
+        embargo:
+          during: 在禁限解除之前，访问权限为
+          date: 禁限解除日期
+          after: 禁限解除后，访问权限变为
+        lease:
+          during: 在租约有效期内，访问权限为
+          date: 租约到期日期
+          after: 租约到期后，访问权限变为
+      stepper:
+        item:
+          detail: 作品详情
+          file_detail: 文件详情
+          parent: 上级作品
+          review: 审核
+          type: 条目类型
+          upload: 上传文件
+        label: 存缴进度
     admin:
       flash:
         access_denied: 您无权查看此页面
@@ -293,10 +501,23 @@ zh:
           user_reader: 可以读取此租户中的任何用户信息
           work_depositor: 可以将作品存入此租户的任何管理集中。可以读取、编辑和管理属于他们的作品的禁运/租赁信息。
           work_editor: 可以创建、阅读、编辑和批准此租户中的任何作品，以及在管理集之间移动作品并管理禁运和租约。
+      stats:
+        collections_over_time: 收藏随时间变化
+        downloads: 下载
+        header: "%{application_name} 的统计信息"
+        tab_collections: 收藏
+        tab_works: 作品
+        users: 用户
+        works_by_type: 按类型划分的作品：
+        works_over_time: 作品随时间变化
       title: 行政
       work_types: 可供选择的工作类型
     footer:
       admin_login: 管理员登录
+    generic_type:
+      admin_set: 管理集
+      collection: 收藏
+      work: 作品
     identity_provider:
       configurations:
         assertion_url_after_save_html: 这些是您的 IdP 需要允许的断言消费者服务 URL 或重定向 URL。请勿在选项中指定<code>assertion_consumer_service_url</code> 。
@@ -357,6 +578,10 @@ zh:
       left_text: 适用于各种规模的机构，从博物馆到大学图书馆。几分钟即可上手。
       right_heading: 灵活的
       right_text: 自定义用户界面，使其与贵机构的品牌形象相符。调整工作流程，使其符合员工的工作习惯。
+    themes:
+      browse_by_collection: 按收藏浏览
+      collections: 收藏
+      featured_collections: 精选收藏
     toolbar:
       profile:
         edit_registration: 更改密码
@@ -469,9 +694,9 @@ zh:
         system_status: 系统状态
       users:
         activate:
-          confirmation: 您确定要激活用户“%{user}”吗？
+          confirmation: "不等待用户接受邀请就激活“%{user}”吗？其邀请链接将失效，并会通过电子邮件收到设置密码的链接。"
           failure: 无法激活用户“%{user}”。
-          success: 用户“%{user}”已成功激活。
+          success: "用户“%{user}”已激活，并已通过电子邮件收到设置密码的链接。"
         destroy:
           confirmation: 您确定要删除用户“%{user}”吗？这一行动是不可逆转的。
           failure: 无法删除用户“%{user}”。
@@ -493,6 +718,94 @@ zh:
     collections:
       cannot:
         manage_discovery: 您无权更改此收藏集的发现设置
+  practice_research:
+    homepage:
+      hero:
+        title: 实践研究，完整保存
+        lede: 艺术作品、文档与文字，以完整项目的形式存缴，并保持创作者设定的顺序。
+        search_label: 搜索本仓储库
+        search_placeholder: 搜索馆藏与作品
+        search_button: 搜索
+        advanced_search: 高级搜索
+        browse_everything: 浏览全部
+      about:
+        heading: 本仓储库收录的内容
+        first_paragraph: 实践研究很少以单个文件的形式出现。一项委托可能留下草图、模型、开幕影片、评论，以及多年后撰写的文章，单独来看都失去了意义。
+        second_paragraph: 以完整项目的方式存缴，可以将这些部分按顺序保存在一起，并附有说明该合集主旨的背景陈述。这里的一切均由研究者本人存缴。
+        about_link: 关于本仓储库
+      recent:
+        heading: 最近上传
+        all: 查看全部
+        all_label: 查看全部最近上传的作品
+        in_parent: 收录于 %{title}
+      researcher:
+        heading: 推荐研究者
+      browse:
+        work_types: 按作品类型浏览
+        subjects: 按主题浏览
+      featured:
+        heading: 推荐作品
+        view_all: 查看全部作品
+        collections_heading: 推荐馆藏
+        view_all_collections: 查看全部馆藏
+        works_in_collection:
+          one: 1 件作品
+          other: "%{count} 件作品"
+        reorder_handle: "重新排序 %{title}：拖动或使用方向键"
+        move_earlier: 将 %{title} 前移
+        move_later: 将 %{title} 后移
+        moved: "%{title} 已移至第 %{position} 位，共 %{total} 位"
+        at_position: "%{title} 已在第 %{position} 位，共 %{total} 位"
+        reorder_hint: 拖动卡片或使用方向按钮重新排序，完成后请保存顺序。
+        save_order: 保存顺序
+        unfeature: 从推荐中移除
+        unfeature_confirm: 将此作品从推荐列表中移除？
+        unfeature_collection_confirm: 将此馆藏从推荐列表中移除？
+        unfeature_failed: 从推荐中移除失败。请刷新页面后重试。
+        contributors_and_others:
+          one: "%{names} 及另外 1 人"
+          other: "%{names} 及其他 %{count} 人"
+      stats:
+        works:
+          one: 件作品
+          other: 件作品
+        collections:
+          one: 个馆藏
+          other: 个馆藏
+    show:
+      tabs_label: 记录栏目
+      tabs:
+        context: 背景陈述
+        metadata: 更多信息
+        files: 文件
+      files_heading: 本记录的文件
+      items:
+        default: 条目
+      metadata_heading: 描述性元数据
+      placement_heading: 所属
+      parent_work_label: 上级作品
+      fields_show_all: 显示全部 %{count} 个字段
+      fields_show_fewer: 收起字段
+      files_note: 直接存缴在本记录下的文件。所含作品的文件位于各作品之下。
+      items_note: 本记录所含的作品，按存缴顺序排列。
+      files_count:
+        one: 1 个文件
+        other: "%{count} 个文件"
+      items_count:
+        one: 1 个条目
+        other: "%{count} 个条目"
+      relationships: 关联
+      cite: 引用
+      endnote: 下载 EndNote 格式
+      permalink: 永久链接
+      contributors: 贡献者
+      citation_style: 引用格式
+      citation_styles:
+        apa: APA（第7版）
+        mla: MLA（第9版）
+        chicago: 芝加哥格式
+      citation_copy: 复制
+      citation_copied: 已复制
   proprietor:
     accounts:
       edit:
@@ -500,6 +813,10 @@ zh:
         data_cite_endpoint: 数据引用端点
         fcrepo_endpoint: Fedora端点
         header: 编辑帐号
+        public_demo_tenant:
+          disabled: '否'
+          enabled: '是'
+          immutable: 此设置在创建账户时确定，创建后无法更改。
         solr_endpoint: Solr端点
       index:
         actions: 操作

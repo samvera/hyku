@@ -6,6 +6,10 @@
 
 <% provide :page_title, @presenter.page_title %>
 
+<% content_for :canonical_url do %>
+  <link rel="canonical" href="<%= canonical_url_for(@presenter) %>" />
+<% end %>
+
 <%= render 'shared/citations' %>
 
 <%= render 'shared/additional_citations' %>
@@ -22,6 +26,7 @@
         <%= render 'show_actions', presenter: @presenter %>
       </div>
       <div class="card-body">
+        <%= render 'featured_attributes', presenter: @presenter %>
         <div class="row">
           <%= render 'workflow_actions_widget', presenter: @presenter %>
           <% if @presenter.video_embed_viewer? %>
@@ -54,6 +59,8 @@
           </div>
 
           <div class="col-sm-12">
+            <%# OVERRIDE: render schema-driven compound cards (view: display: card) %>
+            <%= render_compound_cards(@presenter) %>
             <%= render 'relationships', presenter: @presenter %>
             <% if @presenter.class == Hyrax::OerPresenter %>
               <%= render 'hyrax/oers/related_items', presenter: @presenter %>

@@ -30,7 +30,5 @@ module AccountSwitch
     # rubocop:enable Metrics/MethodLength
   end
 
-  def switch!(cname_or_name_or_account)
-    self.class.switch!(cname_or_name_or_account)
-  end
+  delegate :switch!, to: :class
 end

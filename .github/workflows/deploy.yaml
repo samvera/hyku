@@ -45,8 +45,27 @@ jobs:
             esac
           fi
 
-  deployment:
+  smoke-before:
     needs: determine-environment
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ needs.determine-environment.outputs.environment }}
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: notch8/actions/smoke@fadd10e6c1743a8461dd0bfed06a75b620d213de # v1.0.20
+        with:
+          phase: before
+          tenants: https://demo.hyku${{ needs.determine-environment.outputs.environment }}.org
+          mtls_pem: ${{ secrets.SMOKE_MTLS_PEM }}
+          basic_auth_user: ${{ secrets.HYKU_BASIC_AUTH_USER }}
+          basic_auth_password: ${{ secrets.HYKU_BASIC_AUTH_PASSWORD }}
+
+  deployment:
+    needs: [determine-environment, smoke-before]
+    # Deploys even when smoke-before fails.
+    if: ${{ !cancelled() && needs.determine-environment.result == 'success' }}
     runs-on: ubuntu-latest
     container: dtzar/helm-kubectl:3.9.4
     environment: ${{ needs.determine-environment.outputs.environment }}
@@ -122,3 +141,23 @@ jobs:
           export DEPLOY_IMAGE=ghcr.io/${REPO_LOWER}/web;
           export WORKER_IMAGE=ghcr.io/${REPO_LOWER}/worker;
           ./bin/helm_deploy $HELM_RELEASE_NAME $KUBE_NAMESPACE
+
+  smoke:
+    needs: [determine-environment, deployment]
+    if: ${{ !cancelled() && needs.deployment.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ needs.determine-environment.outputs.environment }}
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: notch8/actions/smoke@fadd10e6c1743a8461dd0bfed06a75b620d213de # v1.0.20
+        with:
+          phase: after
+          tenants: https://demo.hyku${{ needs.determine-environment.outputs.environment }}.org
+          namespace: hyku-${{ needs.determine-environment.outputs.environment }}
+          mtls_pem: ${{ secrets.SMOKE_MTLS_PEM }}
+          basic_auth_user: ${{ secrets.HYKU_BASIC_AUTH_USER }}
+          basic_auth_password: ${{ secrets.HYKU_BASIC_AUTH_PASSWORD }}
+          kubeconfig: ${{ secrets.KUBECONFIG_FILE }}

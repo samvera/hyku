@@ -1,0 +1,36 @@
+name: "Deploy Values"
+run-name: Lint deploy values for ${{ github.ref_name }} by @${{ github.actor }}
+
+# Lints the chart with each environment's values the way bin/helm_deploy does, without deploying, so template mistakes surface on the PR.
+on:
+  pull_request:
+    branches:
+      - main
+      - staging
+      - production
+    paths:
+      - ops/**
+      - bin/helm_deploy
+      - .github/workflows/deploy-values.yaml
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    container: dtzar/helm-kubectl:3.9.4
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: [demo, staging, test]
+    env:
+      HELM_EXPERIMENTAL_OCI: 1
+      HELM_LINT_ONLY: "true"
+      HELM_EXTRA_ARGS: --values ops/${{ matrix.environment }}-deploy.yaml
+      REPO_LOWER: samvera/hyku
+      TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Lint ${{ matrix.environment }}
+        run: |
+          DOLLAR=$ envsubst < ops/${{ matrix.environment }}-deploy.tmpl.yaml > ops/${{ matrix.environment }}-deploy.yaml
+          ./bin/helm_deploy hyku-${{ matrix.environment }} hyku-${{ matrix.environment }}

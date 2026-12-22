@@ -38,7 +38,7 @@ RSpec.describe 'Work approval permissions', type: :request, singletenant: true, 
       admin_group.add_members_by_id([user.id])
     end
 
-    it 'can approve a work', ci: 'skip' do
+    it 'can approve a work' do
       expect(Sipity::Entity(work).workflow_state.name).to eq('pending_review')
 
       put hyrax_workflow_action_path(work), params: { workflow_action: { name: 'approve', comment: '' } }
@@ -58,7 +58,7 @@ RSpec.describe 'Work approval permissions', type: :request, singletenant: true, 
       editors_group.add_members_by_id([user.id])
     end
 
-    it 'can approve a work', ci: 'skip' do
+    it 'can approve a work' do
       expect(Sipity::Entity(work).workflow_state.name).to eq('pending_review')
 
       put hyrax_workflow_action_path(work), params: { workflow_action: { name: 'approve', comment: '' } }
@@ -78,7 +78,7 @@ RSpec.describe 'Work approval permissions', type: :request, singletenant: true, 
       depositors_group.add_members_by_id([user.id])
     end
 
-    it 'cannot approve a work', ci: 'skip' do
+    it 'cannot approve a work' do
       expect(Sipity::Entity(work).workflow_state.name).to eq('pending_review')
 
       put hyrax_workflow_action_path(work), params: { workflow_action: { name: 'approve', comment: '' } }
@@ -92,10 +92,24 @@ RSpec.describe 'Work approval permissions', type: :request, singletenant: true, 
 
       expect(response).to have_http_status(:redirect)
     end
+
+    context 'with their own private work pending review' do
+      let(:own_work) do
+        FactoryBot.valkyrie_create(:generic_work_resource, :with_admin_set, admin_set:, visibility_setting: 'restricted', depositor: user.user_key)
+      end
+
+      it 'can view it' do
+        expect(Sipity::Entity(own_work).workflow_state.name).to eq('pending_review')
+
+        get hyrax_generic_work_path(own_work)
+
+        expect(response).to have_http_status(:success)
+      end
+    end
   end
 
   context 'when signed in as a user with no special access' do
-    it 'cannot approve a work', ci: 'skip' do
+    it 'cannot approve a work' do
       expect(Sipity::Entity(work).workflow_state.name).to eq('pending_review')
 
       put hyrax_workflow_action_path(work), params: { workflow_action: { name: 'approve', comment: '' } }

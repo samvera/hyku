@@ -2,6 +2,7 @@
 
 # rubocop:disable Metrics/ClassLength, Metrics/BlockLength
 class CatalogController < ApplicationController
+  include Hyku::HomePageThemesBehavior
   include BlacklightAdvancedSearch::Controller
   include BlacklightRangeLimit::ControllerOverride
   include Hydra::Catalog
@@ -108,6 +109,7 @@ class CatalogController < ApplicationController
     config.index.title_field = 'title_tesim'
     config.index.display_type_field = 'has_model_ssim'
     config.index.thumbnail_field = 'thumbnail_path_ss'
+    config.index.thumbnail_presenter = Hyku::ThumbnailPresenter
 
     # Blacklight 7 additions
     config.add_results_document_tool(:bookmark, partial: 'bookmark_control', if: :render_bookmarks_control?)
@@ -123,23 +125,28 @@ class CatalogController < ApplicationController
 
     # solr fields that will be treated as facets by the blacklight application
     #   The ordering of the field names is the order of the display
-    config.add_facet_field 'generic_type_sim', helper_method: :generic_type_facet_label, limit: 5
-    config.add_facet_field 'resource_type_sim', label: "Resource Type", limit: 5
-    config.add_facet_field 'has_model_ssim', helper_method: :work_type_facet_label, limit: 5
-    config.add_facet_field 'creator_sim', limit: 5
-    config.add_facet_field 'contributor_sim', label: "Contributor", limit: 5
-    config.add_facet_field 'keyword_sim', limit: 5
-    config.add_facet_field 'subject_sim', limit: 5
-    config.add_facet_field 'language_sim', limit: 5
-    config.add_facet_field 'based_near_label_sim', limit: 5
-    config.add_facet_field 'publisher_sim', limit: 5
-    config.add_facet_field 'file_format_sim', limit: 5
-    config.add_facet_field 'contributing_library_sim', limit: 5
-    config.add_facet_field 'member_of_collections_ssim', limit: 5
+    config.default_facet_limit = 5
+    config.add_facet_field 'generic_type_sim', helper_method: :generic_type_facet_label, limit: true
+    config.add_facet_field 'resource_type_sim', label: "Resource Type", limit: true
+    config.add_facet_field 'has_model_ssim', helper_method: :work_type_facet_label, limit: true
+    config.add_facet_field 'creator_sim', limit: true
+    config.add_facet_field 'contributor_sim', label: "Contributor", limit: true
+    config.add_facet_field 'keyword_sim', limit: true
+    config.add_facet_field 'subject_sim', limit: true
+    config.add_facet_field 'language_sim', limit: true
+    config.add_facet_field 'based_near_label_sim', limit: true
+    config.add_facet_field 'publisher_sim', limit: true
+    config.add_facet_field 'file_format_sim', limit: true
+    config.add_facet_field 'contributing_library_sim', limit: true
+    config.add_facet_field 'member_of_collections_ssim', limit: true
 
     # TODO: deal with part of facet changes
     # config.add_facet_field 'part_sim', limit: 5, label: 'Part'
     # config.add_facet_field 'part_of_sim', limit: 5
+
+    config.add_facet_field DateRangeIndexing::SOLR_FIELD,
+                           range: { assumed_boundaries: [1800, Time.zone.now.year + 2] },
+                           include_in_advanced_search: false
 
     # Have BL send all facet field names to Solr, which has been the default
     # previously. Simply remove these lines if you'd rather use Solr request
@@ -256,13 +263,8 @@ class CatalogController < ApplicationController
     # field.solr_parameters = { "spellcheck.dictionary": "contributor" }
     # inside the add_search_field block
     config.add_search_field('contributor') do |field|
-      # solr_parameters hash are sent to Solr as ordinary url query params.
-      # :solr_local_parameters will be sent using Solr LocalParams
-      # syntax, as eg {! qf=$title_qf }. This is neccesary to use
-      # Solr parameter de-referencing like $title_qf.
-      # See: http://wiki.apache.org/solr/LocalParams
       solr_name = 'contributor_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -270,7 +272,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('creator') do |field|
       solr_name = 'creator_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -278,7 +280,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('title') do |field|
       solr_name = 'title_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -287,7 +289,7 @@ class CatalogController < ApplicationController
     config.add_search_field('description') do |field|
       field.label = "Abstract or Summary"
       solr_name = 'description_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -295,7 +297,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('publisher') do |field|
       solr_name = 'publisher_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -304,7 +306,7 @@ class CatalogController < ApplicationController
     date_fields = ['date_created_tesim', 'sorted_date_isi', 'sorted_month_isi']
 
     config.add_search_field('date_created') do |field|
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: date_fields.join(' '),
         pf: date_fields.join(' ')
       }
@@ -312,7 +314,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('subject') do |field|
       solr_name = 'subject_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -320,7 +322,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('language') do |field|
       solr_name = 'language_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -328,7 +330,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('resource_type') do |field|
       solr_name = 'resource_type_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -337,7 +339,7 @@ class CatalogController < ApplicationController
     config.add_search_field('format') do |field|
       field.include_in_advanced_search = false
       solr_name = 'format_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -345,8 +347,8 @@ class CatalogController < ApplicationController
 
     config.add_search_field('identifier') do |field|
       field.include_in_advanced_search = false
-      solr_name = 'id_tesim'
-      field.solr_local_parameters = {
+      solr_name = 'id'
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -355,7 +357,7 @@ class CatalogController < ApplicationController
     config.add_search_field('based_near_label') do |field|
       field.label = "Location"
       solr_name = 'based_near_label_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -363,7 +365,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('keyword') do |field|
       solr_name = 'keyword_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -371,7 +373,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('depositor') do |field|
       solr_name = 'depositor_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -379,7 +381,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('rights_statement') do |field|
       solr_name = 'rights_statement_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -387,7 +389,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('license') do |field|
       solr_name = 'license_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -395,7 +397,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('extent') do |field|
       solr_name = 'extent_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -403,7 +405,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('source') do |field|
       solr_name = 'source_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -411,7 +413,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('advisor') do |field|
       solr_name = 'advisor_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -419,7 +421,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('accessibility_feature') do |field|
       solr_name = 'accessibility_feature_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -427,7 +429,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('accessibility_hazard') do |field|
       solr_name = 'accessibility_hazard_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -435,7 +437,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('accessibility_summary') do |field|
       solr_name = 'accessibility_summary_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -443,7 +445,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('additional_information') do |field|
       solr_name = 'additional_information_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -451,7 +453,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('alternative_title') do |field|
       solr_name = 'alternative_title_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -459,7 +461,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('audience') do |field|
       solr_name = 'audience_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -467,7 +469,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('bibliographic_citation') do |field|
       solr_name = 'bibliographic_citation_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -475,7 +477,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('committee_member') do |field|
       solr_name = 'committee_member_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -483,7 +485,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('department') do |field|
       solr_name = 'department_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -491,7 +493,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('degree_discipline') do |field|
       solr_name = 'degree_discipline_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -499,7 +501,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('education_level') do |field|
       solr_name = 'education_level_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -507,7 +509,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('degree_grantor') do |field|
       solr_name = 'degree_grantor_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -515,7 +517,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('learning_resource_type') do |field|
       solr_name = 'learning_resource_type_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -523,7 +525,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('degree_level') do |field|
       solr_name = 'degree_level_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -531,7 +533,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('related_url') do |field|
       solr_name = 'related_url_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -539,7 +541,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('rights_holder') do |field|
       solr_name = 'rights_holder_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -547,7 +549,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('rights_notes') do |field|
       solr_name = 'rights_notes_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -555,7 +557,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('size') do |field|
       solr_name = 'size_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -563,7 +565,7 @@ class CatalogController < ApplicationController
 
     config.add_search_field('table_of_contents') do |field|
       solr_name = 'table_of_contents_tesim'
-      field.solr_local_parameters = {
+      field.solr_parameters = {
         qf: solr_name,
         pf: solr_name
       }
@@ -604,6 +606,17 @@ class CatalogController < ApplicationController
     # If there are more than this many search results, no spelling ("did you
     # mean") suggestion is offered.
     config.spell_max = 5
+  end
+
+  # Only a theme whose chrome was built for these pages injects its views here;
+  # the rest keep hyrax's own catalog and advanced search. The home page
+  # subclasses this controller and has injected views for every theme since
+  # long before this gate, so it is not one of the pages being gated.
+  def inject_theme_views(&block)
+    return super unless %w[catalog advanced].include?(controller_name)
+    return yield unless Hyku::ChromeThemes.home?(home_page_theme)
+
+    super
   end
 
   # This is overridden just to give us a JSON response for debugging.

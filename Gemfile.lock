@@ -1170,6 +1170,8 @@ GEM
       linkeddata (~> 3.2)
       rack (~> 2.1)
       rack-rdf (~> 3.2)
+    rack-mini-profiler (3.3.1)
+      rack (>= 1.2.0)
     rack-oauth2 (2.3.0)
       activesupport
       attr_required

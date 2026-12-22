@@ -1,9 +1,9 @@
 <%= simple_form_for @form, url: admin_appearance_path do |f| %>
   <div class="card-body defaultable-fonts">
-    <% df = @form.default_fonts %>
+    <% df = @form.theme_default_values %>
     <% font = f.object.body_font %>
 
-    <%= f.input :body_font, label: 'Select Body Font', required: false, label_html: { class: 'text-left' }, input_html: { class: 'font-fields', data: { default_value: df['body_font'] } } %>
+    <%= f.input :body_font, label: 'Select Body Font', required: false, label_html: { class: 'text-left' }, input_html: { class: 'font-fields', data: { default_value: df['body_font'], system_fonts: Hyku::Forms::Admin::Appearance::SYSTEM_FONTS } } %>
     <%= link_to 'Restore Default', '#font', class: 'btn btn-secondary restore-default-font', data: { default_target: 'body_font' } %>
 
     <%= f.input :headline_font, label: 'Select Header Font', required: false, label_html: { class: 'text-left' }, input_html: { class: 'font-fields', data: { default_value: df['headline_font'] } } %>

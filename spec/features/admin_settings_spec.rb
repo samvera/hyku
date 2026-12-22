@@ -187,6 +187,19 @@ RSpec.describe 'Admin settings pages', type: :feature, clean: true do
         expect(input_value('body_font')).to eq(defaults['body_font'])
         expect(input_value('headline_font')).to eq(defaults['headline_font'])
       end
+
+      it 'previews a restored Google font default in that font' do
+        allow(Hyku::ThemeDefaults).to receive(:for_theme) { |_theme, defaults| defaults.merge('headline_font' => 'Lato:700') }
+        ContentBlock.update_block(name: 'headline_font', value: 'Roboto:700')
+        visit '/admin/appearance'
+        click_link 'Fonts'
+
+        find("a.restore-default-font[data-default-target='headline_font']").click
+
+        expect(input_value('headline_font')).to eq('Lato:700')
+        expect(all('#font .font-select > a > span')[1]).to have_text('Lato 700')
+        expect(page).to have_css("link[href*='family=Lato:700']", visible: :all)
+      end
     end
   end
 

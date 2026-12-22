@@ -256,6 +256,10 @@ $ref-chrome: join($ref-chrome-home, $ref-chrome-show, comma);
     border-top: 0;
   }
 
+  .toggle-bookmark input {
+    accent-color: var(--ref-link, #{$ref-link});
+  }
+
   // ---- gallery, masonry and slideshow cards ----
   // blacklight builds the card views from their own grids, so they need a frame
   // of their own rather than the row separators the list view takes

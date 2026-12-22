@@ -1,6 +1,7 @@
 <div>
   <ul id="user_utility_links" class="institutional-repository nav navbar-nav ml-auto">
     <%= render 'shared/locale_picker' if available_translations.size > 1 %>
+    <%= render 'shared/bookmarks_nav_item' %>
     <% if user_signed_in? %>
       <li class="nav-item">
         <%= render_notifications(user: current_user) %>

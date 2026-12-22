@@ -7,6 +7,20 @@ RSpec.describe Hyrax::IiifManifestPresenter do
 
   it { is_expected.to respond_to(:iiif_version) }
 
+  describe '#base_url' do
+    before { presenter.hostname = 'https://example.org' }
+
+    it 'falls back to the hostname when no controller set it' do
+      expect(presenter.base_url).to eq 'https://example.org'
+    end
+
+    it 'keeps the base_url a works controller set' do
+      presenter.base_url = 'https://set.example.org'
+
+      expect(presenter.base_url).to eq 'https://set.example.org'
+    end
+  end
+
   it 'has Hyku::Ranges in its ancestor chain' do
     expect(described_class.ancestors).to include(Hyku::Ranges)
   end

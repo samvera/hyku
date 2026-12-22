@@ -3,6 +3,11 @@ require_relative 'boot'
 
 require 'rails/all'
 require 'i18n/debug' if ENV['I18N_DEBUG']
+require 'addressable/uri'
+
+# Save the original before postrank-uri replaces it; the override restores it.
+Addressable::URI.alias_method(:hyku_original_normalized_query, :normalized_query)
+require_relative '../lib/postrank_uri_override'
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.

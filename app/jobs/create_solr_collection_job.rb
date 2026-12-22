@@ -131,7 +131,8 @@ class CreateSolrCollectionJob < ApplicationJob
 
   def create_shared_search_collection(tenant_list, name)
     return true if collection_exists?(name)
+    # Solr 9 keeps only the first value of a repeated collections param.
     client.get '/solr/admin/collections', params: collection_options.merge(action: 'CREATEALIAS',
-                                                                           name:, collections: tenant_list)
+                                                                           name:, collections: tenant_list.join(','))
   end
 end

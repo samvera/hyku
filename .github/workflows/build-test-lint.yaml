@@ -54,7 +54,7 @@ jobs:
   build:
     strategy:
       matrix:
-        component: ["solr", "web", "worker"]
+        component: ["web", "worker"]
         os: ["ubuntu-latest", "ubuntu-24.04-arm"]
     runs-on: ${{ matrix.os }}
     defaults:
@@ -100,8 +100,6 @@ jobs:
           context: .
           platforms: linux/${{ env.PLATFORM_TAG }}
           target: hyku-${{ matrix.component }}
-          build-args: |
-            ${{ matrix.component == 'solr' && 'SOLR_VERSION=8.11.2' || '' }}
           cache-from: |
             type=registry,ref=ghcr.io/samvera/hyku/${{ matrix.component }}:latest
           cache-to: type=inline
@@ -109,66 +107,8 @@ jobs:
           tags: |
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/${{ matrix.component }}:${{ env.TAG }}-${{ env.PLATFORM_TAG }}
 
-  # Published under explicit 9_-prefixed tags only (see release.yml) - the unsuffixed solr tag above stays Solr 8.
-  build-solr9:
-    strategy:
-      matrix:
-        os: ["ubuntu-latest", "ubuntu-24.04-arm"]
-    runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        shell: bash
-    permissions: write-all
-    steps:
-      - name: Determine git sha to checkout
-        uses: haya14busa/action-cond@v1
-        id: gitsha
-        with:
-          cond: ${{ github.event_name == 'pull_request' && !contains(fromJSON('["main", "main-test", "staging", "staging-test", "production", "production-test"]'), github.head_ref) }}
-          if_true: ${{ github.event.pull_request.head.sha }}
-          if_false: ${{ github.sha }}
-      - name: Set env
-        run: echo "TAG=${GIT_SHA::8}" >> $GITHUB_ENV
-        env:
-          GIT_SHA: ${{ steps.gitsha.outputs.value }}
-      - name: Downcase repo
-        run: echo "REPO_LOWER=${REPO,,}" >> $GITHUB_ENV
-        env:
-          REPO: "${{ github.repository }}"
-      - name: Set platform from matrix
-        run: |
-          if [[ "${{ matrix.os }}" == "ubuntu-latest" ]]; then
-            echo "PLATFORM_TAG=amd64" >> $GITHUB_ENV
-          else
-            echo "PLATFORM_TAG=arm64" >> $GITHUB_ENV
-          fi
-      - name: Checkout code
-        uses: actions/checkout@v7
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-      - name: Github Container Login
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Build and push solr (Solr 9) on ${{ matrix.os }}
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          platforms: linux/${{ env.PLATFORM_TAG }}
-          target: hyku-solr
-          build-args: |
-            SOLR_VERSION=9
-          cache-from: |
-            type=registry,ref=ghcr.io/samvera/hyku/solr:latest-9
-          cache-to: type=inline
-          push: true
-          tags: |
-            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/solr:${{ env.TAG }}-${{ env.PLATFORM_TAG }}-9
-
   push:
-    needs: [build, build-solr9]
+    needs: build
     runs-on: ubuntu-latest
     permissions: write-all
     steps:
@@ -195,14 +135,11 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Create multiarch manifests
         run: |
-          for component in solr web worker; do
+          for component in web worker; do
             docker buildx imagetools create -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/$component:${{ env.TAG }} \
               ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/$component:${{ env.TAG }}-amd64 \
               ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/$component:${{ env.TAG }}-arm64
           done
-          docker buildx imagetools create -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/solr:${{ env.TAG }}-9 \
-            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/solr:${{ env.TAG }}-amd64-9 \
-            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}/solr:${{ env.TAG }}-arm64-9
 
   lint:
     needs: push
@@ -238,7 +175,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        solr_version: ["8.11.2", "9"]
+        solr_version: ["9.11"]
     defaults:
       run:
         shell: bash
@@ -263,17 +200,8 @@ jobs:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      # Solr 9 removed <lib> auto-loading and the old LRU/FastLRUCache classes (replaced by CaffeineCache) - solr/conf stays Solr 8+9 compatible via sysprop-selectable classes; this is what a Solr 9 deployment needs to set.
       - name: Set Solr version env
-        run: |
-          echo "SOLR_VERSION=${{ matrix.solr_version }}" >> $GITHUB_ENV
-          if [ "${{ matrix.solr_version }}" = "9" ]; then
-            echo "SOLR_OPTS=-Dsolr.config.lib.enabled=true -Dsolr.filterCache.class=solr.CaffeineCache -Dsolr.queryResultCache.class=solr.CaffeineCache -Dsolr.documentCache.class=solr.CaffeineCache" >> $GITHUB_ENV
-          else
-            echo "SOLR_OPTS=" >> $GITHUB_ENV
-          fi
-      - name: Build Solr image
-        run: docker compose -f docker-compose.single.yml build solr
+        run: echo "SOLR_VERSION=${{ matrix.solr_version }}" >> $GITHUB_ENV
       - name: Bring up single-tenant stack
         run: docker compose -f docker-compose.single.yml up -d web worker > docker-compose-server.log 2>&1
       - name: Ensure gems are installed in web and worker
@@ -332,6 +260,13 @@ jobs:
               raise \"Solr core '#{core}' missing from STATUS response\" unless response.dig('status', core)&.any?
               puts \"Standalone Solr core '#{core}' OK — endpoint: #{account.solr_endpoint.url}\"
             "
+      - name: Verify Solr version and text extraction
+        run: |
+          docker compose -f docker-compose.single.yml exec -T solr bash -euc '
+            solr --version | grep -F "${{ matrix.solr_version }}."
+            echo "hello extracted world" | curl -sf -u "$SOLR_ADMIN_USER:$SOLR_ADMIN_PASSWORD" -H "Content-Type: text/plain" --data-binary @- \
+              "http://localhost:8983/solr/hydra-development/update/extract?extractOnly=true&extractFormat=text" | grep "hello extracted world"
+          '
       - name: Upload single-tenant logs
         uses: notch8/actions/after-care@v1.0.18
         if: always()

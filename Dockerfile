@@ -1,5 +1,4 @@
 ARG HYRAX_IMAGE_VERSION=hyrax-v5.2.1
-ARG SOLR_VERSION=8
 FROM ghcr.io/samvera/hyrax/hyrax-base:$HYRAX_IMAGE_VERSION AS hyku-web
 
 USER root
@@ -30,12 +29,3 @@ CMD ["./bin/web"]
 
 FROM hyku-web AS hyku-worker
 CMD ["./bin/worker"]
-
-# Solr 8 is EOL; new builds default to 8 - override with --build-arg SOLR_VERSION=9 to build Solr 9
-FROM solr:${SOLR_VERSION} AS hyku-solr
-ENV SOLR_USER="solr" \
-    SOLR_GROUP="solr"
-USER root
-COPY --chown=solr:solr solr/security.json /var/solr/data/security.json
-COPY --chown=solr:solr solr/conf /opt/solr/server/solr/configsets/hyku/conf
-USER $SOLR_USER

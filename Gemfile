@@ -115,7 +115,6 @@ gem 'shoulda-matchers', '~> 4.0', group: %i[test]
 gem 'sidekiq', '~> 7.0' # Updated for Rails 7.2 - REQUIRES Redis 6.2+ (check infrastructure)
 gem 'simplecov', require: false, group: %i[development test]
 gem 'solargraph', group: %i[development]
-gem 'solr_wrapper', '~> 2.0', group: %i[development test]
 gem 'spring', '~> 4.7', group: %i[development]
 gem 'spring-watcher-listen', '~> 2.1.0', group: %i[development]
 gem 'sprockets-rails' # Explicitly required for Rails 7.2 (no longer default dependency)

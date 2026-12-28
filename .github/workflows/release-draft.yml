@@ -29,7 +29,7 @@ jobs:
     steps:
       - name: Generate auto-merger App token
         id: auto_merger_token
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@v3
         with:
           app-id: ${{ secrets.AUTO_MERGER_APP_ID }}
           private-key: ${{ secrets.AUTO_MERGER_APP_PRIVATE_KEY }}

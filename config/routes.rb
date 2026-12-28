@@ -13,6 +13,7 @@ Rails.application.routes.draw do # rubocop:disable Metrics/BlockLength
 
   mount IiifPrint::Engine, at: '/'
   mount Riiif::Engine => 'images', as: :riiif if Hyrax.config.iiif_image_server?
+  get '/check-iiif', to: 'hyku/iiif_access#show', as: :check_iiif
 
   authenticate :user, ->(u) { Ability.new(u).can?(:manage, :jobs_dashboard) } do
     queue = ENV.fetch('HYRAX_ACTIVE_JOB_QUEUE', 'sidekiq')

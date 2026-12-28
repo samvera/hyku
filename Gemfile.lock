@@ -1116,7 +1116,7 @@ GEM
       webfinger (~> 2.0)
     openseadragon (0.9.0)
       rails (> 6.1.0)
-    openssl (3.3.0)
+    openssl (4.1.0)
     optimist (3.2.1)
     order_already (0.3.2)
       rails-html-sanitizer (~> 1.4)

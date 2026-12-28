@@ -42,7 +42,7 @@ jobs:
 
       - name: Resolve next version
         id: next-version
-        uses: release-drafter/release-drafter@v7
+        uses: release-drafter/release-drafter@v8
         with:
           config-name: ${{ env.IS_STAGING == 'true' && 'release-drafter-staging.yml' || 'release-drafter.yml' }}
           commitish: ${{ github.ref_name }}
@@ -90,7 +90,7 @@ jobs:
 
       - name: Draft release notes with resolved version
         if: steps.bump.outputs.version != ''
-        uses: release-drafter/release-drafter@v7
+        uses: release-drafter/release-drafter@v8
         with:
           config-name: ${{ env.IS_STAGING == 'true' && 'release-drafter-staging.yml' || 'release-drafter.yml' }}
           commitish: ${{ github.ref_name }}

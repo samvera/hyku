@@ -20,7 +20,7 @@ jobs:
       # A GitHub App token lets CI run automatically on the PR this workflow creates.
       - name: Generate a token
         id: generate_token
-        uses: actions/create-github-app-token@df432ceedc7162793a195dd1713ff69aefc7379e # v2.0.6
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           app-id: ${{ secrets.AUTO_MERGER_APP_ID }}
           private-key: ${{ secrets.AUTO_MERGER_APP_PRIVATE_KEY }}

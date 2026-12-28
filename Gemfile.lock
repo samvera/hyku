@@ -1342,7 +1342,7 @@ GEM
       actionpack (>= 5)
       redis-rack (>= 2.1.0, < 4)
       redis-store (>= 1.1.0, < 2)
-    redis-client (0.26.0)
+    redis-client (0.32.0)
       connection_pool
     redis-namespace (1.11.0)
       redis (>= 4)
@@ -1511,12 +1511,12 @@ GEM
     shrine (3.6.0)
       content_disposition (~> 1.0)
       down (~> 5.1)
-    sidekiq (7.3.9)
+    sidekiq (7.3.10)
       base64
-      connection_pool (>= 2.3.0)
+      connection_pool (>= 2.3.0, < 3)
       logger
-      rack (>= 2.2.4)
-      redis-client (>= 0.22.2)
+      rack (>= 2.2.4, < 3.3)
+      redis-client (>= 0.23.0, < 1)
     signet (0.22.4)
       addressable (~> 2.8)
       faraday (>= 0.17.5, < 3.a)
@@ -1829,7 +1829,7 @@ DEPENDENCIES
   secure_headers
   selenium-webdriver (~> 4.55)
   shoulda-matchers (~> 4.0)
-  sidekiq (~> 7.0)
+  sidekiq (~> 7.3)
   simplecov
   solargraph
   solr_wrapper (~> 2.0)

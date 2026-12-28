@@ -111,7 +111,7 @@ gem 'scss_lint', require: false, group: %i[development]
 gem 'secure_headers'
 gem 'selenium-webdriver', '~> 4.55', group: %i[test] # Updated for Rails 7.2 compatibility
 gem 'shoulda-matchers', '~> 4.0', group: %i[test]
-gem 'sidekiq', '~> 7.0' # Updated for Rails 7.2 - REQUIRES Redis 6.2+ (check infrastructure)
+gem 'sidekiq', '~> 7.3' # Updated for Rails 7.2 - REQUIRES Redis 6.2+ (check infrastructure)
 gem 'simplecov', require: false, group: %i[development test]
 gem 'solargraph', group: %i[development]
 gem 'solr_wrapper', '~> 2.0', group: %i[development test]

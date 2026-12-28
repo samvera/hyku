@@ -39,16 +39,27 @@ RSpec.describe 'IIIF access checks for an external image server', type: :request
       expect(check("/iiif/2/#{file_set.id}%2Ffile-1/info.json")).to eq 200
     end
 
+    it 'allows the plain slashes the image server writes in info.json' do
+      expect(check("/iiif/2/#{file_set.id}/file-1/#{tile}")).to eq 200
+      expect(check("/iiif/2/#{file_set.id}/file-1/v-20261209120000000/#{tile}")).to eq 200
+    end
+
     it 'allows the key of a versioned file' do
       expect(check("/iiif/2/#{file_set.id}%2Ffile-1%2Fv-20261209120000000/#{tile}")).to eq 200
     end
 
-    it 'denies URIs the image server could read as another file', :aggregate_failures do
+    it 'denies anything but a well-formed image request', :aggregate_failures do
       ["/iiif/2/#{file_set.id}%2Ffile-1/../../other%2Ffile/#{tile}",
        "/iiif/2/#{file_set.id}%2Ffile-1/%2e%2e/%2E%2E/other%2Ffile/#{tile}",
        "/iiif/2/#{file_set.id}%2F..%2Fother%2Ffile/#{tile}",
        "/iiif/2/#{file_set.id}%2Ffile-1%2Fother/#{tile}",
        "/iiif/2/#{file_set.id}/#{tile}",
+       "/iiif/2/#{file_set.id}/file-1/../../other/file/#{tile}",
+       "/iiif/2/#{file_set.id}/file-1/../../other/info.json",
+       "/iiif/2/#{file_set.id}/file-1/iiif/2/other/file/#{tile}",
+       "/iiif/2/#{file_set.id}%252Ffile-1/#{tile}",
+       "/iiif/2/other/../#{file_set.id}/file-1/#{tile}",
+       "/foo/../iiif/2/#{file_set.id}/file-1/#{tile}",
        "/iiif/3/#{file_set.id}%2Ffile-1/#{tile}",
        ''].each { |uri| expect(check(uri)).to eq(401), uri }
     end

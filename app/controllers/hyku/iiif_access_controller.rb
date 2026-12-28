@@ -3,8 +3,11 @@
 module Hyku
   # Answers a proxy's access check (such as nginx's auth_request) before it serves an image from an external IIIF server.
   class IiifAccessController < ::ApplicationController
-    # A file's storage key, <file set id>/<file id>, plus /v-<timestamp> if versioned. A looser match could name one file set here and another to the image server.
-    IMAGE_REQUEST = %r{\A/iiif/2/(?<file_set_id>[\w-]+)%2F[\w-]+(?:%2Fv-\d+)?/(?!.*(?:\.\.|%2e))}i
+    PARAMETER = /(?!\.)(?:[\w.,:!^-]|%(?:21|2C|3A|5E))+/
+
+    # Exactly <file set id>/<file id>, plus /v-<timestamp> if versioned, then info.json or the four IIIF parameters.
+    IMAGE_REQUEST = %r{\A/iiif/2/(?<file_set_id>[\w-]+)(?:%2F|/)[\w-]+(?:(?:%2F|/)v-\d+)?/
+                       (?:info\.json|#{PARAMETER}/#{PARAMETER}/#{PARAMETER}/#{PARAMETER})(?:\?.*)?\z}ix
 
     def show
       allowed = file_set_id && current_ability.can?(:show, file_set_id)

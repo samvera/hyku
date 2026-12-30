@@ -71,6 +71,26 @@ RSpec.describe 'Catalog controls', type: :feature, clean: true do
     expect(page).to have_css('.search-result-title a', text: 'Catalog control work')
   end
 
+  it 'restores the facet link and allows reopening the dialog after Back', js: true do
+    public_work(title: 'Many keywords', keyword: Array.new(10) { |i| "topic-#{i}" })
+    visit '/catalog'
+    more = '#facet-keyword_sim .more_facets a'
+    find(more).click
+    expect(page).to have_css('#blacklight-modal:focus')
+    within('#blacklight-modal') { click_link 'topic-0' }
+    expect(page).to have_content('Remove constraint')
+
+    page.go_back
+    expect(page).to have_css("#{more}:focus")
+    expect(page).to have_no_css('body.modal-open, .modal-backdrop, #blacklight-modal.show', visible: :all)
+
+    find(more).click
+    expect(page).to have_css('#blacklight-modal:focus')
+    find('#blacklight-modal .blacklight-modal-close').click
+    expect(page).to have_css("#{more}:focus")
+    expect(page).to have_no_css('.modal-backdrop', visible: :all)
+  end
+
   it 'paginates when results span multiple pages' do
     # More than one page of results, plus the work created above.
     create_page_works(per_page + 2)

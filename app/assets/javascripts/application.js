@@ -42,6 +42,7 @@
 //= require hyku/admin/vocabulary_term_order
 //= require hyku/groups/per_page
 //= require hyku/groups/add_member
+//= require hyku/blacklight_modal
 //= require hyku/demo_banner
 //= require hyku/google_analytics_settings
 //= require proprietor
